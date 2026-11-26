@@ -1,0 +1,45 @@
+{
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "name": "portfolio-fe",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "void env types && tsc --noEmit",
+    "check": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "deploy": "void deploy --platform cloudflare"
+  },
+  "dependencies": {
+    "@void/react": "latest",
+    "@void/md": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "valibot": "latest",
+    "react-hook-form": "latest",
+    "@hookform/resolvers": "latest",
+    "@marsidev/react-turnstile": "latest",
+    "class-variance-authority": "latest",
+    "clsx": "latest",
+    "tailwind-merge": "latest"
+  },
+  "devDependencies": {
+    "void": "latest",
+    "vite": "latest",
+    "typescript": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/node": "latest",
+    "tailwindcss": "latest",
+    "@tailwindcss/vite": "latest",
+    "@biomejs/biome": "latest",
+    "vitest": "latest"
+  },
+  "engines": {
+    "node": ">=24.22.0 <25"
+  }
+}

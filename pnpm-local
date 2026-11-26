@@ -1,0 +1,4 @@
+#!/bin/sh
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export PATH="$ROOT/.tools/bin:$PATH"
+exec "$ROOT/.tools/bin/node" "$ROOT/.tools/pnpm/bin/pnpm.cjs" "$@"

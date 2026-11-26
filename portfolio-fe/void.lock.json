@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "source": {
+    "name": "pei-portflolio"
+  },
+  "resolved": {
+    "name": "pei-portflolio",
+    "compatibility_date": "2026-02-24"
+  },
+  "text": "{\n  \"name\": \"pei-portflolio\",\n  \"compatibility_date\": \"2026-02-24\"\n}\n"
+}
