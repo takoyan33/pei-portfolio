@@ -1,11 +1,13 @@
 {
   "version": 1,
   "source": {
-    "name": "pei-portflolio"
+    "name": "pei-portflolio",
+    "account_id": "51fd0c04bc62e5d662c0cf553982ca55"
   },
   "resolved": {
     "name": "pei-portflolio",
-    "compatibility_date": "2026-02-24"
+    "compatibility_date": "2026-02-24",
+    "account_id": "51fd0c04bc62e5d662c0cf553982ca55"
   },
-  "text": "{\n  \"name\": \"pei-portflolio\",\n  \"compatibility_date\": \"2026-02-24\"\n}\n"
+  "text": "{\n  \"name\": \"pei-portflolio\",\n  \"compatibility_date\": \"2026-02-24\",\n  \"account_id\": \"51fd0c04bc62e5d662c0cf553982ca55\"\n}\n"
 }
