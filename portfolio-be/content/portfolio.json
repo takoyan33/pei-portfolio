@@ -1,0 +1,13 @@
+{
+  "id": "pei-portfolio",
+  "title": "Pei ポートフォリオ",
+  "date": "2026-11-28",
+  "summary": "Void・Reactの画面とHono・D1のAPIを組み合わせた、制作と学びの記録。",
+  "tags": ["Void", "React", "Hono", "Cloudflare D1"],
+  "responsibilities": [],
+  "published": true,
+  "content": {
+    "format": "markdown",
+    "body": "## つくったもの\n制作実績、Zennの記事紹介、問い合わせフォームを備えたポートフォリオです。\n\n## 構成\nVoidでページの枠を静的生成し、React IslandでAPIのデータを表示します。制作実績の本文はHonoのAPIから取得し、D1で管理します。\n\n```text\n閲覧者 → FE（Void / React）\n             ↓ GET 制作実績\n          Hono API → D1\n```\n\n## 工夫した点\n- 画面とAPIで依存関係・デプロイを分離\n- MSWで開発時の成功・空・失敗を確認\n- 問い合わせは入力検証とTurnstile検証後に保存\n\n## 運用上の制約\n制作実績の表示にはAPIへの接続が必要です。ブログは同期したZennの記事情報を静的配信し、本文はZennで読みます。\n\n[ソースコード](https://github.com/takoyan33/pei-portfolio)"
+  }
+}

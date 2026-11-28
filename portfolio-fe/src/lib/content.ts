@@ -1,0 +1,87 @@
+import * as v from "valibot";
+export const summarySchema = v.object({
+  id: v.pipe(v.string(), v.minLength(1)),
+  title: v.string(),
+  date: v.pipe(
+    v.string(),
+    v.regex(/^\d{4}-\d{2}-\d{2}$/),
+    v.check(
+      (value) =>
+        Number.isFinite(Date.parse(value)) &&
+        new Date(value).toISOString().slice(0, 10) === value,
+    ),
+  ),
+  summary: v.optional(v.string()),
+  tags: v.array(v.string()),
+  responsibilities: v.array(v.string()),
+  thumbnail: v.optional(
+    v.object({
+      src: v.string(),
+      alt: v.string(),
+      width: v.number(),
+      height: v.number(),
+    }),
+  ),
+});
+export const listSchema = v.object({
+  items: v.array(summarySchema),
+  total: v.number(),
+});
+export const detailSchema = v.object({
+  ...summarySchema.entries,
+  content: v.object({
+    format: v.picklist(["markdown", "text"]),
+    body: v.string(),
+  }),
+});
+export const zennSchema = v.object({
+  id: v.pipe(v.string(), v.minLength(1)),
+  title: v.string(),
+  url: v.pipe(
+    v.string(),
+    v.url(),
+    v.check((value) => new URL(value).origin === "https://zenn.dev"),
+  ),
+  publishedAt: v.pipe(
+    v.string(),
+    v.check((value) => Number.isFinite(Date.parse(value))),
+  ),
+});
+export const feedSchema = v.object({
+  items: v.array(zennSchema),
+  syncedAt: v.nullable(
+    v.pipe(
+      v.string(),
+      v.check((value) => Number.isFinite(Date.parse(value))),
+    ),
+  ),
+  username: v.nullable(v.string()),
+});
+export type Portfolio = v.InferOutput<typeof summarySchema>;
+export type PortfolioDetail = v.InferOutput<typeof detailSchema>;
+export type Feed = v.InferOutput<typeof feedSchema>;
+export function safeUrl(value: string) {
+  if (/^\/(?![/\\])/.test(value) && !/[\\\s]/.test(value)) return value;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+export function pageNumber(value: string | null, total: number) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0
+    ? Math.min(n, Math.max(1, Math.ceil(total / 9)))
+    : 1;
+}
+export function dateLabel(value: string) {
+  return new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(value));
+}

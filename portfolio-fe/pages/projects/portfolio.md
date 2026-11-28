@@ -1,12 +1,12 @@
 ---
 
-title: Pei Portfolio — 静的配信とAPIを分けたポートフォリオ
+title: Pei ポートフォリオ — 静的配信とAPIを分けたポートフォリオ
 description: Void、Hono、D1で構築するポートフォリオの設計と実装。
 ---
 
-<p class="eyebrow">PERSONAL PROJECT / 2026</p>
+<p class="eyebrow">個人制作 / 2026</p>
 
-# Pei Portfolio
+# Pei ポートフォリオ
 
 作品を伝えるページは軽く。問い合わせの処理は、必要なときだけ。
 

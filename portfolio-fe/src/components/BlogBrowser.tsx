@@ -1,0 +1,180 @@
+import { useEffect, useState } from "react";
+import * as v from "valibot";
+import { dateLabel, type Feed, feedSchema, pageNumber } from "../lib/content";
+import { mockEnabled, prepareMocks } from "../lib/content-api";
+import { LoadError, MockNotice } from "./ContentState";
+export default function BlogBrowser({
+  initial,
+  compact = false,
+}: {
+  initial: Feed;
+  compact?: boolean;
+}) {
+  const [feed, setFeed] = useState(initial);
+  const [page, setPage] = useState(1);
+  const [ready, setReady] = useState(!mockEnabled);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!mockEnabled) return;
+    const controller = new AbortController();
+    setBusy(true);
+    setError(false);
+    prepareMocks()
+      .then(() => fetch("/__mock/zenn", { signal: controller.signal }))
+      .then(async (r) => {
+        if (!r.ok) throw new Error();
+        return v.parse(feedSchema, await r.json());
+      })
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setFeed(data);
+          setReady(true);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBusy(false);
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => {
+    if (compact || !ready) return;
+    const sync = () => {
+      const url = new URL(window.location.href);
+      const values = url.searchParams.getAll("page");
+      const next = pageNumber(
+        values.length === 1 ? values[0] : null,
+        feed.items.length,
+      );
+      setPage(next);
+      if (next === 1) url.searchParams.delete("page");
+      else url.searchParams.set("page", String(next));
+      window.history.replaceState(null, "", url);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [feed.items.length, compact, ready]);
+  function change(next: number) {
+    const url = new URL(window.location.href);
+    if (next === 1) url.searchParams.delete("page");
+    else url.searchParams.set("page", String(next));
+    window.history.pushState(null, "", url);
+    setPage(next);
+  }
+  const visible = compact
+    ? feed.items.slice(0, 3)
+    : feed.items.slice((page - 1) * 9, page * 9);
+  const recommended = feed.items
+    .filter((item) => !visible.some((current) => current.id === item.id))
+    .slice(0, 4);
+  const totalPages = Math.ceil(feed.items.length / 9);
+  return (
+    <>
+      <MockNotice />
+      <div className="collection-toolbar">
+        <p aria-live="polite">
+          {busy
+            ? "読み込み中…"
+            : error
+              ? "取得に失敗しました"
+              : `Zenn / 取得済み${feed.items.length}件${compact || !feed.items.length ? "" : ` / ${page}ページ目`}`}
+        </p>
+        {feed.syncedAt && (
+          <span className="muted">最終同期 {dateLabel(feed.syncedAt)}</span>
+        )}
+      </div>
+      {error && <LoadError retry={() => setAttempt((n) => n + 1)} />}
+      <div className={compact ? "" : "blog-layout"}>
+        <div>
+          <div className="blog-list">
+            {visible.map((item) => (
+              <a
+                className="blog-card"
+                key={item.id}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="blog-mark" aria-hidden="true">
+                  Z
+                </span>
+                <div>
+                  <time dateTime={item.publishedAt}>
+                    {dateLabel(item.publishedAt)}
+                  </time>
+                  <h2>{item.title}</h2>
+                  <span className="muted">Zennで読む（新しいタブ）</span>
+                </div>
+              </a>
+            ))}
+          </div>
+          {!busy && !error && feed.items.length === 0 && (
+            <p className="content-state">公開記事は準備中です。</p>
+          )}
+          {!compact && totalPages > 1 && (
+            <nav className="pagination" aria-label="記事のページ切り替え">
+              <button
+                type="button"
+                disabled={page === 1}
+                onClick={() => change(page - 1)}
+              >
+                前へ
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  type="button"
+                  key={i + 1}
+                  aria-current={page === i + 1 ? "page" : undefined}
+                  disabled={page === i + 1}
+                  onClick={() => change(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={page === totalPages}
+                onClick={() => change(page + 1)}
+              >
+                次へ
+              </button>
+            </nav>
+          )}
+        </div>
+        {!compact && recommended.length > 0 && (
+          <aside className="blog-aside">
+            <h2>こちらの記事も</h2>
+            <p className="muted">一覧とは別の、最近の記事</p>
+            {recommended.map((item) => (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                key={item.id}
+              >
+                <time dateTime={item.publishedAt}>
+                  {dateLabel(item.publishedAt)}
+                </time>
+                <h3>{item.title}</h3>
+                <span className="muted">Zennで読む（新しいタブ）</span>
+              </a>
+            ))}
+          </aside>
+        )}
+      </div>
+      <noscript>
+        <p>Zennの記事一覧</p>
+        {initial.items.map((item) => (
+          <p key={item.id}>
+            <a href={item.url}>{item.title}</a>
+          </p>
+        ))}
+      </noscript>
+    </>
+  );
+}

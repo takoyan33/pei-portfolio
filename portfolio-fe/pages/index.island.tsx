@@ -1,9 +1,14 @@
+import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
+import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
+  island: "load",
+};
+import initial from "../src/data/zenn.json";
 import { site } from "../src/lib/site";
 export default function Home() {
   return (
     <>
       <section className="hero shell">
-        <div className="eyebrow">PEI / DESIGN & DEVELOPMENT</div>
+        <div className="eyebrow">PEI / デザインと開発</div>
         <h1>
           つくる、その先の
           <br />
@@ -24,83 +29,39 @@ export default function Home() {
           <div className="art-plane plane-one" />
           <div className="art-plane plane-two" />
           <div className="art-plane plane-three" />
-          <span className="art-caption">INTERFACE / LOGIC / EXPERIENCE</span>
+          <span className="art-caption">画面・仕組み・使い心地</span>
         </div>
       </section>
       <section id="work" className="section shell">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">SELECTED WORK</p>
+            <p className="eyebrow">制作実績</p>
             <h2>制作したもの</h2>
           </div>
           <span className="muted">設計から実装までの記録</span>
         </div>
-        <a className="work-card" href="/projects/portfolio/">
-          <div className="project-visual">
-            <div className="mini-window">
-              <div className="window-bar">
-                <i />
-                <i />
-                <i />
-              </div>
-              <strong>
-                pei<span>.</span>
-              </strong>
-              <p>
-                つくる、その先の
-                <br />
-                使いやすさまで。
-              </p>
-              <div className="mini-line" />
-              <div className="mini-panels">
-                <div />
-                <div />
-                <div />
-              </div>
-            </div>
-            <span className="visual-label">PORTFOLIO / WEB DEVELOPMENT</span>
-          </div>
-          <div className="project-info">
-            <div className="eyebrow">PERSONAL PROJECT · 2026</div>
-            <h3>Pei Portfolio</h3>
-            <p>
-              静的な作品紹介と、問い合わせを受け付けるAPI。役割を分けて構築するポートフォリオ。
-            </p>
-            <div className="tags">
-              <span>Void / React</span>
-              <span>Hono</span>
-              <span>Cloudflare D1</span>
-            </div>
-            <span className="text-link">制作の背景を読む</span>
-          </div>
+        <PortfolioBrowser compact />
+        <a className="text-link" href="/portfolio/">
+          制作実績一覧を見る
         </a>
       </section>
       <section className="notes-section">
         <div className="shell section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">ENGINEERING NOTES</p>
-              <h2>実装のノート</h2>
+              <p className="eyebrow">技術記事</p>
+              <h2>Zennの記事</h2>
             </div>
-            <a className="text-link" href="/articles/">
+            <a className="text-link" href="/blog/">
               記事一覧
             </a>
           </div>
-          <a className="note-row" href="/articles/static-and-api/">
-            <span className="muted">2026.11.26 / Architecture</span>
-            <h3>静的サイトとAPIを分ける理由</h3>
-            <span className="tag">設計メモ</span>
-          </a>
-          <a className="note-row" href="/articles/contact-security/">
-            <span className="muted">2026.11.26 / Backend</span>
-            <h3>問い合わせフォームの入力をどう守るか</h3>
-            <span className="tag">実装メモ</span>
-          </a>
+          <BlogBrowser initial={initial} compact />
         </div>
       </section>
       <section id="about" className="section shell about">
         <div>
-          <p className="eyebrow">ABOUT THIS SPACE</p>
+          <p className="eyebrow">このサイトについて</p>
           <h2>
             成果物と一緒に、
             <br />
@@ -127,7 +88,7 @@ export default function Home() {
         </div>
       </section>
       <section className="contact-banner shell">
-        <p className="eyebrow">LET’S TALK</p>
+        <p className="eyebrow">お問い合わせ</p>
         <h2>お話ししませんか。</h2>
         <p>制作物へのご質問や、ご相談はこちらから。</p>
         <a className="button button-primary" href="/contact/">

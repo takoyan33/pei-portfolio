@@ -6,10 +6,12 @@ export default defineConfig({
     account_id: "51fd0c04bc62e5d662c0cf553982ca55",
   },
   head: {
-    title: "Pei — Portfolio",
+    title: "Pei — ポートフォリオ",
     titleTemplate: "%s | Pei",
     htmlAttrs: { lang: "ja" },
     meta: [
+      { charset: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
       {
         name: "description",
         content:

@@ -4,7 +4,7 @@ title: 静的サイトとAPIを分ける理由
 description: 閲覧と書き込みの責務を分けたポートフォリオの設計メモ。
 ---
 
-<p class="eyebrow">ARCHITECTURE / 2026.11.26</p>
+<p class="eyebrow">設計 / 2026.11.26</p>
 
 # 静的サイトとAPIを分ける理由
 

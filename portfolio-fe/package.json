@@ -12,34 +12,44 @@
     "check": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "deploy": "void deploy --platform cloudflare"
+    "deploy": "void deploy --platform cloudflare",
+    "dev:mock": "VITE_ENABLE_MSW=true vite --host 127.0.0.1 --port 5173 --strictPort",
+    "sync:zenn": "node scripts/sync-zenn.mjs"
   },
   "dependencies": {
-    "@void/react": "latest",
-    "@void/md": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "valibot": "latest",
-    "react-hook-form": "latest",
     "@hookform/resolvers": "latest",
     "@marsidev/react-turnstile": "latest",
+    "@void/md": "latest",
+    "@void/react": "latest",
     "class-variance-authority": "latest",
     "clsx": "latest",
-    "tailwind-merge": "latest"
+    "react": "latest",
+    "react-dom": "latest",
+    "react-hook-form": "latest",
+    "react-markdown": "^10.1.0",
+    "tailwind-merge": "latest",
+    "valibot": "latest"
   },
   "devDependencies": {
-    "void": "latest",
-    "vite": "latest",
-    "typescript": "latest",
+    "@biomejs/biome": "latest",
+    "@tailwindcss/vite": "latest",
+    "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "@types/node": "latest",
+    "fast-xml-parser": "^5.12.1",
+    "msw": "^2.14.6",
     "tailwindcss": "latest",
-    "@tailwindcss/vite": "latest",
-    "@biomejs/biome": "latest",
-    "vitest": "latest"
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest",
+    "void": "latest"
   },
   "engines": {
     "node": ">=24.22.0 <25"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

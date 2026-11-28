@@ -5,6 +5,7 @@ import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { contacts } from "./db";
+import { portfolioRoutes } from "./routes/portfolios";
 import { contactSchema } from "./schema";
 
 export type Bindings = {
@@ -113,6 +114,7 @@ app.post(
     }
   },
 );
+app.route("/api/portfolios", portfolioRoutes);
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((_error, c) => c.json({ error: "処理に失敗しました。" }, 500));
 export default app;

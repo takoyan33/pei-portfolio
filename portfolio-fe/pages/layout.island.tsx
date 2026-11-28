@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { site } from "../src/lib/site";
 import "../src/style.css";
+import "../src/collections.css";
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
@@ -12,11 +13,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           pei<span>.</span>
         </a>
         <nav aria-label="メインナビゲーション">
-          <a href="/#work">Work</a>
-          <a href="/articles/">Notes</a>
-          <a href="/#about">About</a>
+          <a href="/portfolio/">制作実績</a>
+          <a href="/blog/">ブログ</a>
+          <a href="/#about">紹介</a>
           <a className="nav-contact" href="/contact/">
-            Contact
+            お問い合わせ
           </a>
         </nav>
       </header>
@@ -28,7 +29,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <p>つくる。その理由も、残す。</p>
         <div>
           {site.github && <a href={site.github}>GitHub</a>}
-          <a href="/contact/">Contact</a>
+          <a href="/contact/">お問い合わせ</a>
           <span>© {new Date().getFullYear()} Pei</span>
         </div>
       </footer>

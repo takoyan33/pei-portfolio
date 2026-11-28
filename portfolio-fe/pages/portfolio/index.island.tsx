@@ -1,0 +1,19 @@
+import PortfolioBrowser from "../../src/components/PortfolioBrowser" with {
+  island: "load",
+};
+export default function Portfolio() {
+  return (
+    <section className="shell section collection-page">
+      <nav className="breadcrumb" aria-label="パンくず">
+        <a href="/">トップ</a>
+        <span aria-current="page">制作実績</span>
+      </nav>
+      <p className="eyebrow">設計から実装までの記録</p>
+      <h1>制作実績</h1>
+      <p className="lead">
+        課題と設計、実装の記録。つくったものと、その背景にある考えをまとめています。
+      </p>
+      <PortfolioBrowser />
+    </section>
+  );
+}

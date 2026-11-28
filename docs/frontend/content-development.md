@@ -1,0 +1,103 @@
+# ブログ・制作実績の開発とMSW
+
+更新: 2026-11-28。実装はローカルで確認済み。本番へのAPI公開・D1移行は別途必要です。
+
+## 画面
+
+- `/blog/`: Zenn記事一覧。9件ずつのページ切り替え、別の記事の紹介、元記事への外部リンク。
+- `/portfolio/`: BEから取得する制作実績一覧。新しい順／古い順、空状態、エラーと再試行。
+- `/portfolio/detail/?id=pei-portfolio`: 自由な本文の詳細。Markdown／テキスト対応。
+- Homeの制作実績・ブログ欄、共通ナビも同じ取得元と新画面へ接続。
+- 既存の `/articles/`、`/projects/portfolio/` は残しています。
+
+## MSWで画面を見る
+
+リポジトリルートで実行します。
+
+```sh
+./pnpm-local --dir portfolio-fe dev:mock
+```
+
+[ブログ](http://127.0.0.1:5173/blog/) / [制作実績](http://127.0.0.1:5173/portfolio/)
+
+この起動方法ではBE不要です。画面に「MSW プレビュー」を表示し、実績2件とブログ12件のサンプルを返します。サンプル記事のリンク先はZenn公式のRSS説明ページです。本人の記事や実績として扱いません。
+
+| URL | 確認内容 |
+| --- | --- |
+| `/blog/?page=2` | 2ページ目・戻る操作 |
+| `/portfolio/?order=old` | 古い順 |
+| `/portfolio/detail/?id=sample-portfolio` | Markdown本文 |
+| `/portfolio/detail/?id=sample-text` | テキスト本文 |
+| `/portfolio/detail/?id=missing` | 詳細404 |
+| `/blog/?mock=empty` または `/portfolio/?mock=empty` | 0件 |
+| `/blog/?mock=error` または `/portfolio/?mock=error` | 503相当・再試行 |
+
+`mock=error` のまま再試行すると再び失敗します。正常系へ戻すにはクエリを除去して再読み込みします。
+
+MSWは `import.meta.env.DEV` と `VITE_ENABLE_MSW=true` の両方を満たす場合のみ開始し、開始完了後に通信します。通常のdev・本番ビルドでは実APIに接続します。問い合わせ通信はモック対象外です。APIハンドラーは `src/mocks/handlers.ts`、ブラウザ起動は `src/mocks/browser.ts`。テストでは同じハンドラーを `msw/node` で使用します。
+
+MSW更新時は `pnpm exec msw init public --save` でWorkerスクリプトも更新します。生成された `public/mockServiceWorker.js` は手編集・Biome整形の対象外です。
+
+## Zennの実記事を同期する
+
+本人のユーザー名を確認して実行します。現時点では未設定のため通常モードのブログは準備中表示です。
+
+```sh
+ZENN_USERNAME=本人のユーザー名 ./pnpm-local --dir portfolio-fe sync:zenn
+./pnpm-local --dir portfolio-fe build
+```
+
+[Zenn公式のRSS仕様](https://zenn.dev/zenn/articles/zenn-feed-rss)に基づき、ユーザー別RSSの `?all=1` を取得します。本人の `/articles/` URLのみ採用し、本・スクラップは含めません。公開日順・URL重複排除後に `src/data/zenn.json` へ保存します。本文やいいね数は取り込みません。
+
+同じアカウントの前回成功データがあれば、通信失敗時はそれを維持し警告します。初回失敗は異常終了。記事の更新は同期後の再ビルド・デプロイで反映され、自動定期同期は未導入です。
+
+## 実APIで確認する
+
+1. BEのローカルD1へマイグレーションと紹介データを登録します（下記）。
+2. `./pnpm-local --dir portfolio-be dev` でAPIを起動します。
+3. FEの `.env` に `VITE_API_BASE_URL=http://localhost:8787`、`VITE_ENABLE_MSW=false` を設定し、`./pnpm-local --dir portfolio-fe dev` で起動します。
+4. `http://localhost:5173` を開きます。BEのローカルCORS許可Originはlocalhostです。
+
+## 制作実績の登録・更新
+
+BEの `content/portfolio.json` が入力例です。本文は `content.format`（markdown/text）と `content.body`、公開は `published`。見出し・構成の指定はありません。画像は管理済みHTTPS URLを本文かthumbnailに設定します。
+
+公開APIは読み取り専用。CLIは入力検証後にSQLバッチJSONを生成するだけで、自動的にDBへ送信しません。同じIDは上書き更新されるため、生成内容と対象IDを確認します。
+
+```sh
+./pnpm-local --dir portfolio-be exec node scripts/portfolio-sql.mjs content/portfolio.json > /tmp/portfolio-query.json
+
+# ローカルのみ。contactsを含む既存テーブルは変更しない
+./pnpm-local --dir portfolio-be exec cf d1 migrations apply \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+./pnpm-local --dir portfolio-be exec cf d1 raw \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --local --batch @/tmp/portfolio-query.json
+```
+
+現在のcf CLIではローカル `d1 query` が未対応のため `d1 raw` を使います。自由本文は最大100,000文字、IDは英小文字・数字・ハイフン、日付は実在するYYYY-MM-DD。タグ・担当範囲は省略可能。本文の生HTMLを描画せず、リンク・画像のURLを制限します。
+
+## API契約
+
+| メソッド・パス | 内容 |
+| --- | --- |
+| `GET /api/portfolios?order=new` | `{ items, total }`。公開済みの全件、本文なし |
+| `GET /api/portfolios?order=old` | 古い順。同日はID昇順 |
+| `GET /api/portfolios/:id` | 一覧項目と `content: { format, body }` |
+
+不正order・重複orderは400、未存在・非公開詳細は404、DB異常は503。エラー形式は `{ error: { code, message } }`。公開データの非公開化を反映するため `Cache-Control: no-store`。問い合わせAPIの形式は変更していません。
+
+## 公開前の作業
+
+ローカル確認後、対象を確認して本番D1へ0002を適用し、必要な作品を登録、BEを公開してからFEを公開します。ブログの実データ同期も先に行います。MSWのサンプルは本番に表示されません。本作業では本番デプロイやGit pushは行っていません。
+
+制作実績本文は閲覧時取得なので初期HTMLには含まれません。個別の検索掲載・OGPが必要な場合はSSR／静的生成の追加が必要です。
+
+参照: [MSWのブラウザ導入手順](https://mswjs.io/docs/integrations/browser)
+
+## 今回の検証結果
+
+- FE 21件・BE 17件のテスト、両方の型チェック・ビルドに成功。
+- FEのLintは既存style.cssの警告9件が残存（エラーなし）、BEは警告・エラーなし。
+- ブラウザで白背景、日本語、制作実績の並び替え・Markdown詳細、ブログのページ切り替えと戻る操作、375px表示、エラー・再試行を確認。
+- ローカルD1へ0002適用・紹介データ登録後、実APIの一覧・詳細JSONを取得。
+- Zenn RSSパーサーはテスト済み。本人アカウントが未設定のため実記事同期は未実施。

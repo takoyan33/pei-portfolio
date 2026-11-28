@@ -2,7 +2,8 @@
 :root {
   font-family: Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   color: #182620;
-  background: #f8faf8;
+  background: #ffffff;
+  color-scheme: light;
   font-synthesis: none;
   line-height: 1.8;
   font-size: 16px;
@@ -295,7 +296,7 @@ h3 {
   padding: 3px 10px;
 }
 .notes-section {
-  background: #eef3ef;
+  background: #ffffff;
   border-block: 1px solid var(--line);
 }
 .note-row {
@@ -648,51 +649,14 @@ textarea {
     transition: none !important;
   }
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    background: #14221b;
-    color: #edf3ee;
-    --green: #acd0b3;
-    --line: #364b3d;
-    --muted: #a7b8ac;
+/* 日本語ナビゲーションを狭い画面でも折り返して表示する */
+@media (max-width: 600px) {
+  .site-header {
+    flex-wrap: wrap;
+    gap: 12px;
   }
-  .work-card,
-  .input {
-    background: #1c2e22;
-  }
-  .notes-section {
-    background: #192a20;
-  }
-  .project-visual {
-    background: #304b38;
-  }
-  .mini-window {
-    color: #182620;
-  }
-  .button-primary {
-    background: #acd0b3;
-    color: #14221b;
-  }
-  .button-primary:hover {
-    background: #c6e4cc;
-    color: #14221b;
-  }
-  .prose pre,
-  .prose-wrap pre {
-    background: #1c2e22;
-  }
-  .error {
-    color: #ffb5a8;
-  }
-  .success {
-    background: #254330;
-    color: #d0edda;
-  }
-  .skip-link {
-    background: #14221b;
-  }
-  .art-caption,
-  .visual-label {
-    color: #c8ddcd;
+  .site-header nav {
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }

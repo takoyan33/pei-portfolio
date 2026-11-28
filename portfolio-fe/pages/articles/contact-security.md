@@ -4,7 +4,7 @@ title: 問い合わせフォームの入力をどう守るか
 description: 入力検証、Turnstile、保存エラーの扱いについて。
 ---
 
-<p class="eyebrow">BACKEND / 2026.11.26</p>
+<p class="eyebrow">バックエンド / 2026.11.26</p>
 
 # 問い合わせフォームの入力をどう守るか
 

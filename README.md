@@ -1,68 +1,127 @@
 # Pei Portfolio
 
-`12-Portfolio最新アイデア.md` に沿ったFE・BEの実装です。FE・BEを1つのGitリポジトリで管理し、Cloudflareへのデプロイ先は分けます。Cloudflareへ公開済みです。
+作品・技術記事を静的配信し、問い合わせをAPIで受け付けるポートフォリオです。FE・BEを1つのリポジトリで管理し、Cloudflare Workersへ個別にデプロイします。
 
-- `portfolio-fe`: Void / React / Tailwind CSS 4 / Markdown / React Island
-- `portfolio-be`: Hono / Valibot / Turnstile / Drizzle / D1
+## 本番URL
 
-## 検証・起動
+| 対象 | URL |
+| --- | --- |
+| ポートフォリオ | [pei-portflolio.harrier2070.workers.dev](https://pei-portflolio.harrier2070.workers.dev) |
+| お問い合わせ | [お問い合わせフォーム](https://pei-portflolio.harrier2070.workers.dev/contact/) |
+| APIヘルスチェック | [api-pei-portflolio.harrier2070.workers.dev/api/health](https://api-pei-portflolio.harrier2070.workers.dev/api/health) |
 
-FE・BEの依存導入、型チェック、17件の単体テスト、FE静的ビルド、BEのdeploy --dry-run、ローカルD1マイグレーションを確認済み。主要5ページのHTTP 200、問い合わせAPIの201、ローカルD1への1件保存も確認済みです。ブラウザでの表示・操作確認は未実施。FEのCSSには9件のLint警告が残っています（エラーなし）。本番API・サイトを公開済みです。
+Worker名の `portflolio` は現在の公開設定の綴りです。
 
-このMacではプロジェクト専用のNode 24.22.3とpnpm 10.33.2を.toolsに導入済みです。既存のNode設定は変更していません。親ディレクトリから別ターミナルで起動します。
+## アーキテクチャ
 
-```sh
-./pnpm-local --dir portfolio-be dev
+```mermaid
+flowchart LR
+  subgraph Repo[GitHub: pei-portfolio]
+    FS[portfolio-fe<br/>React・Markdown]
+    BS[portfolio-be<br/>Hono]
+  end
+  FS -->|Voidで静的生成| F[FE Worker<br/>Static Assets]
+  BS -->|cf deploy| A[BE Worker<br/>問い合わせAPI]
+  B[ブラウザ] -->|HTML・CSS・JS| F
+  B -->|POST /api/contact| A
+  B <-->|トークン取得| T[Turnstile]
+  A -->|トークン検証| T
+  A -->|Drizzleで保存| D[(D1: portfolio-contacts)]
 ```
 
+作品・記事の閲覧にAPI接続は不要です。問い合わせフォームだけがBEへ通信し、BEは入力とTurnstileを検証してD1に保存します。現在のBEは公開APIです。Service Bindingによる非公開化やQueuesは、今後の設計案であり未導入です。
+
+## 使用ライブラリ・ツール
+
+| 領域 | 技術 | 用途 |
+| --- | --- | --- |
+| FE | Void、React、TypeScript、Vite | 静的生成・React Island |
+| スタイル | Tailwind CSS、class-variance-authority、clsx、tailwind-merge | スタイル・UI部品 |
+| 記事 | @void/md | Markdownページ |
+| フォーム | React Hook Form、@hookform/resolvers、Valibot | 入力管理・検証 |
+| ボット対策 | @marsidev/react-turnstile、Cloudflare Turnstile | トークン取得・サーバー検証 |
+| BE | Hono、@hono/standard-validator、Valibot | API・入力検証 |
+| 保存 | Drizzle ORM、Cloudflare D1 | 問い合わせ保存 |
+| 共通 | pnpm、Biome、Vitest、GitHub Actions | 依存管理・Lint・テスト・CI |
+| 公開 | Void CLI、cf CLI、@cloudflare/vite-plugin | ビルド・ローカル実行・デプロイ |
+
+依存関係と実際の解決バージョンは、各パッケージの `package.json` と `pnpm-lock.yaml` を参照してください。
+
+## セットアップ
+
+### 前提
+
+- Node.js **24.22以上の24系**（`>=24.22.0 <25`）
+- pnpm **10.33.2**
+- ローカル開発ではCloudflare本番アカウント・本番Secretは不要。Turnstileの検証にはネット接続が必要です。
+
 ```sh
-./pnpm-local --dir portfolio-fe dev
+git clone https://github.com/takoyan33/pei-portfolio.git
+cd pei-portfolio
+pnpm --dir portfolio-fe install --frozen-lockfile
+pnpm --dir portfolio-be install --frozen-lockfile
 ```
 
-FE: http://localhost:5173 / BE: http://localhost:8787
+### 開発用設定とDB
 
-.toolsはGit対象外です。他のマシンではNode 24.22以上の24系とpnpm 10.33.2を準備し、各ディレクトリで `pnpm install --frozen-lockfile` を実行してください。
-
-ローカル設定を作り直す場合:
+初回だけ実行します。既存の環境ファイルがある場合は上書きせず内容を確認してください。
 
 ```sh
 cp portfolio-fe/env.local.sample portfolio-fe/.env
 cp portfolio-be/.dev.vars.example portfolio-be/.dev.vars
-./pnpm-local --dir portfolio-be exec cf d1 migrations apply 1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+pnpm --dir portfolio-be exec cf d1 migrations apply \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
 ```
 
-環境ファイルには公式テストキーのみ設定しています。FEのVoid 1.12では.env.local/.env.productionを使わず、env.tsで宣言して.envをローカル用に使用します。ビルド時の公開値はシェル環境変数で渡してください。未設定のビルドではフォームを準備中表示にします。
+サンプルにはCloudflare公式テストキーが入っています。FEのVoid 1.12では `.env` を使用し、`.env.local`・`.env.production` は使用しません。
 
-各パッケージで `pnpm typecheck`、`pnpm test`、`pnpm check`、`pnpm build` を利用できます。FE出力はdist/clientと.cloudflare/output、BEのbuildは公開しないdry-runです。
+### 起動
 
-## コンテンツ編集
+別々のターミナルで実行します。
 
-- トップ・プロフィール: portfolio-fe/pages/index.island.tsx
-- 作品: portfolio-fe/pages/projects/*.md
-- 記事: portfolio-fe/pages/articles/*.md
-- GitHubプロフィール: VITE_GITHUB_URL（未設定では非表示）
+```sh
+# ターミナル1
+pnpm --dir portfolio-be dev
+```
 
-個人の実績・経歴・GitHubアカウントは未提供なので、今回のポートフォリオのみ作品として掲載。記事追加時はトップと記事一覧のリンクも更新してください。作品は固定ルートで生成しています。動的ルートを追加する場合はgetPrerenderPaths()で全URLを列挙します。
+```sh
+# ターミナル2
+pnpm --dir portfolio-fe dev
+```
 
-## 公開前の設定
+- FE: [http://localhost:5173](http://localhost:5173)
+- BE: [http://localhost:8787/api/health](http://localhost:8787/api/health)
 
-1. CloudflareでD1とTurnstileウィジェットを作成する。
-2. BEのD1_DATABASE_IDに実際のIDを設定し、本番マイグレーションを適用する。
-3. BEに本番TURNSTILE_SECRET_KEYを登録する。
-4. FEに本番VITE_API_BASE_URL、VITE_TURNSTILE_SITE_KEY、VITE_GITHUB_URLを設定する。
-5. プロフィール・問い合わせのプライバシー文面を確認する。
-6. BE、FEの順に公開し、作品の直リンクと実際の問い合わせ保存を確認する。
+CORSの設定に合わせ、ブラウザは `localhost` で開いてください。
 
-想定Worker名はメモの綴りどおりpei-portflolio / api-pei-portflolio。無料プランの無料枠内で運用する前提です。Turnstileはボット対策であり、厳密なレート制限は未導入です。必要に応じてCloudflare側で設定してください。
+このMacでは専用ツールを `.tools/` に導入済みです。ルートの `./pnpm-local --dir portfolio-fe dev` などでも起動できます。`.tools/` はGit対象外なので、clone先では通常のNode・pnpmを使用してください。
 
-## Cloudflare本番環境（2026-11-27）
+## 検証と公開
 
-- FE: https://pei-portflolio.harrier2070.workers.dev
-- BE: https://api-pei-portflolio.harrier2070.workers.dev
-- D1: portfolio-contacts（初期マイグレーション適用済み）
-- Turnstile: Pei Portfolio、Managed、本番FEホストのみ許可
+各パッケージ内で実行します。
 
-FE再公開: 親ディレクトリで `./deploy-fe`。公開可能なビルド値はportfolio-fe/deploy.envにあります。
-BE再公開: `./pnpm-local --dir portfolio-be exec cf deploy`。初回に本番Secretを登録済みです。
-本番Secretのローカル控えはGit対象外のportfolio-be/.env.secrets.productionです。Gitやチャットへ貼らないでください。
-GitHub Actionsは検証のみで、自動デプロイはまだ設定していません。
+```sh
+pnpm typecheck
+pnpm check
+pnpm test
+pnpm build
+```
+
+FEのbuildは静的生成、BEのbuildは公開しないdry-runです。GitHub Actionsも検証のみで、自動デプロイは未設定です。本番公開方法は [FE README](portfolio-fe/README.md#本番への再公開)・[BE README](portfolio-be/README.md#本番への再公開) を参照してください。
+
+セットアップ時には型チェック・17件の単体テスト・ビルド・ローカルD1保存を確認しました。本番ではページのHTTP応答、ヘルスチェック、不正トークンの拒否を確認済みです。実ブラウザから本番Turnstileを通した送信確認は未実施です。FEのCSSには既知のLint警告があります。
+
+## ディレクトリ・ドキュメント
+
+```text
+pei-portfolio/
+├── portfolio-fe/       # 画面・記事・フォーム
+├── portfolio-be/       # API・DBスキーマ・マイグレーション
+├── docs/               # 構成・設計・実装計画
+└── .github/workflows/  # FE・BEのCI
+```
+
+- [FE README](portfolio-fe/README.md) / [FE開発規約](portfolio-fe/CONTRIBUTING.md)
+- [BE README](portfolio-be/README.md) / [BE開発規約](portfolio-be/CONTRIBUTING.md)
+- [現在のCloudflare構成](docs/cloudflare.md)
+- [ネットワーク分離・耐障害性と実装計画（未実装）](docs/cloudflare-network-resilience-plan.md)

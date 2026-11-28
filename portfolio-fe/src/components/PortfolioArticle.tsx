@@ -1,0 +1,77 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+
+import type { PortfolioDetail } from "../lib/content";
+import { dateLabel, safeUrl } from "../lib/content";
+import { getPortfolio } from "../lib/content-api";
+import { MockNotice } from "./ContentState";
+
+const Markdown = lazy(() => import("react-markdown"));
+export default function PortfolioArticle() {
+  const [item, setItem] = useState<PortfolioDetail | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const ids = new URLSearchParams(window.location.search).getAll("id");
+    setError("");
+    if (ids.length !== 1 || !/^[a-z0-9-]{1,100}$/.test(ids[0])) {
+      setError("制作実績が見つかりません。");
+      return;
+    }
+    getPortfolio(ids[0], controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setItem(data);
+          document.title = `${data.title} | Pei`;
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setError(
+            error instanceof Error ? error.message : "取得に失敗しました。",
+          );
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  return (
+    <>
+      <MockNotice />
+      {error ? (
+        <div className="content-state" role="alert">
+          <h1>制作実績を表示できません</h1>
+          <p>{error}</p>
+          <button
+            type="button"
+            className="button button-outline"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            再試行
+          </button>
+        </div>
+      ) : item ? (
+        <article className="prose portfolio-article">
+          <p className="eyebrow">制作実績</p>
+          <h1>{item.title}</h1>
+          <time dateTime={item.date}>{dateLabel(item.date)}</time>
+          <div className="tags">
+            {item.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+          {item.content.format === "markdown" ? (
+            <Suspense fallback={<p role="status">本文を読み込み中…</p>}>
+              <Markdown skipHtml urlTransform={safeUrl}>
+                {item.content.body}
+              </Markdown>
+            </Suspense>
+          ) : (
+            <div className="plain-content">{item.content.body}</div>
+          )}
+        </article>
+      ) : (
+        <p role="status">読み込み中…</p>
+      )}
+      <noscript>制作実績の取得にはJavaScriptを有効にしてください。</noscript>
+    </>
+  );
+}

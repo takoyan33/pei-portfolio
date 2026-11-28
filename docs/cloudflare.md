@@ -1,0 +1,252 @@
+# Cloudflare構成とFE・BEの役割
+
+このドキュメントは、2026年11月27日にセットアップした本リポジトリの実装と公開環境を説明します。
+
+## 全体構成
+
+ソースは1つのGitリポジトリで管理し、公開先はFEとBEで分けています。FEは作品・記事を表示し、BEは問い合わせを検証して保存します。現在の公開先はCloudflare Workersです。Cloudflare Pagesは使用していません。
+
+```mermaid
+flowchart LR
+  subgraph Repo[GitHub: pei-portfolio]
+    FECode[portfolio-fe<br/>React・Markdown]
+    BECode[portfolio-be<br/>Hono・TypeScript]
+  end
+  FECode -->|Voidで静的生成・公開| FE[FE Worker<br/>Static Assets]
+  BECode -->|cf deploy| BE[BE Worker<br/>問い合わせAPI]
+  User[閲覧者のブラウザ] -->|ページ・CSS・JSを取得| FE
+  User -->|POST /api/contact| BE
+  User <-->|チャレンジ・トークン取得| TS[Cloudflare Turnstile]
+  BE -->|Siteverifyで検証| TS
+  BE -->|Drizzle経由で保存| DB[(Cloudflare D1<br/>portfolio-contacts)]
+```
+
+| 対象 | 名前・公開先 | 役割 |
+| --- | --- | --- |
+| FE Worker | [pei-portflolio](https://pei-portflolio.harrier2070.workers.dev) | トップ、作品、記事、フォーム画面の配信 |
+| BE Worker | [api-pei-portflolio](https://api-pei-portflolio.harrier2070.workers.dev/api/health) | ヘルスチェック・問い合わせ受付 |
+| D1 | `portfolio-contacts` | 問い合わせの永続保存 |
+| Turnstile | `Pei Portfolio` / Managed | フォームのボット対策 |
+
+Worker名の `portflolio` は設定済みの綴りを維持しています。
+
+## FE：閲覧する画面を作る
+
+`portfolio-fe/` はVoid・React・TypeScript・Tailwind CSS 4で構築しています。[void.config.ts](../portfolio-fe/void.config.ts) の `output: "static"` により、ページをビルド時にHTMLへ変換します。
+
+記事や作品の本文を読むためにBEやD1へ問い合わせる必要はありません。BEが利用できなくても、静的配信が正常なら作品紹介を閲覧できます。
+
+```mermaid
+flowchart LR
+  MD[pages内のMarkdown] --> Build[Void / Vite build]
+  React[Reactページ・CSS] --> Build
+  Build --> HTML[静的HTML・CSS・JS]
+  HTML --> Browser[ブラウザ]
+  Browser --> Island[ContactFormのみ<br/>React Islandとして動作]
+  Island --> API[別オリジンのBE API]
+```
+
+| ファイル | 内容 |
+| --- | --- |
+| [pages/index.island.tsx](../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
+| [pages/projects/portfolio.md](../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
+| [pages/articles/](../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
+| [pages/contact.island.tsx](../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
+| [src/components/ContactForm.tsx](../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |
+| [env.ts](../portfolio-fe/env.ts) | 公開環境変数の宣言 |
+| [deploy.env](../portfolio-fe/deploy.env) | 本番ビルド用の公開値 |
+
+フォームにはReact Hook FormとValibotを使用します。送信失敗時は入力を保持し、メッセージを表示します。Turnstileのトークンは送信後にリセットし、再取得します。
+
+### FEの環境変数
+
+| 変数 | 内容 | 秘密情報か |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | BEのオリジン | いいえ |
+| `VITE_TURNSTILE_SITE_KEY` | ブラウザ用のSite Key | いいえ |
+| `VITE_GITHUB_URL` | GitHubプロフィールへのリンク | いいえ |
+
+これらはビルド成果物に埋め込まれます。値の変更後はFEの再ビルド・再公開が必要です。Secret Keyを `VITE_*` に設定してはいけません。
+
+導入済みのVoid 1.12では、ローカル値は `.env` に置きます。`.env.local` や `.env.production` は使用しません。本番ビルドの公開値はシェル環境変数から渡します。`deploy-fe` が `deploy.env` を読み込んでこの処理を行います。
+
+## BE：入力を検証して保存する
+
+`portfolio-be/` はHonoをCloudflare Worker上で実行します。[cloudflare.config.ts](../portfolio-be/cloudflare.config.ts) がWorker名、D1、許可するFEオリジン、Secretを定義しています。
+
+| ファイル | 内容 |
+| --- | --- |
+| [src/index.ts](../portfolio-be/src/index.ts) | HTTP処理・CORS・Turnstile検証・保存 |
+| [src/schema.ts](../portfolio-be/src/schema.ts) | Valibotの入力制約 |
+| [src/db.ts](../portfolio-be/src/db.ts) | Drizzleのテーブル定義 |
+| [migrations/0001_create_contacts.sql](../portfolio-be/migrations/0001_create_contacts.sql) | D1テーブルの作成SQL |
+
+### API
+
+| メソッド・パス | 処理 | 成功時 |
+| --- | --- | --- |
+| `GET /api/health` | Workerの応答確認 | `200 { "status": "ok" }` |
+| `POST /api/contact` | 入力とトークンを検証して保存 | `201 { "message": "お問い合わせを受け付けました。" }` |
+
+ヘルスチェックはDBへの接続確認までは行いません。
+
+問い合わせのリクエスト例：
+
+```json
+{
+  "name": "お問い合わせ者",
+  "email": "person@example.com",
+  "message": "制作物についてお聞きしたいことがあります。",
+  "turnstileToken": "ブラウザで取得したトークン"
+}
+```
+
+`Content-Type: application/json` と許可された `Origin` が必要です。リクエスト本文は24,000バイトまで受け付けます。
+
+| 項目 | 制約 |
+| --- | --- |
+| name | 前後の空白除去後、1〜80文字 |
+| email | 前後の空白除去後、メール形式・254文字以内 |
+| message | 前後の空白除去後、10〜5,000文字 |
+| turnstileToken | 1〜2,048文字・サーバー検証に成功すること |
+
+### 問い合わせの処理順
+
+```mermaid
+sequenceDiagram
+  actor User as 閲覧者
+  participant FE as ブラウザのフォーム
+  participant TS as Turnstile
+  participant BE as Hono Worker
+  participant DB as D1
+  User->>FE: 名前・メール・本文を入力
+  FE->>TS: チャレンジを実行
+  TS-->>FE: トークン
+  FE->>FE: Valibotで入力を確認
+  FE->>BE: POST /api/contact
+  BE->>BE: サイズ・Origin・JSON・入力項目を検証
+  BE->>TS: SecretとトークンでSiteverify
+  TS-->>BE: success・hostname・action
+  alt 検証成功
+    BE->>DB: contactsへINSERT
+    DB-->>BE: 保存完了
+    BE-->>FE: 201 受付完了
+    FE-->>User: 完了表示・入力をクリア
+  else 検証失敗
+    BE-->>FE: 400などのエラー
+    FE-->>User: 入力を保持してエラー表示
+  end
+```
+
+本番ではTurnstileの成功だけでなく、`hostname` がFEのホスト、`action` が `contact` であることも確認します。ローカル用公式テストSecretの例外は、FEオリジンがlocalhostまたは127.0.0.1の場合に限定しています。
+
+| ステータス | 主な原因 |
+| --- | --- |
+| 400 | 入力・JSON・Turnstileトークンが不正 |
+| 403 | Originが設定と不一致 |
+| 413 | 本文のサイズ超過 |
+| 415 | JSON以外のContent-Type |
+| 503 | Secret・DBが未設定、認証サービスや保存処理の失敗 |
+
+### D1とSecret
+
+`DB` はWorkerからD1へ接続するバインディング名です。ブラウザにDB接続情報を渡しません。
+
+`contacts` テーブルには `id`、`name`、`email`、`message`、`created_at` を保存します。トークンは保存せず、アプリケーションログに問い合わせ内容やトークンを出力しません。
+
+受信内容はCloudflareダッシュボードのD1で確認します。公開の受信一覧API、管理画面、メール送信は実装していません。
+
+`TURNSTILE_SECRET_KEY` はBEのCloudflare Secretに登録済みです。ローカル控えの `.env.secrets.production` はGit対象外です。
+
+## ローカル開発と本番の違い
+
+| 設定 | ローカル | 本番 |
+| --- | --- | --- |
+| FE | `http://localhost:5173` | `https://pei-portflolio.harrier2070.workers.dev` |
+| BE | `http://localhost:8787` | `https://api-pei-portflolio.harrier2070.workers.dev` |
+| D1 | ローカルエミュレーター | Cloudflareのportfolio-contacts |
+| Turnstile | 公式テストキー | 本番ウィジェットのキー |
+| FEの設定値 | `.env` | `deploy.env`をシェルへ読み込む |
+| BEのSecret | `.dev.vars` | Cloudflare Secret |
+
+BEはdevelopmentモードでローカルDB IDとlocalhostのOriginを選びます。`D1_DATABASE_ID` がシェルに設定されている場合は、その値が優先されます。
+
+このMacでは、リポジトリルートから別ターミナルで起動します。
+
+```sh
+./pnpm-local --dir portfolio-be dev
+./pnpm-local --dir portfolio-fe dev
+```
+
+`pnpm-local` はGit対象外の `.tools` にある専用Node・pnpmを使用します。他のマシンではNode 24.22以上の24系とpnpm 10.33.2を導入し、各パッケージ内で通常の `pnpm` を使用してください。
+
+## デプロイと運用
+
+```mermaid
+flowchart TD
+  Edit[FE・BEを編集] --> Push[GitHubへpush]
+  Push --> CI[GitHub Actions<br/>型チェック・Lint・テスト・ビルド]
+  CI -. 自動公開は未設定 .-> Manual[手動デプロイ]
+  Manual --> BE[cf deployでBE公開]
+  BE --> FE[void deployでFE公開]
+  FE --> Check[公開URL・フォーム・D1を確認]
+```
+
+### 通常の再公開
+
+リポジトリルートで実行します。API契約を変更する場合は、既存FEとの互換性を確認してから公開してください。
+
+```sh
+# BE：登録済みSecretを使って公開
+./pnpm-local --dir portfolio-be exec cf deploy
+
+# FE：本番の公開値を読み込んでビルド・公開
+./deploy-fe
+```
+
+### テーブル変更がある場合
+
+SQLを `portfolio-be/migrations/` に追加し、ローカルで検証してから本番へ適用します。`--local` を付けるかどうかで対象が変わります。
+
+```sh
+# ローカル
+./pnpm-local --dir portfolio-be exec cf d1 migrations apply \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+
+# 本番：適用するSQLと対象DBを確認して実行
+./pnpm-local --dir portfolio-be exec cf d1 migrations apply \
+  46929903-d2a9-46a1-bc97-314e00bc9db9 --dir ./migrations
+```
+
+### Secretを変更する場合
+
+Git対象外の `.env.secrets.production` を更新し、BEパッケージを起点に読み込みます。
+
+```sh
+./pnpm-local --dir portfolio-be exec cf deploy --secrets-file .env.secrets.production
+```
+
+### URLを変更する場合
+
+以下をまとめて更新します。
+
+- FEの `deploy.env` にあるAPI URL。
+- BEの `FE_ORIGIN`。
+- Turnstileウィジェットの許可ホスト名。
+- Worker名を変える場合はFE・BEのCloudflare設定。
+
+## 確認済みの範囲と残作業
+
+セットアップ時点で、FE・BEのビルド、17件の単体テスト、ローカルD1への問い合わせ保存を確認しています。本番ではトップ・作品詳細・問い合わせページのHTTP 200、APIヘルスチェック、不正トークンの400応答を確認しました。
+
+実ブラウザから本番Turnstileを通した問い合わせ保存の確認は未実施です。運用開始時にフォームから送信し、D1に保存されることを確認してください。
+
+CORSとOrigin確認は認証の代わりにはなりません。Turnstileはボット対策で、厳密なレート制限は未導入です。無料プランの利用枠内で運用する前提であり、料金や上限は利用時点のCloudflare契約・ダッシュボードで確認してください。問い合わせデータの保存期間と削除手順も運用に合わせて決めます。
+
+## 今後の設計案
+
+[ネットワーク分離・耐障害性と実装計画](cloudflare-network-resilience-plan.md) に、非公開Worker、Queues、復旧手順の提案をまとめています。現行構成とは区別してください。
+
+## ログの設計
+
+[Cloudflareログ設計・実装計画](cloudflare-logging.md) を参照してください。ログ追加と本番設定の反映は未実施です。

@@ -5,7 +5,8 @@
       "!**/dist",
       "!**/.void",
       "!**/.cloudflare",
-      "!**/.wrangler"
+      "!**/.wrangler",
+      "!public/mockServiceWorker.js"
     ]
   },
   "formatter": {
