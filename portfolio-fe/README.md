@@ -108,3 +108,7 @@ GitHub Actionsは検証のみです。独自のアカウントへ公開する場
 ブログはZenn RSSを同期して一覧表示、制作実績はD1の公開データをGET APIから取得します。自由な本文はMarkdown／テキスト対応です。
 
 [MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。新画面・APIはローカル実装済みで、本番反映は未実施です。
+
+## About・Contactの追加（2026-11-30）
+
+プロフィールの経歴・職歴・資格GET APIと、問い合わせの入力→確認→完了を追加しました。MSWで実送信せずに確認できます。プロフィールには0003のマイグレーションが必要です。[設定・検証手順](../docs/frontend/content-development.md#aboutcontact2026-11-30追加)を参照してください。本番は未反映です。

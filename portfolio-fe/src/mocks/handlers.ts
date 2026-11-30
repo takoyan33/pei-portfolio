@@ -1,5 +1,6 @@
 import { delay, HttpResponse, http } from "msw";
 import type { PortfolioDetail } from "../lib/content";
+import { profileContactHandlers } from "./profile-contact";
 export const examples: PortfolioDetail[] = [
   {
     id: "sample-portfolio",
@@ -34,6 +35,7 @@ function scenario() {
     : new URLSearchParams(window.location.search).get("mock");
 }
 export const handlers = [
+  ...profileContactHandlers,
   http.get("*/api/portfolios", async ({ request }) => {
     await delay(350);
     if (scenario() === "error")

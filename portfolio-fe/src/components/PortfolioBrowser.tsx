@@ -51,9 +51,9 @@ export default function PortfolioBrowser({
     setOrder(value);
   }
   return (
-    <>
-      <MockNotice />
-      <div className="collection-toolbar">
+    <div className={compact ? "home-preview" : undefined}>
+      <MockNotice compact={compact} />
+      <div className={compact ? "sr-only" : "collection-toolbar"}>
         <p aria-live="polite">
           {busy
             ? "読み込み中…"
@@ -87,41 +87,45 @@ export default function PortfolioBrowser({
             href={`/portfolio/detail/?id=${encodeURIComponent(item.id)}`}
             key={item.id}
           >
-            <div className="portfolio-image">
-              <span aria-hidden="true">{item.title}</span>
-              {item.thumbnail && safeUrl(item.thumbnail.src) && (
-                <img
-                  src={safeUrl(item.thumbnail.src)}
-                  alt={item.thumbnail.alt}
-                  width={item.thumbnail.width}
-                  height={item.thumbnail.height}
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.hidden = true;
-                  }}
-                />
-              )}
-            </div>
+            {!compact && (
+              <div className="portfolio-image">
+                <span aria-hidden="true">{item.title}</span>
+                {item.thumbnail && safeUrl(item.thumbnail.src) && (
+                  <img
+                    src={safeUrl(item.thumbnail.src)}
+                    alt={item.thumbnail.alt}
+                    width={item.thumbnail.width}
+                    height={item.thumbnail.height}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
+              </div>
+            )}
             <div className="portfolio-card-body">
               <time dateTime={item.date}>{dateLabel(item.date)}</time>
-              <h2>{item.title}</h2>
+              {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
               {item.summary && <p>{item.summary}</p>}
-              <div className="tags">
-                {item.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-              {item.responsibilities.length > 0 && (
+              {!compact && (
+                <div className="tags">
+                  {item.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+              )}
+              {!compact && item.responsibilities.length > 0 && (
                 <p className="muted">
                   担当：{item.responsibilities.join(" / ")}
                 </p>
               )}
-              <span className="text-link">制作の背景を読む</span>
+              {!compact && <span className="text-link">制作の背景を読む</span>}
             </div>
           </a>
         ))}
       </div>
       <noscript>制作実績の取得にはJavaScriptを有効にしてください。</noscript>
-    </>
+    </div>
   );
 }

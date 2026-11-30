@@ -6,9 +6,14 @@ export const mockEnabled =
 let started: Promise<unknown> | undefined;
 export async function prepareMocks() {
   if (mockEnabled)
-    started ??= import("../mocks/browser").then(({ worker }) =>
-      worker.start({ onUnhandledRequest: "bypass" }),
-    );
+    started ??= import("../mocks/browser")
+      .then(({ worker }) =>
+        worker.start({ onUnhandledRequest: "bypass", quiet: true }),
+      )
+      .catch((error) => {
+        started = undefined;
+        throw error;
+      });
   await started;
 }
 export async function getJson(path: string, signal: AbortSignal) {

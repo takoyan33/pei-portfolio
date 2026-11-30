@@ -74,9 +74,9 @@ export default function BlogBrowser({
     .slice(0, 4);
   const totalPages = Math.ceil(feed.items.length / 9);
   return (
-    <>
-      <MockNotice />
-      <div className="collection-toolbar">
+    <div className={compact ? "home-preview" : undefined}>
+      <MockNotice compact={compact} />
+      <div className={compact ? "sr-only" : "collection-toolbar"}>
         <p aria-live="polite">
           {busy
             ? "読み込み中…"
@@ -107,8 +107,10 @@ export default function BlogBrowser({
                   <time dateTime={item.publishedAt}>
                     {dateLabel(item.publishedAt)}
                   </time>
-                  <h2>{item.title}</h2>
-                  <span className="muted">Zennで読む（新しいタブ）</span>
+                  {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
+                  <span className={compact ? "sr-only" : "muted"}>
+                    Zennで読む（新しいタブ）
+                  </span>
                 </div>
               </a>
             ))}
@@ -175,6 +177,6 @@ export default function BlogBrowser({
           </p>
         ))}
       </noscript>
-    </>
+    </div>
   );
 }

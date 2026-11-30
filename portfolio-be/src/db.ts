@@ -20,3 +20,13 @@ export const portfolios = sqliteTable("portfolios", {
   body: text("body").notNull(),
   published: integer("published", { mode: "boolean" }).notNull().default(false),
 });
+
+export const profileEntries = sqliteTable("profile_entries", {
+  id: text("id").primaryKey(),
+  kind: text("kind", { enum: ["history", "career", "license"] }).notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  published: integer("published", { mode: "boolean" }).notNull().default(false),
+});

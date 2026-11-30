@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { site } from "../src/lib/site";
 import "../src/style.css";
 import "../src/collections.css";
+import "../src/home-preview.css";
+import "../src/profile-contact.css";
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
@@ -15,7 +17,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <nav aria-label="メインナビゲーション">
           <a href="/portfolio/">制作実績</a>
           <a href="/blog/">ブログ</a>
-          <a href="/#about">紹介</a>
+          <a href="/about/">About</a>
           <a className="nav-contact" href="/contact/">
             お問い合わせ
           </a>

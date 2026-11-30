@@ -1,149 +1,309 @@
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { InferInput } from "valibot";
 import { env } from "void/env";
-import { contactSchema } from "../lib/schema";
+import { sendContact } from "../lib/contact-api";
+import { mockEnabled, prepareMocks } from "../lib/content-api";
+import { contactInputSchema } from "../lib/schema";
 import { Button } from "./ui/button";
 import { Input, Textarea } from "./ui/input";
 
-type Values = InferInput<typeof contactSchema>;
+type Values = InferInput<typeof contactInputSchema>;
 export default function ContactForm() {
-  const widget = useRef<TurnstileInstance>(null);
+  const [step, setStep] = useState<"input" | "confirm" | "success">("input");
+  const [values, setValues] = useState<Values | null>(null);
+  const [token, setToken] = useState("");
   const [notice, setNotice] = useState("");
-  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [mockReady, setMockReady] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const lock = useRef(false);
+  const widget = useRef<TurnstileInstance>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<Values>({
-    resolver: valibotResolver(contactSchema),
-    defaultValues: { name: "", email: "", message: "", turnstileToken: "" },
+    resolver: valibotResolver(contactInputSchema),
+    defaultValues: { name: "", email: "", message: "" },
   });
-  const siteKey = env.VITE_TURNSTILE_SITE_KEY;
-  const api = env.VITE_API_BASE_URL;
-  const invalidate = () => setValue("turnstileToken", "");
-  async function submit(values: Values) {
+  const configured =
+    mockEnabled || !!(env.VITE_API_BASE_URL && env.VITE_TURNSTILE_SITE_KEY);
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      heading.current?.focus();
+      previousStep.current = step;
+    }
+  }, [step]);
+  useEffect(() => {
+    if (!mockEnabled) return;
+    let mounted = true;
+    setMockReady(false);
     setNotice("");
-    setSent(false);
-    try {
-      const response = await fetch(`${api}/api/contact`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-        signal: AbortSignal.timeout(15000),
+    prepareMocks()
+      .then(() => {
+        if (mounted) setMockReady(true);
+      })
+      .catch(() => {
+        if (mounted)
+          setNotice("MSWを開始できませんでした。再試行してください。");
       });
-      if (!response.ok) {
-        const result = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        throw new Error(
-          result?.error || "送信できませんでした。時間をおいてお試しください。",
-        );
-      }
-      setSent(true);
-      setNotice("お問い合わせを受け付けました。ありがとうございます。");
+    return () => {
+      mounted = false;
+    };
+  }, [attempt]);
+  function confirm(input: Values) {
+    setValues(input);
+    setToken("");
+    setNotice("");
+    setStep("confirm");
+  }
+  function edit() {
+    if (lock.current) return;
+    setToken("");
+    setNotice("");
+    setStep("input");
+  }
+  async function submit() {
+    if (
+      lock.current ||
+      !values ||
+      !token ||
+      !configured ||
+      (mockEnabled && !mockReady)
+    )
+      return;
+    lock.current = true;
+    setSending(true);
+    setNotice("");
+    try {
+      await sendContact({ ...values, turnstileToken: token });
       reset();
+      setValues(null);
+      setStep("success");
     } catch (error) {
       setNotice(
-        error instanceof Error && error.name !== "TimeoutError"
+        error instanceof Error
           ? error.message
-          : "接続がタイムアウトしました。時間をおいてお試しください。",
+          : "受付状況を確認できませんでした。",
       );
     } finally {
       widget.current?.reset();
-      invalidate();
+      setToken("");
+      setSending(false);
+      lock.current = false;
     }
   }
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate>
-      <div className="form-grid">
-        <div>
-          <label htmlFor="name">
-            お名前 <span>必須</span>
-          </label>
-          <Input
-            id="name"
-            autoComplete="name"
-            maxLength={80}
-            aria-invalid={!!errors.name}
-            aria-describedby="name-error"
-            {...register("name")}
-          />
-          <p id="name-error" className="error">
-            {errors.name?.message}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="email">
-            メールアドレス <span>必須</span>
-          </label>
-          <Input
-            id="email"
-            type="email"
-            autoComplete="email"
-            maxLength={254}
-            aria-invalid={!!errors.email}
-            aria-describedby="email-error"
-            {...register("email")}
-          />
-          <p id="email-error" className="error">
-            {errors.email?.message}
-          </p>
-        </div>
-      </div>
-      <label htmlFor="message">
-        お問い合わせ内容 <span>必須</span>
-      </label>
-      <Textarea
-        id="message"
-        rows={6}
-        maxLength={5000}
-        placeholder="ご相談内容を10文字以上でお聞かせください。"
-        aria-invalid={!!errors.message}
-        aria-describedby="message-error"
-        {...register("message")}
-      />
-      <p id="message-error" className="error">
-        {errors.message?.message}
-      </p>
-      <p className="form-note">
-        入力いただいた情報は、お問い合わせへの返信のために使用します。
-      </p>
-      <input type="hidden" {...register("turnstileToken")} />
-      {siteKey && api ? (
-        <Turnstile
-          ref={widget}
-          siteKey={siteKey}
-          options={{ action: "contact", theme: "auto", language: "ja" }}
-          onSuccess={(token) =>
-            setValue("turnstileToken", token, { shouldValidate: true })
-          }
-          onExpire={invalidate}
-          onError={() => {
-            invalidate();
-            setNotice(
-              "認証を読み込めません。接続を確認して再読み込みしてください。",
-            );
-          }}
-        />
-      ) : (
-        <p className="error">お問い合わせフォームは準備中です。</p>
+    <div className="contact-flow">
+      {mockEnabled && (
+        <p className="mock-notice">
+          MSW
+          プレビュー：架空の情報でお試しください。モック送信・保存されません。
+        </p>
       )}
-      <p className="error">{errors.turnstileToken?.message}</p>
-      <Button type="submit" disabled={isSubmitting || !siteKey || !api}>
-        {isSubmitting ? "送信しています…" : "お問い合わせを送信"}
-      </Button>
-      <p
-        role="status"
-        aria-live="polite"
-        className={sent ? "success" : "error"}
-      >
-        {notice}
+      <ol className="contact-steps" aria-label="お問い合わせの手順">
+        {["入力", "確認", "完了"].map((label, index) => (
+          <li
+            key={label}
+            aria-current={
+              index === ["input", "confirm", "success"].indexOf(step)
+                ? "step"
+                : undefined
+            }
+          >
+            {label}
+          </li>
+        ))}
+      </ol>
+      {step === "input" && (
+        <form noValidate onSubmit={handleSubmit(confirm)}>
+          <h2 ref={heading} tabIndex={-1} className="form-heading">
+            お問い合わせ内容の入力
+          </h2>
+          <div className="form-grid">
+            <div>
+              <label htmlFor="name">
+                お名前 <span>必須</span>
+              </label>
+              <Input
+                id="name"
+                autoComplete="name"
+                maxLength={80}
+                aria-invalid={!!errors.name}
+                aria-describedby="name-error"
+                {...register("name")}
+              />
+              <p id="name-error" className="error">
+                {errors.name?.message}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="email">
+                メールアドレス <span>必須</span>
+              </label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                aria-invalid={!!errors.email}
+                aria-describedby="email-error"
+                {...register("email")}
+              />
+              <p id="email-error" className="error">
+                {errors.email?.message}
+              </p>
+            </div>
+          </div>
+          <label htmlFor="message">
+            お問い合わせ内容 <span>必須・10〜5,000文字</span>
+          </label>
+          <Textarea
+            id="message"
+            rows={8}
+            maxLength={5000}
+            placeholder="ご相談の内容をお聞かせください。"
+            aria-invalid={!!errors.message}
+            aria-describedby="message-error"
+            {...register("message")}
+          />
+          <p id="message-error" className="error">
+            {errors.message?.message}
+          </p>
+          <p className="form-note">
+            入力いただいた情報は、お問い合わせへの対応のために使用します。
+          </p>
+          {!configured && (
+            <p className="error">お問い合わせフォームは準備中です。</p>
+          )}
+          <Button type="submit" disabled={!configured}>
+            入力内容を確認
+          </Button>
+        </form>
+      )}
+      {step === "confirm" && values && (
+        <section aria-busy={sending}>
+          <h2 ref={heading} tabIndex={-1} className="form-heading">
+            入力内容の確認
+          </h2>
+          <p className="muted">
+            内容をご確認のうえ、認証を完了して送信してください。
+          </p>
+          <dl className="contact-review">
+            <dt>お名前</dt>
+            <dd>{values.name}</dd>
+            <dt>メールアドレス</dt>
+            <dd>{values.email}</dd>
+            <dt>お問い合わせ内容</dt>
+            <dd className="plain-content">{values.message}</dd>
+          </dl>
+          <p className="form-note">
+            入力いただいた情報は、お問い合わせへの対応のために使用します。
+          </p>
+          {mockEnabled ? (
+            <div className="mock-auth">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!mockReady || sending || !!token}
+                onClick={() => setToken("msw-contact-token")}
+              >
+                {token ? "モック認証済み" : "モック認証を完了する"}
+              </Button>
+              {!mockReady && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setAttempt((n) => n + 1)}
+                >
+                  MSWの開始を再試行
+                </Button>
+              )}
+            </div>
+          ) : (
+            configured && (
+              <Turnstile
+                ref={widget}
+                siteKey={env.VITE_TURNSTILE_SITE_KEY ?? ""}
+                options={{
+                  action: "contact",
+                  theme: "light",
+                  language: "ja",
+                  size: "flexible",
+                }}
+                onSuccess={setToken}
+                onExpire={() => {
+                  setToken("");
+                  setNotice(
+                    "認証の有効期限が切れました。もう一度認証してください。",
+                  );
+                }}
+                onError={() => {
+                  setToken("");
+                  setNotice(
+                    "認証を読み込めません。接続を確認して再読み込みしてください。",
+                  );
+                }}
+              />
+            )
+          )}
+          <div className="form-actions">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={sending}
+              onClick={edit}
+            >
+              編集へ戻る
+            </Button>
+            <Button
+              type="button"
+              disabled={
+                sending || !token || !configured || (mockEnabled && !mockReady)
+              }
+              onClick={submit}
+            >
+              {sending ? "送信しています…" : "この内容で送信する"}
+            </Button>
+          </div>
+        </section>
+      )}
+      {step === "success" && (
+        <section className="contact-success">
+          <p className="eyebrow">ありがとうございます</p>
+          <h2 ref={heading} tabIndex={-1}>
+            お問い合わせを受け付けました。
+          </h2>
+          <p>
+            {mockEnabled
+              ? "モック送信が完了しました。実際の受付・保存は行っていません。"
+              : "お問い合わせいただき、ありがとうございます。"}
+          </p>
+          <div className="form-actions">
+            <a className="button button-primary" href="/">
+              トップへ戻る
+            </a>
+            <a className="button button-outline" href="/portfolio/">
+              制作実績を見る
+            </a>
+          </div>
+        </section>
+      )}
+      {notice && (
+        <p className="error" role="alert">
+          {notice}
+        </p>
+      )}
+      <p role="status" className="muted">
+        {sending ? "送信しています…" : ""}
       </p>
-    </form>
+      <noscript>お問い合わせにはJavaScriptを有効にしてください。</noscript>
+    </div>
   );
 }

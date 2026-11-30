@@ -2,7 +2,11 @@ import ContactForm from "../src/components/ContactForm" with { island: "load" };
 import { site } from "../src/lib/site";
 export default function Contact() {
   return (
-    <section className="shell section contact-page">
+    <section className="shell section contact-page collection-page">
+      <nav className="breadcrumb" aria-label="パンくず">
+        <a href="/">トップ</a>
+        <span aria-current="page">お問い合わせ</span>
+      </nav>
       <p className="eyebrow">お問い合わせ</p>
       <h1>お問い合わせ</h1>
       <p className="lead">制作物へのご質問や、ご相談をお聞かせください。</p>

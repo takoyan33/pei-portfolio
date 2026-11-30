@@ -1,0 +1,91 @@
+/* Compact previews on Home only. Full collection pages retain their layout. */
+.home-content-section {
+  padding-block: 44px;
+}
+.home-content-section .section-heading {
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.home-content-section .section-heading .text-link {
+  flex-shrink: 0;
+}
+.home-preview .mock-notice-compact {
+  display: inline-block;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid #dac088;
+  border-radius: 0;
+  margin: 0 0 12px;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.home-preview .portfolio-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 0;
+}
+.home-preview .portfolio-card-body {
+  padding: 18px 20px;
+}
+.home-preview .portfolio-card h3 {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.home-preview .portfolio-card p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.home-preview .blog-card {
+  padding: 14px 0;
+}
+.home-preview .blog-mark {
+  display: none;
+}
+.home-preview .blog-card > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 18px;
+  width: 100%;
+}
+.home-preview .blog-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.home-preview .content-state {
+  padding: 20px;
+  margin: 12px 0;
+}
+@media (max-width: 600px) {
+  .home-content-section {
+    padding-block: 32px;
+  }
+  .home-preview .portfolio-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home-preview .portfolio-card {
+    max-width: none;
+  }
+  .home-preview .portfolio-card-body {
+    padding: 14px 16px;
+  }
+  .home-preview .blog-card > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .home-preview .blog-card {
+    padding: 12px 0;
+  }
+}

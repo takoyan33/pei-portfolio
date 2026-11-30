@@ -34,7 +34,7 @@
 
 `mock=error` のまま再試行すると再び失敗します。正常系へ戻すにはクエリを除去して再読み込みします。
 
-MSWは `import.meta.env.DEV` と `VITE_ENABLE_MSW=true` の両方を満たす場合のみ開始し、開始完了後に通信します。通常のdev・本番ビルドでは実APIに接続します。問い合わせ通信はモック対象外です。APIハンドラーは `src/mocks/handlers.ts`、ブラウザ起動は `src/mocks/browser.ts`。テストでは同じハンドラーを `msw/node` で使用します。
+MSWは `import.meta.env.DEV` と `VITE_ENABLE_MSW=true` の両方を満たす場合のみ開始し、開始完了後に通信します。通常のdev・本番ビルドでは実APIに接続します。問い合わせはモック専用URL `/__mock/contact` で処理し、実APIへは送信しません（2026-11-30追加）。APIハンドラーは `src/mocks/handlers.ts`、ブラウザ起動は `src/mocks/browser.ts`。テストでは同じハンドラーを `msw/node` で使用します。
 
 MSW更新時は `pnpm exec msw init public --save` でWorkerスクリプトも更新します。生成された `public/mockServiceWorker.js` は手編集・Biome整形の対象外です。
 
@@ -101,3 +101,42 @@ BEの `content/portfolio.json` が入力例です。本文は `content.format`�
 - ブラウザで白背景、日本語、制作実績の並び替え・Markdown詳細、ブログのページ切り替えと戻る操作、375px表示、エラー・再試行を確認。
 - ローカルD1へ0002適用・紹介データ登録後、実APIの一覧・詳細JSONを取得。
 - Zenn RSSパーサーはテスト済み。本人アカウントが未設定のため実記事同期は未実施。
+
+
+## About・Contact（2026-11-30追加）
+
+同じ `dev:mock` で `/about/` と `/contact/` も確認できます。
+
+| 画面 | 確認用クエリ |
+| --- | --- |
+| About | `?mock=empty`（0件）、`?mock=partial`（資格だけ失敗）、`?mock=error`（全領域失敗）、`?mock=slow`（3秒遅延） |
+| Contact | `?mock=invalid`（400）、`?mock=error`（503）、`?mock=network`（通信切断）、`?mock=timeout`（15秒超過） |
+
+問い合わせは架空の情報を入力し、確認画面で「モック認証を完了する」を押してから送信します。編集へ戻ると値を保持し、認証は解除します。失敗時も値を保持し、再認証が必要です。成功は同一ページで案内し、自動リダイレクトしません。通常モードでは実Turnstileを使用し、BEの検証処理に変更はありません。
+
+MSWは開始完了後にモック専用パスへ通信します。開始失敗時は送信不可。MSWのリクエストログはquiet設定で無効化しています。本番ビルドではモック認証・ハンドラーを除去します。タイムアウトは「受付状況を確認できませんでした」と案内し、自動再送しません。
+
+Aboutの紹介文は `portfolio-fe/src/lib/profile.ts` をHomeと共有。経歴・職歴・資格はそれぞれ `/api/histories`・`/api/job`・`/api/licenses` から取得し、公開済みだけ返します。本人データは未提供のため実DBには登録していません。MSWの経歴・資格を本人の情報として転記しないでください。
+
+### プロフィールの保存領域
+
+新規 `portfolio-be/migrations/0003_profile.sql` で `profile_entries` を追加しました。ローカルへの適用は以下です。
+
+```sh
+./pnpm-local --dir portfolio-be exec cf d1 migrations apply \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+```
+
+| カラム | 意味 |
+| --- | --- |
+| id | 一意なID |
+| kind | history / career / license |
+| start_date | YYYY-MM。資格では取得年月 |
+| end_date | 任意のYYYY-MM。開始年月以降 |
+| title | 活動・職歴の見出し、または資格名（1〜200文字） |
+| description | プレーンテキスト、最大10,000文字 |
+| published | 0=下書き（標準）、1=公開 |
+
+登録は本人確認済みの情報をD1管理画面またはバインドパラメーター付きSQLで行います。公開POST・管理画面は追加していません。年月や公開状態はDB制約でも検証し、ID重複は主キー制約で拒否します。既存のcontactsには変更しません。
+
+本番反映時は0003の適用・BE公開後にFEを公開します。この実装ではローカルのみ適用しており、本番デプロイ・pushは行っていません。

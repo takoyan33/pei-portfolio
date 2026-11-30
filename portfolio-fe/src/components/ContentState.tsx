@@ -1,8 +1,10 @@
 import { mockEnabled } from "../lib/content-api";
-export function MockNotice() {
+export function MockNotice({ compact = false }: { compact?: boolean }) {
   return mockEnabled ? (
-    <p className="mock-notice">
-      MSW プレビュー：サンプルデータです。実際の制作実績・記事ではありません。
+    <p className={compact ? "mock-notice mock-notice-compact" : "mock-notice"}>
+      {compact
+        ? "MSW：表示確認用サンプル"
+        : "MSW プレビュー：サンプルデータです。実際の実績・記事・プロフィールではありません。"}
     </p>
   ) : null;
 }

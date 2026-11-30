@@ -3,6 +3,7 @@ import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
 import initial from "../src/data/zenn.json";
+import { profile } from "../src/lib/profile";
 import { site } from "../src/lib/site";
 export default function Home() {
   return (
@@ -32,21 +33,20 @@ export default function Home() {
           <span className="art-caption">画面・仕組み・使い心地</span>
         </div>
       </section>
-      <section id="work" className="section shell">
+      <section id="work" className="section shell home-content-section">
         <div className="section-heading">
           <div>
             <p className="eyebrow">制作実績</p>
             <h2>制作したもの</h2>
           </div>
-          <span className="muted">設計から実装までの記録</span>
+          <a className="text-link" href="/portfolio/">
+            制作実績一覧を見る
+          </a>
         </div>
         <PortfolioBrowser compact />
-        <a className="text-link" href="/portfolio/">
-          制作実績一覧を見る
-        </a>
       </section>
       <section className="notes-section">
-        <div className="shell section">
+        <div className="shell section home-content-section">
           <div className="section-heading">
             <div>
               <p className="eyebrow">技術記事</p>
@@ -69,12 +69,11 @@ export default function Home() {
           </h2>
         </div>
         <div>
-          <p>
-            Peiの制作記録です。動くものをつくることに加えて、技術を選んだ理由や、実装で工夫した点を言葉にして残しています。
-          </p>
-          <p className="muted">
-            このサイトでは、フロントエンドからAPI・データ保存まで、ひとつの制作物を通して紹介します。
-          </p>
+          <p>{profile.introduction}</p>
+          <p className="muted">{profile.description}</p>
+          <a className="text-link" href="/about/">
+            詳しいプロフィール
+          </a>
           <div className="tags">
             <span>TypeScript</span>
             <span>React</span>

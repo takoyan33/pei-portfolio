@@ -1,0 +1,138 @@
+.profile-introduction {
+  max-width: 760px;
+  padding: 32px 0 56px;
+}
+.profile-introduction h2 {
+  font-size: 2rem;
+}
+.profile-introduction p {
+  line-height: 2;
+}
+.profile-section {
+  padding-block: 40px;
+  border-top: 1px solid var(--line);
+}
+.profile-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin: 28px 0;
+  gap: 12px;
+}
+.profile-tabs button {
+  background: white;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 12px 28px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.profile-tabs button[aria-selected="true"] {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.profile-timeline {
+  list-style: none;
+  padding: 0 0 0 24px;
+  border-left: 1px solid var(--line);
+  margin: 32px 0 32px 8px;
+}
+.profile-timeline li {
+  position: relative;
+  padding: 0 0 28px;
+  overflow-wrap: anywhere;
+}
+.profile-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -30px;
+  top: 10px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.profile-timeline h3 {
+  font-size: 1.25rem;
+  margin: 8px 0;
+}
+.license-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  margin-block: 24px;
+  table-layout: fixed;
+}
+.license-table th,
+.license-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 12px;
+  overflow-wrap: anywhere;
+}
+.license-table th:first-child {
+  width: 35%;
+}
+.profile-cta {
+  border-top: 1px solid var(--line);
+  padding-top: 48px;
+}
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 28px;
+}
+.contact-steps {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 24px;
+  border-block: 1px solid var(--line);
+  margin: 32px 0;
+}
+.contact-steps li {
+  padding: 16px 8px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.contact-steps li[aria-current] {
+  border-bottom-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.form-heading {
+  font-size: 1.4rem;
+  margin-bottom: 28px;
+}
+.contact-review {
+  border-top: 1px solid var(--line);
+  margin-block: 28px;
+}
+.contact-review dt {
+  font-weight: 700;
+  padding-top: 20px;
+}
+.contact-review dd {
+  margin: 8px 0 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.contact-success {
+  padding: 32px 0;
+}
+.mock-auth {
+  padding: 16px;
+  border: 1px dashed var(--line);
+}
+@media (max-width: 600px) {
+  .form-actions .button {
+    width: 100%;
+  }
+  .profile-cta h2 {
+    font-size: 1.5rem;
+  }
+  .profile-introduction {
+    padding-top: 12px;
+  }
+}
