@@ -52,7 +52,7 @@ export default function Home() {
               <p className="eyebrow">技術記事</p>
               <h2>Zennの記事</h2>
             </div>
-            <a className="text-link" href="/blog/">
+            <a className="text-link" href="/blog">
               記事一覧
             </a>
           </div>
