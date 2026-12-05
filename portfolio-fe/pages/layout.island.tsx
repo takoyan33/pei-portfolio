@@ -16,7 +16,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </a>
         <nav aria-label="メインナビゲーション">
           <a href="/portfolio/">制作実績</a>
-          <a href="/blog/">ブログ</a>
+          <a href="/blog/">記事</a>
           <a href="/about/">About</a>
           <a className="nav-contact" href="/contact/">
             お問い合わせ

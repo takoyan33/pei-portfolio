@@ -148,6 +148,12 @@ select:focus-visible {
   font-size: 1.6rem;
   font-weight: 700;
 }
+.blog-likes {
+  display: inline-block;
+  margin-right: 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
 .blog-aside {
   border-left: 1px solid var(--line);
   padding-left: 24px;
