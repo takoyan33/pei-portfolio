@@ -107,9 +107,10 @@ PC（768px以上）                   SP（768px未満）
 ### Skill
 
 - Frontend / Backend / Infra / Otherの4分類。
-- 初期はこのリポジトリで使用しているReact、TypeScript、Tailwind、Hono、Valibot、Drizzle、Cloudflare、pnpm、Biome、Vitest等を「このサイトで使用」として提示する。
-- 習熟度の星・パーセント・実務年数は推測で追加しない。作品への参照があれば併記する。
-- PCは2列程度、SPはカテゴリを縦積み。項目名を必ずテキストで表示し、アイコンは補助とする。
+- 実装ではFrontend / Backend / Infra / Otherを常時表示し、カテゴリ自体は開閉しない。
+- 各スキルカード（HTML、CSS(SCSS)など）は個別に開閉し、閉じた状態は「＋」、開いた状態は「−」で示す。
+- 開いたカードではスキル名・評価・サンプル説明をカード内の下段に表示する。項目名は必ずテキストで表示し、アイコンは補助とする。
+- `aria-expanded` を付け、キーボードでも操作可能にする。PCは4列、SPは2列を基本とする。
 
 ### Blog
 
