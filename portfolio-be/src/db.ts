@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 export const contacts = sqliteTable("contacts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  submissionId: text("submission_id").unique(),
   name: text("name").notNull(),
   email: text("email").notNull(),
   message: text("message").notNull(),

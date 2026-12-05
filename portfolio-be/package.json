@@ -10,8 +10,8 @@
     "check": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "build": "cf deploy --dry-run",
-    "deploy": "cf deploy"
+    "build": "cf deploy --dry-run && cf deploy --prebuilt --dry-run --worker pei-portfolio-internal && node scripts/check-network.mjs",
+    "deploy": "pnpm run build && cf deploy --prebuilt --worker pei-portfolio-internal && cf deploy --prebuilt"
   },
   "dependencies": {
     "@hono/standard-validator": "latest",

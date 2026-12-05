@@ -3,16 +3,20 @@ import { app, type Bindings } from "../src/index";
 
 const origin = "https://portfolio.example";
 function setup() {
-  const run = vi.fn().mockResolvedValue({ success: true });
-  const bind = vi.fn().mockReturnValue({ run });
+  const run = vi
+    .fn()
+    .mockImplementation(async () =>
+      Response.json({ message: "受付済み" }, { status: 201 }),
+    );
   const env = {
     FE_ORIGIN: origin,
     TURNSTILE_SECRET_KEY: "test-secret",
-    DB: { prepare: vi.fn().mockReturnValue({ bind }) },
+    INTERNAL: { fetch: run },
   } as unknown as Bindings;
   return { env, run };
 }
 const valid = {
+  submissionId: "12345678-1234-4123-8123-123456789012",
   name: "Pei",
   email: "pei@example.com",
   message: "お問い合わせのテストです。",
@@ -28,7 +32,10 @@ function request(body: unknown = valid, source = origin) {
 function verify(body: object) {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(body)));
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 describe("contact API", () => {
   it("reports health", async () => {
     const { env } = setup();
@@ -85,6 +92,40 @@ describe("contact API", () => {
     const { env, run } = setup();
     expect((await app.fetch(request(), env)).status).toBe(503);
     expect(run).not.toHaveBeenCalled();
+  });
+  it("blocks internal paths and unsupported public writes", async () => {
+    const { env, run } = setup();
+    expect(
+      (await app.request("/internal/contact", { method: "POST" }, env)).status,
+    ).toBe(404);
+    expect(
+      (await app.request("/api/job", { method: "POST" }, env)).status,
+    ).toBe(404);
+    expect(run).not.toHaveBeenCalled();
+  });
+  it("can pause new contact submissions", async () => {
+    const { env, run } = setup();
+    env.CONTACT_ENABLED = "false";
+    expect((await app.fetch(request(), env)).status).toBe(503);
+    expect(run).not.toHaveBeenCalled();
+  });
+  it("returns a request ID and logs only operational fields", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    const { env } = setup();
+    const response = await app.fetch(
+      request({ ...valid, email: "invalid-private-email" }),
+      env,
+    );
+    const entry = JSON.parse(log.mock.calls[0][0] as string);
+    expect(Object.keys(entry).sort()).toEqual([
+      "durationMs",
+      "requestId",
+      "stage",
+      "status",
+    ]);
+    expect(entry.requestId).toBe(response.headers.get("X-Request-Id"));
+    expect(entry.status).toBe(400);
+    expect(JSON.stringify(entry)).not.toContain("invalid-private-email");
   });
   it("allows preflight from FE", async () => {
     const { env } = setup();

@@ -2,7 +2,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import { profileEntries } from "../db";
-import type { Bindings } from "../index";
+import type { InternalBindings as Bindings } from "../internal";
 export const profileRoutes = new Hono<{ Bindings: Bindings }>();
 for (const [path, kind] of [
   ["/histories", "history"],

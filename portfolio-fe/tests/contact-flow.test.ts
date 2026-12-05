@@ -27,6 +27,7 @@ import { contactInputSchema, contactSchema } from "../src/lib/schema";
 
 const server = setupServer();
 const valid = {
+  submissionId: "12345678-1234-4123-8123-123456789012",
   name: " テスト ",
   email: "test@example.com",
   message: "架空のお問い合わせテストです。",

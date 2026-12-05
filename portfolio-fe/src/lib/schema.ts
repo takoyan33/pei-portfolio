@@ -21,6 +21,7 @@ export const contactInputSchema = v.object({
 });
 export const contactSchema = v.object({
   ...contactInputSchema.entries,
+  submissionId: v.pipe(v.string(), v.uuid()),
   turnstileToken: v.pipe(
     v.string(),
     v.minLength(1, "確認を完了してください"),

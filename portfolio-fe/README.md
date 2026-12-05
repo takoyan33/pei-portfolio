@@ -112,3 +112,7 @@ GitHub Actionsは検証のみです。独自のアカウントへ公開する場
 ## About・Contactの追加（2026-11-30）
 
 プロフィールの経歴・職歴・資格GET APIと、問い合わせの入力→確認→完了を追加しました。MSWで実送信せずに確認できます。プロフィールには0003のマイグレーションが必要です。[設定・検証手順](../docs/frontend/content-development.md#aboutcontact2026-11-30追加)を参照してください。本番は未反映です。
+
+## 問い合わせの再送（2026-12-02）
+
+確認時にUUIDの `submissionId` を生成します。同じ内容の手動再送はIDを維持し、Turnstileのみ取り直します。入力・IDは画面内メモリで保持し、再読込すると消えます。POSTは自動再送しません。本番反映は未実施です。[無料枠構成・移行手順](../docs/cloudflare-network-resilience-plan.md)
