@@ -1,236 +1,150 @@
 # Cloudflareネットワーク設計・耐障害性と実装計画
 
-作成日: 2026-11-27。**提案段階であり、この文書の構成変更は未実装です。** 現行構成は [cloudflare.md](cloudflare.md) を参照してください。本書はネットワーク分離と障害対策を分けて設計します。
+更新日: 2026-12-02。**月額0円の無料枠を前提に実装。本番デプロイ・本番D1移行は未実施です。**
 
-## 1. 採用する方向性
+## 1. 今回の範囲と費用
 
-現状の規模では、Workers・D1を維持し、次の順に進める案を推奨します。
+Workers Free・D1・Turnstile・Service Bindingで構成します。有料プランへの切替、Queues、外部監視契約、独自ドメイン、VPC、別クラウドのサーバーは追加しません。Service Binding自体に追加料金はありません。[公式: Service Binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/)
 
-1. 公開入口を必要最小限にし、Service Bindingで内部Workerへ接続する。
-2. 再送時の二重保存を防ぎ、監視と復旧手順を整える。
-3. D1の一時障害中も問い合わせを受け付けたい場合、Queuesと非公開Consumerを追加する。
-4. 自前のプライベートIPを持つサーバーが必要になった場合にWorkers VPCを検討する。
+| 対象 | 無料枠・今回の使い方 |
+| --- | --- |
+| Workers Free | 100,000リクエスト/日、CPU 10ms/呼出。アカウント全体の利用量に注意 |
+| 静的アセット | リクエスト無料。FEの静的配信を維持 |
+| D1 Free | 読取500万行/日、書込10万行/日、合計5GB。インデックス更新も書込を消費 |
+| Workers Logs | Gatewayのリクエストを10%サンプリング。外部へのログ転送なし |
+| Time Travel | Freeの復元可能期間は7日。復旧演習は別途必要 |
 
-「非公開にすること」は攻撃経路を減らす対策です。それだけでDB障害やCloudflare全体の障害に耐えられるわけではありません。
+料金・制限の根拠: [Workers料金](https://developers.cloudflare.com/workers/platform/pricing/)、[D1料金](https://developers.cloudflare.com/d1/platform/pricing/)、[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)、[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)。確認日: 2026-12-02。
 
-## 2. プライベートサブネットとの違い
+**0円の条件はアカウントがFreeであることです。** コードから契約プランは固定できず、現在の契約・既存課金サービスは未確認です。本番反映前にダッシュボードのSubscriptionsと利用量を確認します。既にPaidの場合、無料相当の使用量でも基本料金は発生します。本実装は自動課金停止機構ではありません。
 
-Workers・D1はマネージドサービスです。現在のWorkerやD1にサブネットCIDR、ルートテーブル、Security Groupを割り当てる設計にはしません。
+無料枠超過・DB障害時は受付を成功扱いにせずエラーを表示します。保存直後の通信断では保存済みの可能性があるため、同じ受付IDでの再送で重複を防ぎます。プラットフォームで実行自体を拒否された場合、アプリの503やログが返らない可能性もあります。
 
-| 目的 | この構成で使う方法 | 意味・限界 |
-| --- | --- | --- |
-| BEをインターネットから直接呼ばせない | Service Bindingと公開経路の無効化 | Worker間の明示的な接続に限定 |
-| DBをブラウザへ公開しない | D1 Binding | DB操作は許可されたWorker内で実行。管理API・管理者権限は別途管理 |
-| 自分だけが管理機能を使う | Cloudflare Access等で認証・認可 | 公開フォームと管理経路は分離。管理APIにも適用 |
-| プライベートIPのサーバーに接続 | Workers VPC + Tunnel等 | 別環境のネットワークへ接続する機能 |
-| 障害時に書き込みを再試行 | Queues + 冪等なConsumer | 保持期限・無料枠・Cloudflare共通障害に限界あり |
-
-Service Bindingは公開URLを使わずWorkerを呼び出せます。非公開Workerを構成できることが、今回の分離案の根拠です。[公式: Service bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/)
-
-## 3. 現状と移行先
-
-### 現状
+## 2. 実装した構成
 
 ```mermaid
 flowchart LR
-  B[ブラウザ] --> F[公開FE: 静的アセット]
-  B --> A[公開BE: Hono]
-  A --> T[Turnstile検証]
-  A --> D[(D1)]
-```
-
-- FEとBEは別々のworkers.devオリジン。
-- BEは入力検証・Turnstile検証後、D1への保存完了時に201を返す。
-- D1が失敗すると503。本文はブラウザに保持するが、サーバー側への受付は成立していない。
-- タイムアウト時は「保存済みだが応答だけ失った」可能性があり、現状の再送では重複保存を防げない。
-
-### 推奨する最終形
-
-```mermaid
-flowchart LR
-  subgraph Public[公開する入口]
-    F[FE Static Assets]
-    G[問い合わせGateway Worker]
-  end
-  B[ブラウザ] -->|閲覧| F
-  B -->|POST /api/contact| G
-  G -->|トークン検証| T[Turnstile]
-  subgraph Internal[公開URLを持たない処理・保存]
-    I[受付Worker]
-    Q[Contact Queue]
-    C[保存Consumer Worker]
-    D[(D1)]
-    L[Dead Letter Queue]
-    I -->|永続的な送信完了を待つ| Q
-    Q --> C
-    C -->|冪等INSERT| D
-    Q -->|再試行上限到達| L
-  end
+  B[ブラウザ] --> F[FE 静的アセット]
+  B -->|公開API| G[Gateway: api-pei-portflolio]
+  G -->|問い合わせの認証| T[Turnstile]
   G -->|Service Binding| I
-```
-
-これはCIDRによるサブネット境界ではなく、公開経路とBindingの権限境界です。初期段階では受付Workerから直接D1へ保存し、QueueとConsumerは後の段階で追加します。
-
-| コンポーネント | 必要な接続・権限 | 不要な権限 |
-| --- | --- | --- |
-| FE | 公開アセット、公開API URL、Turnstile Site Key | D1・Queue・Secret |
-| Gateway | Turnstile Secret、受付WorkerへのService Binding | D1・Consumer直接呼び出し |
-| 受付Worker | Queue producer（導入前はD1） | 公開URL・管理操作 |
-| Consumer | Queue consumer、D1 | 公開URL・Turnstile Secret |
-| 運用担当 | D1復旧、DLQ確認・再投入 | 一般閲覧者への権限共有 |
-
-内部Workerではworkers.devだけでなく、preview/version URL、Custom Domain、Route、不要なイベント入口も棚卸しします。単にURLを隠したり、CORSを限定したりするだけでは非公開化になりません。設定の実際のキーは導入済みcf/Voidのスキーマで検証し、外部から到達できないことを試験します。[公式: workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
-
-### 公開Gatewayの置き場所
-
-**最初は現在の公開BEのURLをGatewayとして維持**します。FEの静的配信を変えずに移行でき、既存FEにも影響を抑えられます。Gatewayが入力・Origin・Turnstileを検証し、内部Workerへ検証済みデータを渡します。内部側でもデータ構造は検証し、ブラウザから送られた「検証済みヘッダー」を信用しません。
-
-将来、同一オリジンにしたい場合はFE側の `/api/*` だけをWorker処理へ振り分けます。その際はVoidの `output: static`、Static Assetsのルーティング、キャッシュ規則を再設計します。すべてのページ閲覧をGateway実行に通す変更は避けます。
-
-独自ドメインを導入する場合は費用が発生し得ます。workers.dev上で任意のゾーンWAF設定が使えるとは仮定せず、プラン・ドメインごとの適用範囲を確認します。
-
-## 4. 本当にプライベートサブネットが必要な場合
-
-既存のプライベートAPI、特殊なDB、常駐プロセスなどが必要なら次の構成を検討します。
-
-```mermaid
-flowchart LR
-  B[ブラウザ] --> W[公開Worker]
-  W --> V[Workers VPC Service]
-  V --> T[Cloudflare Tunnel]
-  subgraph Private[別環境のプライベートサブネット]
-    X[Tunnelコネクター]
-    A[内部API]
-    D[(内部DB)]
-    X --> A --> D
+  subgraph Private[公開URLを持たない処理領域]
+    I[pei-portfolio-internal] -->|D1 Binding| D[(portfolio-contacts)]
   end
-  T --> X
+  G --> L[最小限の構造化ログ]
 ```
 
-Workers VPCは、Workerをサブネットに移すものではなく、Workerからプライベートネットワーク内のサービスへ接続する仕組みです。サービス単位に限定できるVPC Serviceを優先し、ネットワーク全体を許可するVPC Networkは必要範囲を検討します。現時点の公式資料にはbetaの注意書きがあるため、仕様変更と利用条件を導入前に再確認します。[VPC Services](https://developers.cloudflare.com/workers-vpc/configuration/vpc-services/)、[VPC Networks](https://developers.cloudflare.com/workers-vpc/configuration/vpc-networks/)
+これはプライベートサブネットではありません。WorkersにCIDRやSecurity Groupを設定せず、公開経路とBindingの権限で分離します。
 
-この案ではサーバー、内部DB、Tunnelコネクターの稼働・費用・バックアップを自分で管理します。可用性を求めるならコネクターとAPIを異なる障害領域へ配置し、DBも冗長化する必要があります。ポートフォリオの問い合わせだけを目的に現行D1から移行する優先度は低いと判断します。
+| 対象 | 責務・権限 | 設定/実装 |
+| --- | --- | --- |
+| FE | 閲覧・入力・受付ID生成。DB権限なし | `portfolio-fe/src/components/ContactForm.tsx` |
+| Gateway | Origin・サイズ・入力・Turnstile検証、公開GET APIの中継。DB権限なし | `portfolio-be/src/index.ts`、`cloudflare.config.ts` |
+| 内部Worker | 入力再検証、D1保存、制作実績・プロフィール読取 | `portfolio-be/src/internal.ts`、`vite.config.ts` |
+| D1 | 問い合わせ・制作実績・プロフィール保存 | 内部WorkerだけにDB Binding |
 
-## 5. 耐障害性の設計
+内部Workerは `workersDev: false`、`previewUrls: false`。Custom Domain/Route/イベント入口は設定しません。ViteのauxiliaryWorkersでローカルも2 Worker構成にします。`pnpm build` は両Workerをdry-runし、生成された設定から非公開設定とGatewayのDB権限不在を検査します。これは本番の既存Route・Domainの残存を検査するものではないため、本番反映時にも棚卸しが必要です。
 
-### 冪等性：同じ問い合わせを一度だけ保存する
+公開API URLは維持します。GETは `/api/portfolios`、`/api/portfolios/:id`、`/api/histories`、`/api/job`、`/api/licenses` のみ中継し、任意の内部パスへのプロキシにはしません。`/internal/contact` は公開Gatewayから到達できません。CORSは認証の代替ではありません。
 
-- FEが送信単位の `submissionId`（UUID）を生成し、同じ内容の再送では維持する。
-- D1に `submission_id` のUNIQUE制約を追加する。アプリ内の事前SELECTだけで重複判定しない。
-- 同じID・異なる内容は409にする。正規化した内容の照合方法を決め、ID衝突で他人の内容を上書きしない。
-- キューの再配信も同じIDで処理し、既存行と一致すれば成功としてackする。
-- 既存データは新カラムをNULL許容で追加するなど、段階的に移行する。新規リクエストではID必須にする。
-
-Turnstileのトークンは再利用しません。ブラウザ再送時には新しいトークンを取得し、submissionIdは保持します。IDだけを知る未認証リクエストへ、保存済み本文やメールアドレスを返さない設計にします。
-
-### 非同期受付：D1障害を一時的に吸収する
+## 3. 重複保存防止と障害時の動作
 
 ```mermaid
 sequenceDiagram
-  participant FE as ブラウザ
-  participant G as Gateway/受付
-  participant Q as Queue
-  participant C as Consumer
+  participant F as FE
+  participant G as Gateway
+  participant I as 内部Worker
   participant D as D1
-  FE->>G: ID・本文・新しいTurnstileトークン
-  G->>G: 入力・トークン・レート制限を確認
-  G->>Q: メッセージを送信
-  Q-->>G: 送信完了
-  G-->>FE: 202 受付完了（保存待ち）
-  Q->>C: 配信
-  C->>D: submission_id付きINSERT
-  alt 保存成功または同一データ保存済み
-    D-->>C: 成功
-    C->>Q: ack
-  else DBが一時的に利用不可
-    C->>Q: 遅延retry
-  end
+  F->>F: 確認時にUUID生成
+  F->>G: 本文・submissionId・新しい認証トークン
+  G->>G: 入力・Origin・Turnstile検証
+  G->>I: トークンを除いた検証済み本文
+  I->>D: transaction: INSERT ON CONFLICT + SELECT
+  D-->>I: 保存された内容
+  I->>I: 同じIDの内容を照合
+  I-->>F: 同内容201 / 異内容409 / 保存障害503
+  Note over F,D: 応答喪失後は同じIDと新しいトークンで手動再送
 ```
 
-Queueへの送信完了前に202を返しません。`waitUntil()`だけで保存を後回しにせず、受付の耐久性を確認します。Queue自体への送信が失敗した場合は503を返し、FEが入力を保持します。
+- `0004_contact_submission_id.sql` でNULL許容の `submission_id` とUNIQUEインデックスを追加。既存行を削除・書換しません。
+- 新規API送信にはUUIDが必須です。D1 batchのトランザクションでINSERTと内容照合を実行します。
+- 同じID・正規化後の同じ本文なら201。違う本文なら409で既存行を変更しません。レスポンスに保存済みの個人情報を含めません。
+- FEは再送・未変更の編集ではIDを保持し、内容変更・成功後の新規送信でIDを更新します。Turnstileは毎回取り直します。POSTの自動リトライはしません。
+- 入力とIDの保持は画面を開いている間のメモリ内のみです。ページ再読込・タブ終了・別端末では保持されません。個人情報をlocalStorageに保存しません。
+- Turnstile待機8秒、内部呼出5秒、FE待機15秒。タイムアウトは処理取消・未保存の保証ではありません。
 
-202はD1保存完了ではありません。画面は「受け付けました」と表示し、「保存済み」とは表示しません。受付状況APIは初期段階では追加せず、DLQ・滞留監視を運用側で持ちます。
+| 障害 | 現在の動作 |
+| --- | --- |
+| DB/内部Worker障害 | 問い合わせは503等。FE入力保持、再認証後に手動再送 |
+| 認証障害 | 認証を迂回せず400/503。入力保持 |
+| 応答喪失 | 保存済みの可能性を表示。同一ID再送で照合 |
+| API停止 | 静的なページ枠・ビルド済みZenn記事は表示可能。制作実績・AboutのAPI依存部分はエラー表示 |
+| 無料枠上限 | 受付停止を許容。有料化による自動継続なし |
+| Cloudflare全体障害 | 本構成では解消できない。GitHub等の既存連絡先を利用 |
 
-再試行上限、遅延、DLQ、再投入手順をセットで実装します。DLQなしで上限に達したメッセージは失われるため、必ず設定します。再配信・保存後のack失敗を想定した冪等性が必要です。[Retries](https://developers.cloudflare.com/queues/configuration/batching-retries/)、[Dead Letter Queues](https://developers.cloudflare.com/queues/configuration/dead-letter-queues/)
+内部Workerの分離は攻撃経路を減らす対策です。DBや基盤の冗長化、別リージョンへの独自フェイルオーバーを実装したものではありません。
 
-**保持期限は無期限ではありません。** 確認時点の料金ページではFreeは10,000 operations/日、保持24時間、Paidは標準4日・最大14日です。再試行でも操作数を消費します。別のDLQガイドにある「4日」をFreeにも適用できると解釈せず、導入アカウントの実際の保持設定を確認します。通常配送でもwrite/read/deleteの3操作が目安です。[Queues料金](https://developers.cloudflare.com/queues/platform/pricing/)
+## 4. ログと運用
 
-QueueとDLQには問い合わせの個人情報が含まれます。権限・保持期限・削除・ログのマスキングをD1と同様に管理します。
+Gatewayは `requestId`、`stage: gateway`、`status`、`durationMs` のみをJSONで出力し、`X-Request-Id` を返します。本文・名前・メール・IP・トークン・生の例外・URLをアプリログへ出しません。プラットフォームの付随メタデータは別途閲覧権限で管理します。
 
-### バックアップと復旧
+Gatewayの収集率10%、invocation logs無効、query stringマスキング有効。内部WorkerのObservabilityは無効です。ログは全件監査や保存完了の証明には使えません。DashboardのWorkersリクエスト/エラー率・D1 Row Metricsと併せて確認します。外部の死活監視・自動通知は未導入です。
 
-D1 Time Travelは、確認時点でFreeは過去7日、Paidは30日の復元に対応します。読み取りレプリカは読み取りの遅延・処理量改善であり、書き込みのマルチプライマリ化ではありません。今回の書き込み中心APIでは、レプリカ追加を障害対策の中心にしません。[Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)、[Read replication](https://developers.cloudflare.com/d1/best-practices/read-replication/)
+`GET /api/health` はGatewayの生存確認のみ。内部WorkerやD1が停止していても200になるため、公開GET APIの確認も必要です。
 
-復旧手順は、書き込み/Consumer停止 → 復元地点・影響範囲確認 → 復元 → 整合性確認 → 必要な再投入 → 再開とします。復元後には、その時刻以降に正常保存・ack済みの問い合わせが失われ得ます。Queueは履歴バックアップではないため、RPOを小さくしたい場合は別途暗号化したエクスポートや保管先を設計します。
+### 問い合わせの一時停止
 
-Cloudflare全体の障害は同一基盤上のQueueやD1だけでは解消できません。別事業者の静的ミラー・復旧用データを持つ案は、追加コストと個人情報管理の負担を評価して別フェーズとします。
+Gatewayの `CONTACT_ENABLED` を文字列 `false` に変更し再デプロイすると、新規POSTは503になります。閲覧APIは維持します。反映前に開始した書込は完了し得るため、復元操作の前に進行中の処理が落ち着いたことも確認します。再開時は `true` に戻します。
 
-## 6. 障害時の期待動作・監視
+### 復旧手順
 
-| 障害 | 期待する動作 | 監視・対応 |
-| --- | --- | --- |
-| BE停止 | 作品閲覧は継続。フォーム失敗時は入力保持 | 外部監視、5xx率、前版へ戻す |
-| Turnstile停止 | 検証を迂回せず503。GitHubへの代替連絡先を案内 | 検証失敗率・タイムアウト |
-| D1一時停止 | Queue導入後は受付継続、Consumerが再試行 | 滞留時間・深さ・DBエラー |
-| Queue受付失敗/上限 | 503。受け付けたと偽らない | 送信失敗・操作数・上限接近 |
-| Consumerの不正データ | 上限後DLQへ隔離 | DLQ件数と最古メッセージ時刻 |
-| DB誤更新 | 書き込みを止め復元 | 復旧手順、復元後の差分照合 |
-| Cloudflare広域障害 | 外部の連絡先を利用 | Cloudflare外の監視・連絡手段 |
+1. 問い合わせを停止し、障害発生時刻・デプロイ版・requestIdを記録する。ログに個人情報をコピーしない。
+2. コード障害ならGateway/内部Workerの整合する版へ切り戻す。旧GatewayはDB Bindingも必要。0004の追加カラム/索引は残す。
+3. DB誤更新なら対象DB・復元地点・復元後に失われる正常受付を確認する。Time Travelの7日以内の地点を選ぶ。復元は今回自動実行しない。
+4. Cloudflare DashboardのD1 Time Travelで復元し、テーブル・0004を含むスキーマ・公開データ・問い合わせ件数を確認する。古い地点ではマイグレーション管理表も戻るため整合を確認する。
+5. 復元時刻以降の正当な問い合わせが失われる可能性を記録する。Queueや独立バックアップはないため完全復旧を保証しない。
+6. 内部Binding経由の読取・管理されたテスト送信を確認し、受付再開。復旧時間と失われた期間を記録する。
 
-公開healthは軽い生存確認にとどめます。D1・Queue等の詳細状態は管理用に分離し、公開しません。ログはrequestId、submissionId、処理段階、ステータス、時間を中心にし、本文・メール・トークンを含めません。
+復旧時間・RPO/RTO・5分以内の検知は未計測で、保証しません。
 
-目標値は**設計上の仮置き**であり、SLAや実測値ではありません。
+## 5. 移行・検証計画
 
-- 監視で5分以内の障害検知を目指す。
-- Queue保存待ちは通常1分以内を目標とし、5分超で調査する。
-- DLQに1件でも入ったら通知する。保持期限より十分早く対応する運用を設ける。
-- アプリのロールバックは30分以内を目標に演習する。
-- DB復旧のRPO/RTOは演習で測り、保存済みデータの損失許容とともに確定する。
+| 項目 | 状態 |
+| --- | --- |
+| 冪等保存・FE受付ID保持 | 実装済み |
+| Gateway/内部Worker分離・ローカル構成 | 実装済み |
+| 両Workerビルドの非公開設定検査 | 実装済み |
+| 最小ログ・問い合わせ停止設定・復旧手順 | 実装済み |
+| 契約プラン/本番公開経路の棚卸し | 本番反映前に実施 |
+| 本番0004適用・FE/内部Worker/Gateway反映 | 未実施 |
+| 本番外部到達拒否・Time Travel復旧演習 | 未実施 |
+| Queues/DLQ・有料監視・VPC | 今回対象外 |
 
-## 7. 実装計画
+### 本番反映の順序
 
-各フェーズを別PRにし、ステージングで確認してから本番へ反映します。無料枠維持を優先するか、保持時間や運用のためPaidを許容するかはQueues導入前に決めます。
+1. アカウントがFreeであること、DB ID、Secret、既存Route/Domain、現在の版を確認する。
+2. `pnpm typecheck`、`pnpm check`、`pnpm test`、`pnpm build` をFE/BEで実行し、ローカルD1で0004を検証する。
+3. 本番D1へ0004までのマイグレーションを適用する。既存データは残る。
+4. 受付ID付きFEを先に公開する。旧BEは追加フィールドを無視できる。更新前から開いている旧FEのフォームは新BEで400になるため、再読込を案内する。
+5. BEで `pnpm build` 後、`pnpm exec cf deploy --prebuilt --worker pei-portfolio-internal` を実行。DB Bindingと非公開設定を確認する。
+6. `pnpm exec cf deploy --prebuilt` でGatewayを反映。必要な場合だけ `--secrets-file .env.secrets.production` を指定する。`cf deploy` 単独は内部Workerをデプロイしないので注意。
+7. 公開GET/POST、拒否されるOrigin・認証、同じIDの再送、内部Workerのworkers.dev・preview・Domain/Routeからの外部到達拒否を確認する。
 
-| フェーズ | 実装内容・主な変更先 | 完了条件 |
-| --- | --- | --- |
-| P0: 現状固定 | 本番設定・権限・公開経路・料金プランを棚卸し。ステージングWorker/D1/Turnstileを分離 | 本番データやSecretを使わず検証可能 |
-| P1: 冪等性 | FE ContactForm・両側schema、D1 migration、BE保存処理にsubmissionId追加 | 同時送信・応答喪失後の再送でも1行。異なる本文の同一IDは409 |
-| P2: ネットワーク分離 | 既存BEをGateway化。内部受付WorkerとService Bindingを追加。ローカル開発・CIを複数Workerに対応 | 外部から内部Workerへ到達不可。既存公開URLから送信成功 |
-| P3: 観測・復旧 | ログ、外部監視、通知先、Time Travel/ロールバック手順 | 障害演習で検知から復旧まで記録できる |
-| P4: Queue導入 | producer、非公開Consumer、DLQ、202契約、FE表示、滞留監視 | D1停止中に202受付、復旧後に1件だけ保存、DLQ再投入成功 |
-| P5: 必要時のみ拡張 | 独自ドメイン・Access管理画面・VPC・別基盤バックアップを評価 | 費用と運用責任を明確にして個別判断 |
+通常の `pnpm deploy` は両Workerのビルド検査→内部Worker→Gatewayを順に実行します。DB移行とFE公開は自動では行いません。途中で失敗した場合は停止し、Gatewayを単独で先行させないでください。
 
-### P2の移行・切り戻し
+### 検証で扱うケース
 
-1. 内部Workerを先にデプロイする。最初は同期D1保存の201契約を維持する。
-2. GatewayからService Binding経由で保存できることをステージングで確認する。
-3. 内部Workerの公開経路をすべて閉じ、Binding経由だけ成功することを確認する。
-4. 本番Gatewayを切り替える。旧Gateway版へのロールバック手順を残す。
-5. 安定後にGatewayのD1 Bindingを外す。戻す場合はコードだけでなくBindingも復元する。
+- SQLite上の実際のマイグレーション、旧行保持、並列API再送、応答破棄後の再送、409、DB障害。
+- FEの正規化した同内容でのID維持、内容変更時の更新、成功後の新規ID。
+- GatewayのOrigin・Turnstile検証、公開GET API互換、内部パスを外へ公開しないこと。
+- ビルド出力の内部Worker非公開・Gateway DB Bindingなし。
 
-### P4の移行・切り戻し
+SQLiteテストはCloudflare本番の同時実行・無料CPU制限・ネットワークの再現ではありません。本番反映時の疎通確認を別に実施します。
 
-1. UNIQUE制約と冪等処理を先に本番へ導入する。
-2. FEを201/202両対応にしてから、Consumer・DLQ・監視を公開する。
-3. Queue producerを有効化する。DBへの同期保存とQueue送信の二重書き込みは行わない。
-4. 切り戻し時は新規受付を同期保存へ戻し、既存Queueを破棄せずDrainする。
-5. Consumerの巻き戻しでも、新旧メッセージ形式とsubmissionIdを処理できる状態を維持する。
+### 今回の検証結果（2026-12-02）
 
-### テスト一覧
-
-- 内部Workerのworkers.dev、preview/version URL、Route、Domainへの外部アクセス拒否。
-- GatewayからBinding経由の正常処理、Origin不一致、不正トークンの拒否。
-- 同一IDの並列送信、内容違い、レスポンス喪失後の再送。
-- DB失敗、Queue送信失敗、Consumer例外、保存後ack失敗、DLQ移送と再投入。
-- Token期限切れ時の再取得とFE入力保持、201/202の表示。
-- 作品・記事の直リンクが引き続き静的配信され、API停止の影響を受けないこと。
-- DB復元時に正常受付済みデータの差分を把握できること。
-
-## 8. 実装前に決める事項
-
-- 月額0円を厳守するか、保持期間・監視のための予算を設けるか。
-- 問い合わせの保存期間、削除方法、バックアップの保管先。
-- 障害通知先と、DLQ保持期限内に対応する担当・手順。
-- D1保存まで同期で待つ201契約を維持するか、受付時点の202へ変更するか。
-
-最初の実装範囲は **P0〜P3** を推奨します。公開境界、再送の安全性、復旧手順を先に固め、受付停止の許容時間と費用を判断した後にP4へ進みます。
+- FE 37件・BE 29件のテスト、両側の型チェックと本番ビルドが成功。
+- Lintはエラーなし。FEに既存CSSの警告9件と既存テストの情報1件あり。
+- ローカルD1へ0004を適用済み。
+- ローカル実行でGateway→Service Binding→内部Worker→D1のGET疎通を確認。health・histories・portfoliosは200、公開入口の `/internal/contact` は404。requestIdヘッダーも確認。
+- 本番への送信・デプロイ・DB移行・契約変更は行っていません。

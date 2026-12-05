@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { app, type Bindings } from "../src/index";
+import { internalApp } from "../src/internal";
 
 let db: DatabaseSync;
 let env: Bindings;
@@ -32,7 +33,12 @@ beforeEach(() => {
     }),
   };
   env = {
-    DB: client as unknown as D1Database,
+    INTERNAL: {
+      fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+        internalApp.fetch(new Request(input, init), {
+          DB: client as unknown as D1Database,
+        }),
+    } as Fetcher,
     FE_ORIGIN: "https://portfolio.example",
     TURNSTILE_SECRET_KEY: "",
   };

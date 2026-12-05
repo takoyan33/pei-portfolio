@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { portfolios } from "../db";
-import type { Bindings } from "../index";
+import type { InternalBindings as Bindings } from "../internal";
 
 const fields = {
   id: portfolios.id,

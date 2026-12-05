@@ -1,53 +1,114 @@
 # Pei Portfolio
 
-作品・技術記事を静的配信し、問い合わせをAPIで受け付けるポートフォリオです。FE・BEを1つのリポジトリで管理し、Cloudflare Workersへ個別にデプロイします。
+制作実績・技術記事・プロフィールを紹介するポートフォリオです。画面の使いやすさに加え、API設計、データ保存、障害時の動作、運用までを整理し、フロントエンドとバックエンドを再構築しました。
 
-## 本番URL
+**[公開サイトを見る](https://pei-portflolio.harrier2070.workers.dev/) · [技術選定理由](docs/technology-decisions.md) · [アーキテクチャ](#アーキテクチャ) · [設計書・画面仕様書](#設計書画面仕様書) · [ローカルで動かす](#ローカルで動かす)**
 
-| 対象 | URL |
+## このプロジェクトについて
+
+**過去に制作した以下2つのポートフォリオを参考に、画面構成と機能を見直して再構築しました。**
+
+- [nextjs-portfolio](https://github.com/takoyan33/nextjs-portfolio)：過去のポートフォリオ。画面構成・機能を検討する際の参考としています。
+- [pei-portfolio](https://github.com/takoyan33/pei-portfolio)：本リポジトリの従来版。既存の制作物紹介や問い合わせ機能を土台に、設計・実装を更新しています。
+
+今回の構成は **Void + React / Hono + Cloudflare D1** です。FE・BEを1つのリポジトリで管理し、Cloudflare Workersへ個別に公開します。画面仕様・実装設計・開発規約もコードと一緒に管理しています。
+
+### 採用担当者・エンジニアの方へ
+
+設計判断と、その実装を確認できる箇所をまとめています。
+
+| 観点 | 設計・実装のポイント | 関連資料・コード |
+| --- | --- | --- |
+| 画面とデータの役割分担 | ページ枠・記事一覧は静的生成し、制作実績・プロフィールはAPIから取得 | [ブログ設計](docs/frontend/設計書/blog.md) / [制作実績設計](docs/frontend/設計書/portfolio.md) |
+| ユーザー操作への配慮 | 問い合わせは入力→確認→完了の3段階。送信失敗時は画面内に入力を保持 | [問い合わせ仕様](docs/frontend/画面仕様書/contact.md) / [ContactForm](portfolio-fe/src/components/ContactForm.tsx) |
+| API・データ整合性 | FE・BE双方で入力を検証。同じ受付IDの再送で二重保存を防止 | [公開API](portfolio-be/src/index.ts) / [内部Worker](portfolio-be/src/internal.ts) |
+| 公開範囲と権限 | 公開GatewayからDB権限を分離し、Service Binding経由で内部Workerに接続 | [ネットワーク設計・耐障害性](docs/cloudflare-network-resilience-plan.md) |
+| テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCI | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) |
+| 運用への配慮 | 個人情報をアプリログへ出さず、受付停止・移行・復旧手順を文書化 | [運用・復旧手順](docs/cloudflare-network-resilience-plan.md#4-ログと運用) |
+
+## 主な機能
+
+| 画面 | 機能 |
 | --- | --- |
-| ポートフォリオ | [pei-portflolio.harrier2070.workers.dev](https://pei-portflolio.harrier2070.workers.dev) |
-| お問い合わせ | [お問い合わせフォーム](https://pei-portflolio.harrier2070.workers.dev/contact/) |
-| APIヘルスチェック | [api-pei-portflolio.harrier2070.workers.dev/api/health](https://api-pei-portflolio.harrier2070.workers.dev/api/health) |
+| トップ | サイトの紹介、制作実績・技術記事への導線 |
+| 制作実績 | APIによる一覧・並び替え・詳細表示。本文はMarkdown／テキストの自由形式 |
+| ブログ | Zenn RSSから同期した記事一覧・ページ切り替え。記事本文はZennへ遷移 |
+| About | 紹介文、経歴・職歴・資格の表示 |
+| Contact | 入力確認、Turnstile認証、D1保存、同じ内容の再送時の重複保存防止 |
 
-Worker名の `portflolio` は現在の公開設定の綴りです。
+**公開サイトと、このリポジトリの実装状態には差があります。** 制作実績・ブログ・About・Contactの追加実装、および内部Worker分離・再送対策はローカル検証済みで、本番反映は未実施です。各画面はMSWでも確認できます。
 
 ## アーキテクチャ
 
+以下はリポジトリ内の実装構成です。内部Workerへの分離は本番未反映です。
+
 ```mermaid
 flowchart LR
-  subgraph Repo[GitHub: pei-portfolio]
-    FS[portfolio-fe<br/>React・Markdown]
-    BS[portfolio-be<br/>Hono]
-  end
-  FS -->|Voidで静的生成| F[FE Worker<br/>Static Assets]
-  BS -->|cf deploy| A[BE Worker<br/>問い合わせAPI]
+  Z[Zenn RSS] -->|同期・検証| S[Void 静的生成]
+  S --> F[FE Worker / Static Assets]
   B[ブラウザ] -->|HTML・CSS・JS| F
-  B -->|POST /api/contact| A
-  B <-->|トークン取得| T[Turnstile]
-  A -->|トークン検証| T
-  A -->|Drizzleで保存| D[(D1: portfolio-contacts)]
+  B -->|制作実績・プロフィール取得 / 問い合わせ送信| G[公開Gateway / Hono]
+  B <-->|認証トークン| T[Turnstile]
+  G -->|トークン検証| T
+  subgraph Internal[公開URLを持たない処理領域]
+    I[内部Worker / Hono] -->|D1 Binding| D[(D1)]
+  end
+  G -->|Service Binding| I
 ```
 
-作品・記事の閲覧にAPI接続は不要です。問い合わせフォームだけがBEへ通信し、BEは入力とTurnstileを検証してD1に保存します。現在のBEは公開APIです。Service Bindingによる非公開化やQueuesは、今後の設計案であり未導入です。
+静的なページ枠とZenn記事一覧は、閲覧時のAPI通信に依存しません。制作実績・プロフィールはAPIから公開データを取得します。問い合わせはGatewayでOrigin・入力・Turnstileを確認し、内部Workerで保存が完了してから成功を返します。
 
-## 使用ライブラリ・ツール
+内部Workerは公開URLを無効にし、GatewayにはDB Bindingを持たせません。これはBindingによる権限分離であり、プライベートサブネットを作る構成ではありません。無料枠で運用できる範囲を優先し、Queuesや別基盤へのフェイルオーバーは導入していません。
 
-| 領域 | 技術 | 用途 |
+[Cloudflare構成の詳細](docs/cloudflare.md) / [ネットワーク・耐障害性の設計と移行計画](docs/cloudflare-network-resilience-plan.md)
+
+## 使用技術
+
+採用理由・代替案・制約・見直し条件は [技術選定理由](docs/technology-decisions.md) にまとめています。
+
+| 領域 | 主な技術 | 用途 |
 | --- | --- | --- |
-| FE | Void、React、TypeScript、Vite | 静的生成・React Island |
-| スタイル | Tailwind CSS、class-variance-authority、clsx、tailwind-merge | スタイル・UI部品 |
-| 記事 | @void/md | Markdownページ |
-| フォーム | React Hook Form、@hookform/resolvers、Valibot | 入力管理・検証 |
-| ボット対策 | @marsidev/react-turnstile、Cloudflare Turnstile | トークン取得・サーバー検証 |
-| BE | Hono、@hono/standard-validator、Valibot | API・入力検証 |
-| 保存 | Drizzle ORM、Cloudflare D1 | 問い合わせ保存 |
-| 共通 | pnpm、Biome、Vitest、GitHub Actions | 依存管理・Lint・テスト・CI |
-| 公開 | Void CLI、cf CLI、@cloudflare/vite-plugin | ビルド・ローカル実行・デプロイ |
+| フロントエンド | Void、React、TypeScript、Vite | 静的生成・React Island |
+| UI | Tailwind CSS、class-variance-authority、clsx、tailwind-merge | スタイル・共通部品 |
+| コンテンツ | @void/md、react-markdown、fast-xml-parser | Markdown表示・Zenn RSS解析 |
+| フォーム | React Hook Form、Valibot | 入力管理・検証 |
+| バックエンド | Hono、@hono/standard-validator | API・リクエスト検証 |
+| データ | Cloudflare D1、Drizzle ORM | 永続保存・公開データ読取・スキーマ定義 |
+| インフラ | Cloudflare Workers、Service Binding、Turnstile | 配信・Worker間通信・ボット対策 |
+| 開発・品質 | pnpm、MSW、Vitest、Biome、GitHub Actions | 依存管理・モック・テスト・Lint・CI |
 
-依存関係と実際の解決バージョンは、各パッケージの `package.json` と `pnpm-lock.yaml` を参照してください。
+依存関係は [FE package.json](portfolio-fe/package.json) / [BE package.json](portfolio-be/package.json)、解決バージョンは各パッケージのlockfileを参照してください。
 
-## セットアップ
+## 設計書・画面仕様書
+
+### 構成・運用
+
+| 資料 | 内容 |
+| --- | --- |
+| [技術選定理由](docs/technology-decisions.md) | 要件に対する採用理由、代替案、受け入れた制約と見直し条件 |
+| [Cloudflare構成](docs/cloudflare.md) | FE・BEの役割、配信・API・DBの接続 |
+| [ネットワーク設計・耐障害性と実装計画](docs/cloudflare-network-resilience-plan.md) | アーキテクチャ図、権限分離、再送対策、移行・復旧手順 |
+| [ログ設計](docs/cloudflare-logging.md) | ログの用途・収集方針・導入計画。今回の実装範囲はネットワーク設計書を参照 |
+
+### 画面
+
+| 画面 | 仕様書 | 設計書 |
+| --- | --- | --- |
+| トップ | [画面仕様](docs/frontend/画面仕様書/home.md) | [実装設計](docs/frontend/設計書/home.md) |
+| ブログ | [画面仕様](docs/frontend/画面仕様書/blog.md) | [実装設計](docs/frontend/設計書/blog.md) |
+| 制作実績 | [一覧仕様](docs/frontend/画面仕様書/portfolio.md) / [詳細仕様](docs/frontend/画面仕様書/portfolio-article.md) | [実装設計](docs/frontend/設計書/portfolio.md) |
+| About | [プロフィール仕様・設計](docs/frontend/画面仕様書/about.md) | 同左 |
+| Contact | [問い合わせ仕様・設計](docs/frontend/画面仕様書/contact.md) | 同左 |
+
+初期の画面仕様書には過去の技術構成を前提とした記述が含まれます。再構築後の方針は各実装設計書を、API・再送対策の最新構成はネットワーク設計書を参照してください。
+
+### 開発ガイド
+
+- [FE README](portfolio-fe/README.md) / [FE開発規約](portfolio-fe/CONTRIBUTING.md)
+- [BE README](portfolio-be/README.md) / [BE開発規約](portfolio-be/CONTRIBUTING.md)
+- [コンテンツ登録・Zenn同期・MSWの開発手順](docs/frontend/content-development.md)
+
+## ローカルで動かす
 
 ### 前提
 
@@ -94,11 +155,11 @@ pnpm --dir portfolio-fe dev
 
 CORSの設定に合わせ、ブラウザは `localhost` で開いてください。
 
-このMacでは専用ツールを `.tools/` に導入済みです。ルートの `./pnpm-local --dir portfolio-fe dev` などでも起動できます。`.tools/` はGit対象外なので、clone先では通常のNode・pnpmを使用してください。
+画面だけを確認する場合は、FEの起動コマンドを `pnpm --dir portfolio-fe dev:mock` に変更するとMSWのサンプルデータを利用できます。BE・DBの起動は不要です。サンプルには架空データであることを表示し、問い合わせは実送信しません。詳細は [コンテンツ・MSW開発手順](docs/frontend/content-development.md) を参照してください。
 
-## 検証と公開
+## 品質確認・公開状況
 
-各パッケージ内で実行します。
+FE・BEそれぞれで以下を実行します。[GitHub ActionsのCI](.github/workflows/ci.yml) はPR作成・更新、mainへのpush、手動実行で起動し、FE・BEを並列に検証します。Lint・整形、型チェック、テスト、ビルドを個別のステップで表示し、依存関係のインストール成功後は途中のチェックが失敗しても残りを実行します。失敗はジョブ結果に反映されます。
 
 ```sh
 pnpm typecheck
@@ -107,21 +168,16 @@ pnpm test
 pnpm build
 ```
 
-FEのbuildは静的生成、BEのbuildは公開しないdry-runです。GitHub Actionsも検証のみで、自動デプロイは未設定です。本番公開方法は [FE README](portfolio-fe/README.md#本番への再公開)・[BE README](portfolio-be/README.md#本番への再公開) を参照してください。
+2026-12-02の検証では、FE 37件・BE 29件のテスト、型チェック、ビルドが成功しています。同じ受付IDでの再送、異なる内容の拒否、既存DB行の保持、DB障害をテストしています。ローカル環境ではGateway→内部Worker→D1のGET疎通と、公開入口から内部パスが404になることを確認しました。FEのCSSには既存のLint警告が残っています。
 
-セットアップ時には型チェック・17件の単体テスト・ビルド・ローカルD1保存を確認しました。本番ではページのHTTP応答、ヘルスチェック、不正トークンの拒否を確認済みです。実ブラウザから本番Turnstileを通した送信確認は未実施です。FEのCSSには既知のLint警告があります。
+FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。自動デプロイは設定していません。移行順序・本番での確認事項は [ネットワーク設計書](docs/cloudflare-network-resilience-plan.md#5-移行検証計画)、公開方法は [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開) にまとめています。
 
-## ディレクトリ・ドキュメント
+## ディレクトリ構成
 
 ```text
 pei-portfolio/
-├── portfolio-fe/       # 画面・記事・フォーム
-├── portfolio-be/       # API・DBスキーマ・マイグレーション
-├── docs/               # 構成・設計・実装計画
+├── portfolio-fe/       # 画面・記事・フォーム・MSW
+├── portfolio-be/       # 公開API・内部Worker・DB・マイグレーション
+├── docs/               # 画面仕様・設計・運用手順
 └── .github/workflows/  # FE・BEのCI
 ```
-
-- [FE README](portfolio-fe/README.md) / [FE開発規約](portfolio-fe/CONTRIBUTING.md)
-- [BE README](portfolio-be/README.md) / [BE開発規約](portfolio-be/CONTRIBUTING.md)
-- [現在のCloudflare構成](docs/cloudflare.md)
-- [ネットワーク分離・耐障害性と実装計画（未実装）](docs/cloudflare-network-resilience-plan.md)

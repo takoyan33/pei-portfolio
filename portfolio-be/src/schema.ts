@@ -1,5 +1,6 @@
 import * as v from "valibot";
-export const contactSchema = v.object({
+export const storedContactSchema = v.object({
+  submissionId: v.pipe(v.string(), v.uuid()),
   name: v.pipe(
     v.string(),
     v.trim(),
@@ -18,6 +19,9 @@ export const contactSchema = v.object({
     v.minLength(10, "10文字以上で入力してください"),
     v.maxLength(5000),
   ),
+});
+export const contactSchema = v.object({
+  ...storedContactSchema.entries,
   turnstileToken: v.pipe(
     v.string(),
     v.minLength(1, "確認を完了してください"),

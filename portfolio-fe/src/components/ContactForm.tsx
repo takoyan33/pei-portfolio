@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import type { InferInput } from "valibot";
 import { env } from "void/env";
 import { sendContact } from "../lib/contact-api";
+import { type ContactAttempt, contactAttempt } from "../lib/contact-attempt";
 import { mockEnabled, prepareMocks } from "../lib/content-api";
 import { contactInputSchema } from "../lib/schema";
 import { Button } from "./ui/button";
@@ -20,6 +21,7 @@ export default function ContactForm() {
   const [mockReady, setMockReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const lock = useRef(false);
+  const receipt = useRef<ContactAttempt | null>(null);
   const widget = useRef<TurnstileInstance>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
@@ -58,6 +60,7 @@ export default function ContactForm() {
     };
   }, [attempt]);
   function confirm(input: Values) {
+    receipt.current = contactAttempt(receipt.current, input);
     setValues(input);
     setToken("");
     setNotice("");
@@ -82,7 +85,13 @@ export default function ContactForm() {
     setSending(true);
     setNotice("");
     try {
-      await sendContact({ ...values, turnstileToken: token });
+      receipt.current = contactAttempt(receipt.current, values);
+      await sendContact({
+        ...values,
+        submissionId: receipt.current.submissionId,
+        turnstileToken: token,
+      });
+      receipt.current = null;
       reset();
       setValues(null);
       setStep("success");

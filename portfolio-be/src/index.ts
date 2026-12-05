@@ -1,26 +1,40 @@
 import { sValidator } from "@hono/standard-validator";
-import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
-import { contacts } from "./db";
-import { portfolioRoutes } from "./routes/portfolios";
-import { profileRoutes } from "./routes/profile";
 import { contactSchema } from "./schema";
 
 export type Bindings = {
-  DB: D1Database;
+  INTERNAL: Fetcher;
+  CONTACT_ENABLED?: string;
   FE_ORIGIN: string;
   TURNSTILE_SECRET_KEY: string;
 };
 export const app = new Hono<{ Bindings: Bindings }>();
 app.use("*", secureHeaders());
+app.use("*", async (c, next) => {
+  const requestId = crypto.randomUUID();
+  const started = Date.now();
+  c.header("X-Request-Id", requestId);
+  c.header("Cache-Control", "no-store");
+  await next();
+  // Never include URLs, query strings, headers, payloads or raw errors.
+  console.info(
+    JSON.stringify({
+      requestId,
+      stage: "gateway",
+      status: c.res.status,
+      durationMs: Date.now() - started,
+    }),
+  );
+});
 app.use("/api/*", (c, next) =>
   cors({
     origin: c.env.FE_ORIGIN,
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type"],
+    exposeHeaders: ["X-Request-Id"],
     maxAge: 600,
   })(c, next),
 );
@@ -53,7 +67,11 @@ app.post(
   }),
   async (c) => {
     const { turnstileToken, ...contact } = c.req.valid("json");
-    if (!c.env.TURNSTILE_SECRET_KEY || !c.env.DB)
+    if (
+      c.env.CONTACT_ENABLED === "false" ||
+      !c.env.TURNSTILE_SECRET_KEY ||
+      !c.env.INTERNAL
+    )
       return c.json({ error: "現在お問い合わせを受け付けられません。" }, 503);
     try {
       const response = await fetch(
@@ -101,8 +119,12 @@ app.post(
           400,
         );
       }
-      await drizzle(c.env.DB).insert(contacts).values(contact).run();
-      return c.json({ message: "お問い合わせを受け付けました。" }, 201);
+      return await c.env.INTERNAL.fetch("https://internal/internal/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(contact),
+        signal: AbortSignal.timeout(5000),
+      });
     } catch {
       // Never log names, email addresses, messages, or challenge tokens.
       return c.json(
@@ -115,8 +137,30 @@ app.post(
     }
   },
 );
-app.route("/api/portfolios", portfolioRoutes);
-app.route("/api", profileRoutes);
+for (const path of [
+  "/api/portfolios",
+  "/api/portfolios/:id",
+  "/api/histories",
+  "/api/job",
+  "/api/licenses",
+]) {
+  app.get(path, async (c) => {
+    try {
+      const url = new URL(c.req.url);
+      return await c.env.INTERNAL.fetch(
+        `https://internal${url.pathname}${url.search}`,
+        {
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+    } catch {
+      return c.json(
+        { error: { code: "UNAVAILABLE", message: "情報を取得できません。" } },
+        503,
+      );
+    }
+  });
+}
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((_error, c) => c.json({ error: "処理に失敗しました。" }, 500));
 export default app;

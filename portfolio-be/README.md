@@ -1,6 +1,6 @@
 # portfolio-be
 
-Hono Workerで問い合わせを検証し、Drizzle経由でCloudflare D1に保存するバックエンドです。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/cloudflare.md)
+公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。今回の構成変更は本番未反映です。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/cloudflare.md)
 
 ## 本番URL
 
@@ -12,15 +12,13 @@ Hono Workerで問い合わせを検証し、Drizzle経由でCloudflare D1に保�
 
 ```mermaid
 flowchart LR
-  F[ブラウザのフォーム] --> A[Hono Worker]
-  A --> V[サイズ・Origin・JSON・Valibot検証]
-  V --> T[Turnstile Siteverify]
-  T -->|成功・hostname・action確認| S[Drizzle]
-  S --> D[(D1: contacts)]
-  D -->|保存完了| OK[201を返す]
+  F[ブラウザ] --> G[公開Gateway]
+  G --> T[Turnstile]
+  G -->|Service Binding| I[非公開Worker]
+  I --> D[(D1)]
 ```
 
-現在のAPIは公開Workerで、D1へ同期保存します。内部Workerの非公開化・Queues・冪等な再送処理は [今後の実装計画](../docs/cloudflare-network-resilience-plan.md) で、まだ導入していません。受信一覧API、管理画面、メール送信もありません。
+GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等保存と制作実績・プロフィール読取を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/cloudflare-network-resilience-plan.md)
 
 ## 使用ライブラリ
 
@@ -28,7 +26,7 @@ flowchart LR
 | ------------------------------------- | -------------------------------------- |
 | Hono                                  | HTTPルーティング・CORS・本文サイズ制限 |
 | Valibot、@hono/standard-validator     | リクエスト検証                         |
-| Drizzle ORM                           | D1への保存・スキーマ定義               |
+| Drizzle ORM                           | 公開データ読取・スキーマ定義           |
 | Cloudflare D1                         | 問い合わせの永続保存                   |
 | Cloudflare Turnstile                  | サーバー側トークン検証                 |
 | cf、@cloudflare/vite-plugin、Vite     | ローカル実行・ビルド・公開             |
@@ -62,7 +60,7 @@ pnpm dev
 | FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン     |
 | TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret  |
 
-[cloudflare.config.ts](cloudflare.config.ts) はdevelopmentでローカルDB ID、それ以外で本番DB IDを選択します。`D1_DATABASE_ID` をシェルで設定している場合は優先されるため、意図しない値が残っていないことを確認してください。
+[vite.config.ts](vite.config.ts) の内部Workerはserve時にローカルDB ID、build時に本番DB IDを選択します。公開Gatewayの設定は [cloudflare.config.ts](cloudflare.config.ts) です。`D1_DATABASE_ID` をシェルで設定している場合は優先されるため、意図しない値が残っていないことを確認してください。
 
 ## API契約
 
@@ -77,6 +75,7 @@ pnpm dev
 
 ```json
 {
+  "submissionId": "12345678-1234-4123-8123-123456789012",
   "name": "お問い合わせ者",
   "email": "person@example.com",
   "message": "制作物についてお聞きしたいことがあります。",
@@ -86,12 +85,13 @@ pnpm dev
 
 | 項目           | 制約                                                             |
 | -------------- | ---------------------------------------------------------------- |
+| submissionId   | UUID必須。同じ内容の再送では同じIDを使用                         |
 | name           | trim後1〜80文字                                                  |
 | email          | trim後、有効なメール形式・254文字以内                            |
 | message        | trim後10〜5,000文字                                              |
 | turnstileToken | 1〜2,048文字、Siteverify成功、本番hostname・action=contactと一致 |
 
-失敗時は `{ "error": "表示用メッセージ" }`。400は入力・認証不正、403はOrigin不一致、413はサイズ超過、415はJSON以外、503は設定不足・認証サービスや保存処理の失敗です。
+失敗時は `{ "error": "表示用メッセージ" }`。400は入力・認証不正、403はOrigin不一致、409は同じIDでの内容不一致、413はサイズ超過、415はJSON以外、503は設定不足・認証サービスや保存処理の失敗です。
 
 CORSは認証の代替ではありません。公式テストSecretのhostname/action例外はローカルオリジン設定時に限ります。問い合わせ本文やトークンはアプリログへ出力しません。
 
@@ -105,15 +105,17 @@ pnpm test
 pnpm build
 ```
 
-`pnpm build` は `cf deploy --dry-run` です。公開は行いません。モックを使った単体テストと、ローカルD1への保存確認は別々に実施します。
+`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。モックを使った単体テストと、ローカルD1への保存確認は別々に実施します。
 
 ## 本番への再公開
+
+**初回の分離移行は [移行順序](../docs/cloudflare-network-resilience-plan.md#本番反映の順序) に従い、DB移行→FE→内部Worker→Gatewayの順に反映してください。**
 
 本プロジェクトのD1・Turnstile・Secretは作成済みです。通常の再公開ではDBを作り直しません。
 
 ```sh
 pnpm exec cf auth login
-pnpm exec cf deploy
+pnpm deploy
 ```
 
 テーブル変更がある場合だけ、新規SQLを `migrations/` に追加し、ローカル検証後に本番へ適用します。
@@ -127,7 +129,7 @@ pnpm exec cf d1 migrations apply \
 Secretの変更時は、Git対象外の `.env.secrets.production` を更新して次を実行します。
 
 ```sh
-pnpm exec cf deploy --secrets-file .env.secrets.production
+pnpm deploy --secrets-file .env.secrets.production
 ```
 
 別アカウントへ新規構築する場合はD1・Turnstileを作成し、DB ID、許可Origin、Secretを設定します。詳細は [Cloudflare構成](../docs/cloudflare.md) を参照してください。

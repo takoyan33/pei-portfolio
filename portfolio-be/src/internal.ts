@@ -1,0 +1,64 @@
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import * as v from "valibot";
+import { portfolioRoutes } from "./routes/portfolios";
+import { profileRoutes } from "./routes/profile";
+import { storedContactSchema } from "./schema";
+
+export type InternalBindings = { DB: D1Database };
+export const internalApp = new Hono<{ Bindings: InternalBindings }>();
+internalApp.use("*", bodyLimit({ maxSize: 24000 }));
+internalApp.use("*", async (c, next) => {
+  c.header("Cache-Control", "no-store");
+  await next();
+});
+internalApp.post("/internal/contact", async (c) => {
+  const parsed = v.safeParse(
+    storedContactSchema,
+    await c.req.json().catch(() => null),
+  );
+  if (!parsed.success)
+    return c.json({ error: "入力内容を確認してください。" }, 400);
+  const { submissionId, name, email, message } = parsed.output;
+  try {
+    // D1 batch is transactional: concurrent retries cannot create duplicates.
+    const results = await c.env.DB.batch<{
+      name: string;
+      email: string;
+      message: string;
+    }>([
+      c.env.DB.prepare(
+        "INSERT INTO contacts(submission_id,name,email,message) VALUES(?,?,?,?) ON CONFLICT(submission_id) DO NOTHING",
+      ).bind(submissionId, name, email, message),
+      c.env.DB.prepare(
+        "SELECT name,email,message FROM contacts WHERE submission_id = ?",
+      ).bind(submissionId),
+    ]);
+    const row = results[1].results[0];
+    if (!row) throw new Error("Missing receipt");
+    if (row.name !== name || row.email !== email || row.message !== message)
+      return c.json(
+        {
+          error:
+            "同じ受付IDで内容が変更されています。入力内容を確認してください。",
+        },
+        409,
+      );
+    return c.json({ message: "お問い合わせを受け付けました。" }, 201);
+  } catch {
+    return c.json(
+      {
+        error:
+          "受付状況を確認できません。同じ内容で時間をおいて再試行してください。",
+      },
+      503,
+    );
+  }
+});
+internalApp.route("/api/portfolios", portfolioRoutes);
+internalApp.route("/api", profileRoutes);
+internalApp.notFound((c) => c.json({ error: "Not found" }, 404));
+internalApp.onError((_error, c) =>
+  c.json({ error: "処理に失敗しました。" }, 500),
+);
+export default internalApp;
