@@ -115,6 +115,21 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.home-preview .blog-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.home-preview .blog-title-row h3 {
+  min-width: 0;
+  flex: 1;
+}
+.home-preview .blog-title-row .blog-likes {
+  flex: 0 0 auto;
+  margin-right: 0;
+  white-space: nowrap;
+}
 .home-preview .content-state {
   padding: 20px;
   margin: 12px 0;
