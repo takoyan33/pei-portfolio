@@ -53,6 +53,16 @@ pnpm dev
 
 このMacの専用環境では、リポジトリルートから `./pnpm-local --dir portfolio-fe dev` でも起動できます。
 
+### 本番データ参照モード
+
+ローカルFEから本番BE API（本番D1に接続）を参照する場合は、次のコマンドを使います。
+
+```sh
+./pnpm-local --dir portfolio-fe dev:production
+```
+
+`portfolio-fe/deploy.env` の `VITE_API_BASE_URL` を接続先として使用し、MSWは無効になります。制作実績・プロフィールなどのGETは本番データを表示できます。問い合わせフォームの送信も本番BEへ到達するため、送信確認には使用せず、通常は入力確認までにしてください。
+
 ### 環境変数
 
 | 変数                    | ローカル設定・用途                          |
@@ -70,6 +80,7 @@ pnpm dev
 | ファイル                       | 内容                             |
 | ------------------------------ | -------------------------------- |
 | pages/index.island.tsx         | トップ・プロフィール             |
+| src/components/SkillGrid.tsx   | 個別スキルの開閉表示             |
 | pages/projects/*.md            | 作品詳細                         |
 | pages/articles/*.md            | 技術記事                         |
 | src/components/ContactForm.tsx | 問い合わせフォーム               |
@@ -77,6 +88,8 @@ pnpm dev
 | src/style.css                  | 共通スタイル・レスポンシブ・配色 |
 
 記事追加時はトップと一覧のリンクも更新します。
+
+トップのSkillはカテゴリを常時表示し、HTMLやCSS(SCSS)などの個別カードをクリックして詳細を開閉します。開閉状態は `aria-expanded` と `＋` / `−` で示し、キーボード操作にも対応しています。
 
 ```sh
 pnpm format

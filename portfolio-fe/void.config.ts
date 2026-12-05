@@ -18,5 +18,6 @@ export default defineConfig({
           "Peiのポートフォリオ。作品と、実装の背景にある設計判断をまとめています。",
       },
     ],
+    links: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
   },
 });

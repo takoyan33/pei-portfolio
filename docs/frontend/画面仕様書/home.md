@@ -90,9 +90,11 @@
 | セクション見出し | `Skill`（`data-ja="スキルセット"`） |
 | データ取得 | `Promise.all` で 4 カテゴリを並列取得（`/api/skills/front`, `/back`, `/infra`, `/other`） |
 | カテゴリ | Frontend / Backend / Infra / Other の 4 区分 |
-| 表示要素 | 各カテゴリ見出し（`h3.skill__title`）+ スキルカード（`SkillElement`：アイコン、スキル名） |
+| 表示要素 | 各カテゴリ見出し + 個別スキルカード（アイコン、スキル名、星評価、＋/−開閉ボタン） |
 | SP レイアウト | カテゴリごとに縦積み。スキルカードは 1 カラム中心配置 |
-| 演出 | 各カテゴリのスキル一覧に `ScrollComponent` を適用 |
+| 操作 | スキルカードをクリックまたはキーボード操作すると、評価とサンプル説明を下段に表示／非表示 |
+| 状態 | 閉じた状態は `aria-expanded="false"` と「＋」、開いた状態は `aria-expanded="true"` と「−」 |
+| 演出 | 各カテゴリのスキル一覧に `ScrollComponent` を適用。ページ内リンクは smooth scroll |
 
 #### No7: Blog
 
