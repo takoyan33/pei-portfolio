@@ -60,7 +60,7 @@
   background: white;
 }
 select:focus-visible {
-  outline: 3px solid #c16b24;
+  outline: 3px solid #000081;
   outline-offset: 3px;
 }
 .portfolio-grid {
@@ -150,8 +150,8 @@ select:focus-visible {
   flex: 0 0 56px;
   height: 56px;
   border-radius: 12px;
-  background: #eef7ff;
-  color: #246ca7;
+  background: #d2e3ff;
+  color: #2f65c8;
   font-size: 1.6rem;
   font-weight: 700;
 }
