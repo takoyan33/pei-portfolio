@@ -159,7 +159,7 @@ CORSの設定に合わせ、ブラウザは `localhost` で開いてください
 
 ## 品質確認・公開状況
 
-FE・BEそれぞれで以下を実行します。GitHub Actionsでも型チェック・Lint・テスト・ビルドを検証します。
+FE・BEそれぞれで以下を実行します。[GitHub ActionsのCI](.github/workflows/ci.yml) はPR作成・更新、mainへのpush、手動実行で起動し、FE・BEを並列に検証します。Lint・整形、型チェック、テスト、ビルドを個別のステップで表示し、依存関係のインストール成功後は途中のチェックが失敗しても残りを実行します。失敗はジョブ結果に反映されます。
 
 ```sh
 pnpm typecheck
