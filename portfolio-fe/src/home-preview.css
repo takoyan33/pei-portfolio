@@ -15,9 +15,34 @@
   gap: 28px;
 }
 .skill-group h3 {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--green);
   font-size: 1rem;
+}
+.skill-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.skill-group-toggle:hover {
+  color: #2f65c8;
+}
+.skill-chevron {
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.skill-panel {
+  padding-top: 12px;
 }
 .skill-grid {
   display: grid;
