@@ -2,7 +2,6 @@ import AboutProfile from "../src/components/AboutProfile" with {
   island: "load",
 };
 import { profile } from "../src/lib/profile";
-import { site } from "../src/lib/site";
 export default function About() {
   return (
     <section className="shell section collection-page">
@@ -33,11 +32,6 @@ export default function About() {
             <dd>{profile.license}</dd>
           </div>
         </dl>
-        {site.github && (
-          <a className="text-link" href={site.github}>
-            GitHubでコードを見る
-          </a>
-        )}
       </div>
       <AboutProfile />
       <div className="profile-cta">
