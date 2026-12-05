@@ -96,6 +96,9 @@ export default function SkillGrid() {
                       <span>{"★".repeat(4 - skill.rating)}</span>
                     </span>
                   </span>
+                  <span className="skill-expand-icon" aria-hidden="true">
+                    {openSkill === skill.name ? "−" : "+"}
+                  </span>
                 </button>
                 {openSkill === skill.name && (
                   <p className="skill-detail">

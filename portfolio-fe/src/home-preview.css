@@ -26,8 +26,9 @@
 }
 .skill-card {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
   min-height: 76px;
   padding: 14px;
   border: 1px solid var(--line);
@@ -53,10 +54,21 @@
 .skill-card-toggle > span {
   min-width: 0;
 }
+.skill-card-toggle > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
 .skill-card-toggle strong {
-  display: block;
   font-size: 0.9rem;
   line-height: 1.35;
+}
+.skill-expand-icon {
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
 }
 .skill-detail {
   margin: 10px 0 0;
@@ -176,14 +188,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .skill-card {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
+    align-items: stretch;
   }
   .skill-card-toggle {
     align-items: flex-start;
+  }
+  .skill-card-toggle > span:nth-child(2) {
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 2px;
   }
   .home-preview .portfolio-grid {
     grid-template-columns: 1fr;
