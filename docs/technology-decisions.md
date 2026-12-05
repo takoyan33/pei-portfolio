@@ -6,7 +6,7 @@
 
 ## この文書の位置づけ
 
-過去の [nextjs-portfolio](https://github.com/takoyan33/nextjs-portfolio) と [pei-portfolioの従来版](https://github.com/takoyan33/pei-portfolio) を参考にした再構築について、現在の要件と実装に基づいて技術選定理由を整理します。採用担当者・エンジニアの方が、使用技術だけでなく判断の背景と制約を確認できることを目的としています。
+過去の [nextjs-portfolio](https://github.com/takoyan33/nextjs-portfolio) と [pei-portfolioの従来版](https://github.com/takoyan33/pei-portfolio) を参考にした再構築について、現在の要件と実装に基づいて技術選定理由を整理します。各技術を選んだ背景と、受け入れた制約・見直し条件をまとめています。
 
 代替案の記述は要件との適合性を比較したもので、すべての候補を実装・ベンチマークした記録ではありません。性能改善率や運用実績を示すものでもありません。内部Worker分離・問い合わせの再送対策など、本番未反映の実装を含みます。反映状況は [ネットワーク設計書](cloudflare-network-resilience-plan.md) を参照してください。
 
