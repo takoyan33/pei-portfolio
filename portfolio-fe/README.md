@@ -70,6 +70,7 @@ pnpm dev
 | ファイル                       | 内容                             |
 | ------------------------------ | -------------------------------- |
 | pages/index.island.tsx         | トップ・プロフィール             |
+| src/components/SkillGrid.tsx   | 個別スキルの開閉表示             |
 | pages/projects/*.md            | 作品詳細                         |
 | pages/articles/*.md            | 技術記事                         |
 | src/components/ContactForm.tsx | 問い合わせフォーム               |
@@ -77,6 +78,8 @@ pnpm dev
 | src/style.css                  | 共通スタイル・レスポンシブ・配色 |
 
 記事追加時はトップと一覧のリンクも更新します。
+
+トップのSkillはカテゴリを常時表示し、HTMLやCSS(SCSS)などの個別カードをクリックして詳細を開閉します。開閉状態は `aria-expanded` と `＋` / `−` で示し、キーボード操作にも対応しています。
 
 ```sh
 pnpm format
