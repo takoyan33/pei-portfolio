@@ -107,10 +107,12 @@ export default function BlogBrowser({
                   <time dateTime={item.publishedAt}>
                     {dateLabel(item.publishedAt)}
                   </time>
-                  {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
-                  {item.likes !== undefined && (
-                    <span className="blog-likes">♡ {item.likes}</span>
-                  )}
+                  <div className={compact ? "blog-title-row" : undefined}>
+                    {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
+                    {item.likes !== undefined && (
+                      <span className="blog-likes">♡ {item.likes}</span>
+                    )}
+                  </div>
                   <span className={compact ? "sr-only" : "muted"}>
                     Zennで読む（新しいタブ）
                   </span>
