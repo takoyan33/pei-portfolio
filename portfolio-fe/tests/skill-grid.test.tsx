@@ -8,6 +8,8 @@ describe("SkillGrid", () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain(">HTML</strong>");
     expect(html).toContain(">CSS(SCSS)</strong>");
+    expect(html).toContain('class="skill-expand-icon"');
+    expect(html).toContain(">+</span>");
     expect((html.match(/class="skill-card-toggle"/g) ?? []).length).toBe(24);
   });
 });
