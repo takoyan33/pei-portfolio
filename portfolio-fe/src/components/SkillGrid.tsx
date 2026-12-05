@@ -60,6 +60,7 @@ const iconBase = "https://to-you-design.vercel.app/images/skill/";
 
 export default function SkillGrid() {
   const [openGroup, setOpenGroup] = useState(0);
+  const [openSkill, setOpenSkill] = useState<string | null>(null);
 
   return (
     <div className="skill-groups">
@@ -86,25 +87,41 @@ export default function SkillGrid() {
               <div className="skill-grid">
                 {group.skills.map((skill) => (
                   <article className="skill-card" key={skill.name}>
-                    <img
-                      className="skill-icon"
-                      src={`${iconBase}${skill.icon}`}
-                      alt=""
-                      width="40"
-                      height="40"
-                      loading="lazy"
-                    />
-                    <div>
-                      <h4>{skill.name}</h4>
-                      <div
-                        className="skill-rating"
-                        role="img"
-                        aria-label={`${skill.rating} / 4`}
-                      >
-                        {"★".repeat(skill.rating)}
-                        <span>{"★".repeat(4 - skill.rating)}</span>
-                      </div>
-                    </div>
+                    <button
+                      className="skill-card-toggle"
+                      type="button"
+                      aria-expanded={openSkill === skill.name}
+                      onClick={() =>
+                        setOpenSkill(
+                          openSkill === skill.name ? null : skill.name,
+                        )
+                      }
+                    >
+                      <img
+                        className="skill-icon"
+                        src={`${iconBase}${skill.icon}`}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                      />
+                      <span>
+                        <strong>{skill.name}</strong>
+                        <span
+                          className="skill-rating"
+                          role="img"
+                          aria-label={`${skill.rating} / 4`}
+                        >
+                          {"★".repeat(skill.rating)}
+                          <span>{"★".repeat(4 - skill.rating)}</span>
+                        </span>
+                      </span>
+                    </button>
+                    {openSkill === skill.name && (
+                      <p className="skill-detail">
+                        {skill.name} / 評価 {skill.rating} / 4
+                      </p>
+                    )}
                   </article>
                 ))}
               </div>
