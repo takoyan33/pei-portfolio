@@ -154,8 +154,7 @@ export default function BlogBrowser({
         </div>
         {!compact && recommended.length > 0 && (
           <aside className="blog-aside">
-            <h2>こちらの記事も</h2>
-            <p className="muted">一覧とは別の、最近の記事</p>
+            <h2>おすすめ記事</h2>
             {recommended.map((item) => (
               <a
                 href={item.url}
