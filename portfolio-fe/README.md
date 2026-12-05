@@ -53,6 +53,16 @@ pnpm dev
 
 このMacの専用環境では、リポジトリルートから `./pnpm-local --dir portfolio-fe dev` でも起動できます。
 
+### 本番データ参照モード
+
+ローカルFEから本番BE API（本番D1に接続）を参照する場合は、次のコマンドを使います。
+
+```sh
+./pnpm-local --dir portfolio-fe dev:production
+```
+
+`portfolio-fe/deploy.env` の `VITE_API_BASE_URL` を接続先として使用し、MSWは無効になります。制作実績・プロフィールなどのGETは本番データを表示できます。問い合わせフォームの送信も本番BEへ到達するため、送信確認には使用せず、通常は入力確認までにしてください。
+
 ### 環境変数
 
 | 変数                    | ローカル設定・用途                          |
