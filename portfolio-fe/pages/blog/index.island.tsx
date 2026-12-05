@@ -7,6 +7,9 @@ export default function Blog() {
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          →
+        </span>
         <span aria-current="page">記事</span>
       </nav>
       <p className="eyebrow">考えたこと、試したこと</p>

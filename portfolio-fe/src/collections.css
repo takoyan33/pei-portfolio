@@ -24,6 +24,9 @@
 .breadcrumb span {
   color: var(--muted);
 }
+.breadcrumb .breadcrumb-arrow {
+  color: var(--line);
+}
 .collection-toolbar {
   display: flex;
   justify-content: space-between;

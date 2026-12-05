@@ -5,6 +5,9 @@ export default function Contact() {
     <section className="shell section contact-page collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          →
+        </span>
         <span aria-current="page">お問い合わせ</span>
       </nav>
       <p className="eyebrow">お問い合わせ</p>
