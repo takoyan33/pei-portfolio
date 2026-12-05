@@ -3,8 +3,8 @@ import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
 import initial from "../src/data/zenn.json";
+import SkillGrid from "../src/components/SkillGrid";
 import { profile } from "../src/lib/profile";
-import { site } from "../src/lib/site";
 export default function Home() {
   return (
     <>
@@ -82,12 +82,19 @@ export default function Home() {
             <span>React</span>
             <span>Cloudflare</span>
           </div>
-          {site.github && (
-            <a className="text-link" href={site.github}>
-              GitHubでコードを見る
-            </a>
-          )}
         </div>
+      </section>
+      <section className="section shell skill-section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">技術スタック</p>
+            <h2>Skill</h2>
+          </div>
+        </div>
+        <p className="skill-notice">
+          サンプルデータ：表示確認用です。実際の習熟度・実績を示すものではありません。
+        </p>
+        <SkillGrid />
       </section>
       <section className="contact-banner shell">
         <p className="eyebrow">お問い合わせ</p>

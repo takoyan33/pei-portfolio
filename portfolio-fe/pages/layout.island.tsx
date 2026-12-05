@@ -32,7 +32,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div>
           {site.github && <a href={site.github}>GitHub</a>}
           <a href="/contact/">お問い合わせ</a>
-          <span>© {new Date().getFullYear()} Pei</span>
+          <span>© {new Date().getFullYear()} To You Design</span>
         </div>
       </footer>
     </>
