@@ -8,6 +8,9 @@ export default function About() {
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          →
+        </span>
         <span aria-current="page">プロフィール</span>
       </nav>
       <p className="eyebrow">つくる。その理由も、残す。</p>

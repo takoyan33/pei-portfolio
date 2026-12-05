@@ -6,6 +6,9 @@ export default function Portfolio() {
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          →
+        </span>
         <span aria-current="page">制作実績</span>
       </nav>
       <p className="eyebrow">設計から実装までの記録</p>
