@@ -8,6 +8,25 @@
 .profile-introduction p {
   line-height: 2;
 }
+.profile-facts {
+  display: grid;
+  gap: 12px;
+  margin: 28px 0 0;
+}
+.profile-facts div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-facts dt {
+  color: var(--muted);
+}
+.profile-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .profile-section {
   padding-block: 40px;
   border-top: 1px solid var(--line);
@@ -134,5 +153,9 @@
   }
   .profile-introduction {
     padding-top: 12px;
+  }
+  .profile-facts div {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }

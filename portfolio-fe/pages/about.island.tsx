@@ -16,6 +16,20 @@ export default function About() {
         <h2>{profile.name}</h2>
         <p>{profile.introduction}</p>
         <p className="muted">{profile.description}</p>
+        <dl className="profile-facts">
+          <div>
+            <dt>好きな食べ物</dt>
+            <dd>豚丼、山岡家のラーメン🍜</dd>
+          </div>
+          <div>
+            <dt>趣味</dt>
+            <dd>{profile.hobby}</dd>
+          </div>
+          <div>
+            <dt>資格</dt>
+            <dd>{profile.license}</dd>
+          </div>
+        </dl>
         {site.github && (
           <a className="text-link" href={site.github}>
             GitHubでコードを見る
