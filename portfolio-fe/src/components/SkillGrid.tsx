@@ -77,7 +77,14 @@ export default function SkillGrid() {
                 />
                 <div>
                   <h4>{skill.name}</h4>
-                  <div className="skill-rating" aria-label={`${skill.rating} / 4`}>{"★".repeat(skill.rating)}<span>{"★".repeat(4 - skill.rating)}</span></div>
+                  <div
+                    className="skill-rating"
+                    role="img"
+                    aria-label={`${skill.rating} / 4`}
+                  >
+                    {"★".repeat(skill.rating)}
+                    <span>{"★".repeat(4 - skill.rating)}</span>
+                  </div>
                 </div>
               </article>
             ))}

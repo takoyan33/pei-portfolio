@@ -28,6 +28,6 @@ describe("Zenn RSS synchronization", () => {
     expect(() =>
       parseFeed(feed(item("pei/articles/a", "bad date")), "pei"),
     ).toThrow();
-    expect(() => parseFeed("<!DOCTYPE rss>" + feed(""), "pei")).toThrow();
+    expect(() => parseFeed(`<!DOCTYPE rss>${feed("")}`, "pei")).toThrow();
   });
 });
