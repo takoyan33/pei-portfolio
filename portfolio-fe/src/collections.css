@@ -37,6 +37,10 @@
 .collection-toolbar p {
   margin: 0;
 }
+.blog-page-status {
+  margin-left: 16px;
+  color: var(--muted);
+}
 .collection-toolbar label {
   display: flex;
   align-items: center;
