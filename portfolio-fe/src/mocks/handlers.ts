@@ -77,6 +77,8 @@ export const handlers = [
           ? []
           : Array.from({ length: 12 }, (_, i) => ({
               id: `sample-${i}`,
+              emoji: ["⚡", "🛠️", "📚"][i % 3],
+              likes: i * 3,
               title: `サンプル ${i + 1}：設計と実装のノート`,
               url: "https://zenn.dev/zenn/articles/zenn-feed-rss",
               publishedAt: `2026-11-${String(28 - i).padStart(2, "0")}T00:00:00Z`,

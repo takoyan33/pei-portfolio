@@ -37,6 +37,8 @@ export const detailSchema = v.object({
 export const zennSchema = v.object({
   id: v.pipe(v.string(), v.minLength(1)),
   title: v.string(),
+  emoji: v.optional(v.string()),
+  likes: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
   url: v.pipe(
     v.string(),
     v.url(),

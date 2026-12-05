@@ -101,13 +101,16 @@ export default function BlogBrowser({
                 rel="noopener noreferrer"
               >
                 <span className="blog-mark" aria-hidden="true">
-                  Z
+                  {item.emoji || "Z"}
                 </span>
                 <div>
                   <time dateTime={item.publishedAt}>
                     {dateLabel(item.publishedAt)}
                   </time>
                   {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
+                  {item.likes !== undefined && (
+                    <span className="blog-likes">♡ {item.likes}</span>
+                  )}
                   <span className={compact ? "sr-only" : "muted"}>
                     Zennで読む（新しいタブ）
                   </span>
@@ -163,6 +166,9 @@ export default function BlogBrowser({
                   {dateLabel(item.publishedAt)}
                 </time>
                 <h3>{item.title}</h3>
+                {item.likes !== undefined && (
+                  <span className="blog-likes">♡ {item.likes}</span>
+                )}
                 <span className="muted">Zennで読む（新しいタブ）</span>
               </a>
             ))}

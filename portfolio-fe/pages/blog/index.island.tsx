@@ -7,10 +7,10 @@ export default function Blog() {
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
-        <span aria-current="page">ブログ</span>
+        <span aria-current="page">記事</span>
       </nav>
       <p className="eyebrow">考えたこと、試したこと</p>
-      <h1>ブログ</h1>
+      <h1>記事</h1>
       <p className="lead">
         Zennで公開している技術記事です。日々の学びと、実装の記録を残しています。
       </p>

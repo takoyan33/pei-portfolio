@@ -11,7 +11,33 @@ try {
   });
   if (!response.ok) throw new Error(`Zenn RSS: HTTP ${response.status}`);
   const xml = await response.text();
-  const items = parseFeed(xml, username);
+  const feedItems = parseFeed(xml, username);
+  const items = await Promise.all(
+    feedItems.map(async (item) => {
+      const slug = item.url.split("/").at(-1);
+      if (!slug) return item;
+      try {
+        const metadataResponse = await fetch(
+          `https://zenn.dev/api/articles/${encodeURIComponent(slug)}`,
+          { signal: AbortSignal.timeout(10000) },
+        );
+        if (!metadataResponse.ok) return item;
+        const metadata = await metadataResponse.json();
+        const article = metadata?.article;
+        return {
+          ...item,
+          ...(typeof article?.emoji === "string"
+            ? { emoji: article.emoji }
+            : {}),
+          ...(Number.isInteger(article?.liked_count) && article.liked_count >= 0
+            ? { likes: article.liked_count }
+            : {}),
+        };
+      } catch {
+        return item;
+      }
+    }),
+  );
   await writeFile(
     file,
     `${JSON.stringify({ username, syncedAt: new Date().toISOString(), items }, null, 2)}\n`,
