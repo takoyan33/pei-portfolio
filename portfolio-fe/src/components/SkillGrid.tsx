@@ -59,38 +59,61 @@ const skillGroups: SkillGroup[] = [
 const iconBase = "https://to-you-design.vercel.app/images/skill/";
 
 export default function SkillGrid() {
+  const [openGroup, setOpenGroup] = useState(0);
+
   return (
     <div className="skill-groups">
-      {skillGroups.map((group) => (
-        <section className="skill-group" key={group.label}>
-          <h3>{group.label}</h3>
-          <div className="skill-grid">
-            {group.skills.map((skill) => (
-              <article className="skill-card" key={skill.name}>
-                <img
-                  className="skill-icon"
-                  src={`${iconBase}${skill.icon}`}
-                  alt=""
-                  width="40"
-                  height="40"
-                  loading="lazy"
-                />
-                <div>
-                  <h4>{skill.name}</h4>
-                  <div
-                    className="skill-rating"
-                    role="img"
-                    aria-label={`${skill.rating} / 4`}
-                  >
-                    {"★".repeat(skill.rating)}
-                    <span>{"★".repeat(4 - skill.rating)}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+      {skillGroups.map((group, index) => {
+        const isOpen = openGroup === index;
+        const panelId = `skill-panel-${group.label.toLowerCase()}`;
+        return (
+          <section className="skill-group" key={group.label}>
+            <h3>
+              <button
+                className="skill-group-toggle"
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => setOpenGroup(isOpen ? -1 : index)}
+              >
+                <span>{group.label}</span>
+                <span className="skill-chevron" aria-hidden="true">
+                  {isOpen ? "−" : "+"}
+                </span>
+              </button>
+            </h3>
+            <div className="skill-panel" id={panelId} hidden={!isOpen}>
+              <div className="skill-grid">
+                {group.skills.map((skill) => (
+                  <article className="skill-card" key={skill.name}>
+                    <img
+                      className="skill-icon"
+                      src={`${iconBase}${skill.icon}`}
+                      alt=""
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                    />
+                    <div>
+                      <h4>{skill.name}</h4>
+                      <div
+                        className="skill-rating"
+                        role="img"
+                        aria-label={`${skill.rating} / 4`}
+                      >
+                        {"★".repeat(skill.rating)}
+                        <span>{"★".repeat(4 - skill.rating)}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
+
+import { useState } from "react";
