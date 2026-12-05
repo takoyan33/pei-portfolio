@@ -59,76 +59,54 @@ const skillGroups: SkillGroup[] = [
 const iconBase = "https://to-you-design.vercel.app/images/skill/";
 
 export default function SkillGrid() {
-  const [openGroup, setOpenGroup] = useState(0);
   const [openSkill, setOpenSkill] = useState<string | null>(null);
 
   return (
     <div className="skill-groups">
-      {skillGroups.map((group, index) => {
-        const isOpen = openGroup === index;
-        const panelId = `skill-panel-${group.label.toLowerCase()}`;
-        return (
-          <section className="skill-group" key={group.label}>
-            <h3>
-              <button
-                className="skill-group-toggle"
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpenGroup(isOpen ? -1 : index)}
-              >
-                <span>{group.label}</span>
-                <span className="skill-chevron" aria-hidden="true">
-                  {isOpen ? "−" : "+"}
-                </span>
-              </button>
-            </h3>
-            <div className="skill-panel" id={panelId} hidden={!isOpen}>
-              <div className="skill-grid">
-                {group.skills.map((skill) => (
-                  <article className="skill-card" key={skill.name}>
-                    <button
-                      className="skill-card-toggle"
-                      type="button"
-                      aria-expanded={openSkill === skill.name}
-                      onClick={() =>
-                        setOpenSkill(
-                          openSkill === skill.name ? null : skill.name,
-                        )
-                      }
+      {skillGroups.map((group) => (
+        <section className="skill-group" key={group.label}>
+          <h3>{group.label}</h3>
+          <div className="skill-grid">
+            {group.skills.map((skill) => (
+              <article className="skill-card" key={skill.name}>
+                <button
+                  className="skill-card-toggle"
+                  type="button"
+                  aria-expanded={openSkill === skill.name}
+                  onClick={() =>
+                    setOpenSkill(openSkill === skill.name ? null : skill.name)
+                  }
+                >
+                  <img
+                    className="skill-icon"
+                    src={`${iconBase}${skill.icon}`}
+                    alt=""
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                  />
+                  <span>
+                    <strong>{skill.name}</strong>
+                    <span
+                      className="skill-rating"
+                      role="img"
+                      aria-label={`${skill.rating} / 4`}
                     >
-                      <img
-                        className="skill-icon"
-                        src={`${iconBase}${skill.icon}`}
-                        alt=""
-                        width="40"
-                        height="40"
-                        loading="lazy"
-                      />
-                      <span>
-                        <strong>{skill.name}</strong>
-                        <span
-                          className="skill-rating"
-                          role="img"
-                          aria-label={`${skill.rating} / 4`}
-                        >
-                          {"★".repeat(skill.rating)}
-                          <span>{"★".repeat(4 - skill.rating)}</span>
-                        </span>
-                      </span>
-                    </button>
-                    {openSkill === skill.name && (
-                      <p className="skill-detail">
-                        {skill.name} / 評価 {skill.rating} / 4
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        );
-      })}
+                      {"★".repeat(skill.rating)}
+                      <span>{"★".repeat(4 - skill.rating)}</span>
+                    </span>
+                  </span>
+                </button>
+                {openSkill === skill.name && (
+                  <p className="skill-detail">
+                    {skill.name} / 評価 {skill.rating} / 4
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
