@@ -91,9 +91,6 @@ export default function Home() {
             <h2>Skill</h2>
           </div>
         </div>
-        <p className="skill-notice">
-          サンプルデータ：表示確認用です。実際の習熟度・実績を示すものではありません。
-        </p>
         <SkillGrid />
       </section>
       <section className="contact-banner shell">
