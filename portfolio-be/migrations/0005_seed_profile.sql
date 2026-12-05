@@ -1,0 +1,18 @@
+INSERT OR REPLACE INTO profile_entries (id, kind, start_date, end_date, title, description, published) VALUES
+  ('history-3', 'history', '2024-04', NULL, '株式会社ノースディテール 入社', 'フロントエンドの開発に関わる。Nuxt 3を用いたWebサイト制作や、BtoB・BtoC向けSaaSのフロントエンド実装（Next.js）を行う。', 1),
+  ('history-2', 'history', '2020-04', NULL, '北星学園大学 経済学部 経営情報学科 入学', '大学では主にマーケティングや経営学を学び、2024年3月に卒業。', 1),
+  ('history-1', 'history', '2020-03', NULL, '市立札幌大通高等学校 卒業', '', 1),
+  ('career-6', 'career', '2024-04', NULL, '株式会社ノースディテール 正社員', 'フロントエンドの開発に関わる。Nuxt 3を用いたWebサイト制作や、BtoB向けSaaSのフロントエンド実装（Next.js）を行う。', 1),
+  ('career-5', 'career', '2023-09', '2023-12', '株式会社GACCI 長期インターン', 'フロントエンドはReact・Next.js、バックエンドはPHPのSaaSでフロントエンド開発を行う。', 1),
+  ('career-4', 'career', '2023-02', '2023-09', '株式会社Poteto 長期インターン', 'フロントエンドはReact、バックエンドはPythonのSaaSでフロントエンド開発に関わる。AWSなど未経験の技術にも取り組んだ。', 1),
+  ('career-3', 'career', '2022-09', '2023-03', '株式会社メディアライツ 長期インターン', 'Unityなどを用いたスマートフォンゲーム開発を行う。', 1),
+  ('career-2', 'career', '2022-04', '2022-10', '株式会社Conexio 長期インターン', 'Ruby on Railsの自社サービス開発を行う。', 1),
+  ('career-1', 'career', '2020-03', '2020-08', 'JBA日本ビジネスアート株式会社 長期インターン', 'コーダーとしてWordPressの修正やHTML・CSSの新規ページ制作に関わる。PhotoShopなどを使ったWebデザインも行う。', 1),
+  ('license-8', 'license', '2026-11', NULL, 'AWS SAA（Solutions Architect – Associate）', '', 1),
+  ('license-7', 'license', '2026-10', NULL, 'AWS CLF（Cloud Practitioner）', '', 1),
+  ('license-6', 'license', '2026-09', NULL, 'AWS AIF（AI Practitioner）', '', 1),
+  ('license-5', 'license', '2025-09', NULL, 'TOEIC 710点', '', 1),
+  ('license-4', 'license', '2024-06', NULL, '基本情報技術者試験', '', 1),
+  ('license-3', 'license', '2024-01', NULL, '普通自動車免許', '', 1),
+  ('license-2', 'license', '2020-06', NULL, '日本漢字能力検定2級', '', 1),
+  ('license-1', 'license', '2020-03', NULL, '実用英語技能検定2級', '', 1);

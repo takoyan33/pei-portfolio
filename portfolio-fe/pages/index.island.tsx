@@ -71,6 +71,9 @@ export default function Home() {
         <div>
           <p>{profile.introduction}</p>
           <p className="muted">{profile.description}</p>
+          <p className="muted">
+            趣味: {profile.hobby} / 資格: {profile.license}
+          </p>
           <a className="text-link" href="/about/">
             詳しいプロフィール
           </a>
