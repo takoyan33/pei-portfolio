@@ -67,7 +67,6 @@ export default function Home() {
             alt="Peiのプロフィール画像"
             loading="lazy"
           />
-          <span>好きな食べ物：{profile.food}</span>
         </div>
         <div className="about-profile-copy">
           <p className="eyebrow">About</p>
