@@ -1,12 +1,17 @@
 @import "tailwindcss";
 :root {
-  font-family: Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Arial, sans-serif;
   color: #1d2630;
   background: #ffffff;
   color-scheme: light;
   font-synthesis: none;
   line-height: 1.8;
   font-size: 16px;
+  --font-size-sm: 0.8rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.35rem;
+  --font-size-xl: 2.2rem;
+  --font-size-hero: clamp(2.6rem, 5.1vw, 4rem);
   --green: #4485ff;
   --line: #d2e3ff;
   --muted: #6f6f6f;
@@ -96,7 +101,7 @@ nav .nav-contact {
   margin: 0 0 24px;
 }
 .hero h1 {
-  font-size: clamp(2.6rem, 5.1vw, 4rem);
+  font-size: var(--font-size-hero);
   letter-spacing: -0.055em;
   line-height: 1.5;
   font-weight: 600;
@@ -362,7 +367,7 @@ h3 {
   font-size: 0.8rem;
 }
 .about h2 {
-  font-size: 2.3rem;
+  font-size: var(--font-size-xl);
   line-height: 1.6;
 }
 .about p {
@@ -379,7 +384,7 @@ h3 {
 }
 .contact-banner h2 {
   margin: 0 0 10px;
-  font-size: 2.2rem;
+  font-size: var(--font-size-xl);
 }
 .contact-banner .eyebrow {
   margin-bottom: 12px;
