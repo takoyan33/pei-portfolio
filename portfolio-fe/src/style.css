@@ -330,9 +330,14 @@ h3 {
 }
 .about-profile-image img {
   display: block;
-  width: 100%;
-  height: 320px;
+  width: min(260px, 70%);
+  aspect-ratio: 1;
+  height: auto;
+  margin: 34px auto 18px;
+  border: 8px solid #fff;
+  border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 12px 28px #315e4520;
 }
 .about-profile-image span {
   display: block;
@@ -667,7 +672,8 @@ textarea {
     min-height: 0;
   }
   .about-profile-image img {
-    height: 280px;
+    width: min(220px, 68%);
+    margin-top: 28px;
   }
   .about h2 {
     font-size: 2rem;
