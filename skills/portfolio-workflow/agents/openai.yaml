@@ -1,0 +1,4 @@
+interface:
+  display_name: "Portfolio workflow"
+  short_description: "要件整理から仕様書・実装・PRまで進める"
+  default_prompt: "このリポジトリの変更を、要件整理、仕様書更新、実装、検証、PR作成まで一貫して進めてください。"
