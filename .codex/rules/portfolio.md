@@ -8,8 +8,9 @@
 2. 関連する既存実装と仕様書を確認し、`docs/frontend/設計書/` または `docs/frontend/画面仕様書/` を先に更新する。
 3. `portfolio-fe/` と `portfolio-be/` の責務を守って実装する。
 4. UI状態・アクセシビリティ・エラー状態を実装し、操作を追加したらテストも追加する。
-5. FE/BEのcheck、typecheck、test、buildを変更範囲に応じて実行する。
-6. `codex/` ブランチへcommitし、既存の未マージPRがあれば更新、マージ済みなら新しいPRを作成する。
+5. テストケース名（`describe` / `it` / `test` の説明文）は日本語で記載する。
+6. FE/BEのcheck、typecheck、test、buildを変更範囲に応じて実行する。
+7. `codex/` ブランチへcommitし、既存の未マージPRがあれば更新、マージ済みなら新しいPRを作成する。
 
 ## データと本番
 
