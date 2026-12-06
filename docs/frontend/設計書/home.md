@@ -31,6 +31,11 @@
 
 ## 3. 画面構成・ワイヤーフレーム
 
+### Typography
+
+- 日本語本文・見出しは `Noto Sans JP` を基本フォントとする。
+- フォントサイズは本文、補助、見出し、ヒーローの少数パターンに絞り、CSSカスタムプロパティで定数化する。
+
 ```mermaid
 flowchart TD
   H[Header: ロゴ・About・Work・Notes・Contact]
