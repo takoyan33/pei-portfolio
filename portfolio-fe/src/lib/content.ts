@@ -73,6 +73,9 @@ export function safeUrl(value: string) {
     return "";
   }
 }
+export function withoutLeadingTitle(value: string) {
+  return value.replace(/^\s*#\s+[^\r\n]+(?:\r?\n){1,2}/, "");
+}
 export function pageNumber(value: string | null, total: number) {
   const n = Number(value);
   return Number.isSafeInteger(n) && n > 0
