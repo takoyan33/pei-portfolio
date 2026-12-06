@@ -9,8 +9,9 @@
 3. `portfolio-fe/` と `portfolio-be/` の責務を守って実装する。
 4. UI状態・アクセシビリティ・エラー状態を実装し、操作を追加したらテストも追加する。
 5. テストケース名（`describe` / `it` / `test` の説明文）は日本語で記載する。
-6. FE/BEのcheck、typecheck、test、buildを変更範囲に応じて実行する。
-7. `codex/` ブランチへcommitし、既存の未マージPRがあれば更新、マージ済みなら新しいPRを作成する。
+6. コミットメッセージは日本語で記載し、変更内容を簡潔に表す。
+7. FE/BEのcheck、typecheck、test、buildを変更範囲に応じて実行する。
+8. `codex/` ブランチへcommitし、既存の未マージPRがあれば更新、マージ済みなら新しいPRを作成する。
 
 ## データと本番
 
