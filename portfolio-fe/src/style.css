@@ -12,6 +12,12 @@
   --font-size-lg: 1.35rem;
   --font-size-xl: 2.2rem;
   --font-size-hero: clamp(2.6rem, 5.1vw, 4rem);
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
   --green: #4485ff;
   --line: #d2e3ff;
   --muted: #6f6f6f;
@@ -54,14 +60,14 @@ a:hover {
 .shell {
   max-width: 1160px;
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline: var(--space-4);
 }
 .site-header {
   border-bottom: 1px solid var(--line);
 }
 .site-header-inner {
   max-width: 1160px;
-  padding: 26px 32px;
+  padding: 26px var(--space-4);
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -175,8 +181,7 @@ nav .nav-contact {
   color: var(--muted);
 }
 .section {
-  padding-top: 80px;
-  padding-bottom: 80px;
+  padding-block: var(--space-6);
 }
 .section-heading {
   display: flex;
@@ -374,7 +379,7 @@ h3 {
   margin-top: 0;
 }
 .contact-banner {
-  margin-block: 20px 64px;
+  margin-block: 20px var(--space-6);
   padding: 42px 48px 46px;
   border: 1px solid #e5e9ee;
   border-radius: 18px;
