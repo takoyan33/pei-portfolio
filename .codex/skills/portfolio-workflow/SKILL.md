@@ -7,6 +7,8 @@ metadata:
 
 # Portfolio workflow
 
+利用するエージェント: Codex
+
 このSkillは、`pei-portfolio` の画面・API・データ・ドキュメント変更を依頼されたときに使う。目的は、実装だけで終わらせず、仕様とレビュー可能なPRまで揃えること。
 
 ## 必須フロー
