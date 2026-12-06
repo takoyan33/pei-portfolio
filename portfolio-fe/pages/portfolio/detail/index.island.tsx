@@ -6,7 +6,13 @@ export default function Detail() {
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          &gt;
+        </span>
         <a href="/portfolio/">制作実績</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          &gt;
+        </span>
         <span aria-current="page">詳細</span>
       </nav>
       <PortfolioArticle />

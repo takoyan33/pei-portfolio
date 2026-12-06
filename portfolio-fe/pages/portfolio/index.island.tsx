@@ -7,7 +7,7 @@ export default function Portfolio() {
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
         <span className="breadcrumb-arrow" aria-hidden="true">
-          →
+          &gt;
         </span>
         <span aria-current="page">制作実績</span>
       </nav>
