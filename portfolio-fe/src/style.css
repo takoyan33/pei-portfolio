@@ -323,10 +323,9 @@ h3 {
   gap: 80px;
 }
 .about-profile-image {
-  min-height: 360px;
+  min-height: 0;
   overflow: hidden;
   border-radius: 18px;
-  background: #eef5ff;
 }
 .about-profile-image img {
   display: block;
