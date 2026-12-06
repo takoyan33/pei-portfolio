@@ -330,13 +330,17 @@ h3 {
   margin-top: 0;
 }
 .contact-banner {
-  border-top: 1px solid var(--line);
-  padding-top: 65px;
-  padding-bottom: 80px;
+  margin-block: 20px 64px;
+  padding: 42px 48px 46px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f7faff 0%, #eef5ff 100%);
+  box-shadow: 0 18px 45px #315e4510;
   text-align: center;
 }
 .contact-banner h2 {
-  font-size: 2.6rem;
+  margin: 0 0 10px;
+  font-size: 2.2rem;
 }
 .contact-banner .eyebrow {
   margin-bottom: 12px;
@@ -344,15 +348,20 @@ h3 {
 .contact-banner p {
   color: var(--muted);
 }
+.contact-banner > p:not(.eyebrow) {
+  margin-bottom: 22px;
+}
 .button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 13px 26px;
+  min-height: 38px;
+  padding: 8px 20px;
   border-radius: 6px;
   border: 1px solid transparent;
   font-weight: 600;
   font-size: 0.9rem;
+  line-height: 1.2;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -624,6 +633,9 @@ textarea {
   }
   .contact-banner h2 {
     font-size: 2rem;
+  }
+  .contact-banner {
+    padding: 32px 24px 36px;
   }
   .site-footer-inner {
     gap: 10px;
