@@ -1,8 +1,8 @@
 @import "tailwindcss";
 :root {
   font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Arial, sans-serif;
-  color: #1d2630;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--surface);
   color-scheme: light;
   font-synthesis: none;
   line-height: 1.8;
@@ -21,6 +21,12 @@
   --green: #4485ff;
   --line: #d2e3ff;
   --muted: #6f6f6f;
+  --text: #1d2630;
+  --surface: #ffffff;
+  --surface-subtle: #fbfcfd;
+  --border-subtle: #e5e9ee;
+  --accent-hover: #2f65c8;
+  --focus: #000081;
 }
 * {
   box-sizing: border-box;
@@ -51,7 +57,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #000081;
+  outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
 a:hover {
@@ -79,7 +85,7 @@ a:hover {
   letter-spacing: -0.08em;
 }
 .wordmark span {
-  color: #4284ff;
+  color: var(--green);
 }
 nav {
   display: flex;
@@ -211,7 +217,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   transition: box-shadow 0.2s;
 }
 .work-card:hover {
@@ -308,7 +314,7 @@ h3 {
   padding: 3px 10px;
 }
 .notes-section {
-  background: #ffffff;
+  background: var(--surface);
   border-block: 1px solid var(--line);
 }
 .note-row {
@@ -343,7 +349,7 @@ h3 {
   aspect-ratio: 1;
   height: auto;
   margin: 34px auto 18px;
-  border: 8px solid #fff;
+  border: 8px solid var(--surface);
   border-radius: 50%;
   object-fit: cover;
 }
@@ -367,7 +373,7 @@ h3 {
   padding: 6px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8rem;
 }
 .about h2 {
@@ -380,9 +386,9 @@ h3 {
 .contact-banner {
   margin-block: 20px var(--space-6);
   padding: 42px 48px 46px;
-  border: 1px solid #e5e9ee;
+  border: 1px solid var(--border-subtle);
   border-radius: 18px;
-  background: #fbfcfd;
+  background: var(--surface-subtle);
   text-align: center;
 }
 .contact-banner h2 {
@@ -417,7 +423,7 @@ h3 {
   color: white;
 }
 .button-primary:hover {
-  background: #2f65c8;
+  background: var(--accent-hover);
   color: white;
 }
 .button:disabled {
@@ -497,7 +503,7 @@ label span {
 .input {
   display: block;
   border: 1px solid #aabdaf;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
   border-radius: 5px;
   padding: 12px;
