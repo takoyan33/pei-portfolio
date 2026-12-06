@@ -5,6 +5,7 @@ import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
 import SkillGrid from "../src/components/SkillGrid" with { island: "load" };
 import initial from "../src/data/zenn.json";
 import { profile } from "../src/lib/profile";
+import { site } from "../src/lib/site";
 export default function Home() {
   return (
     <>
@@ -60,17 +61,25 @@ export default function Home() {
         </div>
       </section>
       <section id="about" className="section shell about">
-        <div>
-          <p className="eyebrow">このサイトについて</p>
+        <div className="about-profile-image">
+          <img
+            src="https://to-you-design.vercel.app/images/myphoto.png"
+            alt="Peiのプロフィール画像"
+            loading="lazy"
+          />
+          <span>好きな食べ物：{profile.food}</span>
+        </div>
+        <div className="about-profile-copy">
+          <p className="eyebrow">About</p>
           <h2>
             成果物と一緒に、
             <br />
             考えたことを。
           </h2>
-        </div>
-        <div>
+          <h3>{profile.name.replace("（阿部 舜平）", "")}</h3>
           <p>{profile.introduction}</p>
           <p className="muted">{profile.description}</p>
+          <p className="muted">{profile.philosophy}</p>
           <p className="muted">
             趣味: {profile.hobby} / 資格: {profile.license}
           </p>
@@ -82,6 +91,11 @@ export default function Home() {
             <span>React</span>
             <span>Cloudflare</span>
           </div>
+          <nav className="social-links" aria-label="SNSリンク">
+            {site.github && <a href={site.github}>GitHub</a>}
+            <a href={site.qiita}>Qiita</a>
+            <a href={site.zenn}>Zenn</a>
+          </nav>
         </div>
       </section>
       <section className="section shell skill-section">
