@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { PortfolioDetail } from "../lib/content";
-import { dateLabel, safeUrl } from "../lib/content";
+import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
 import { getPortfolio } from "../lib/content-api";
 import { MockNotice } from "./ContentState";
 
@@ -61,7 +61,7 @@ export default function PortfolioArticle() {
           {item.content.format === "markdown" ? (
             <Suspense fallback={<p role="status">本文を読み込み中…</p>}>
               <Markdown skipHtml urlTransform={safeUrl}>
-                {item.content.body}
+                {withoutLeadingTitle(item.content.body)}
               </Markdown>
             </Suspense>
           ) : (

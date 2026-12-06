@@ -56,7 +56,7 @@
   background: white;
 }
 select:focus-visible {
-  outline: 3px solid #000081;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .portfolio-grid {
@@ -70,14 +70,14 @@ select:focus-visible {
   border-radius: 12px;
   overflow: hidden;
   transition: box-shadow 0.2s;
-  background: white;
+  background: var(--surface);
   min-width: 0;
 }
 .portfolio-card:hover {
   box-shadow: 0 10px 32px #203d2914;
 }
 .portfolio-image {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 8;
   background: linear-gradient(135deg, #eff5ef, #dfeadf);
   display: grid;
   place-items: center;
@@ -98,12 +98,12 @@ select:focus-visible {
   object-fit: cover;
 }
 .portfolio-card-body {
-  padding: 24px;
+  padding: 18px 20px;
 }
 .portfolio-card h2 {
-  font-size: 1.35rem;
-  line-height: 1.6;
-  margin-top: 12px;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  margin: 8px 0;
   overflow-wrap: anywhere;
 }
 .portfolio-card p {
@@ -147,7 +147,7 @@ select:focus-visible {
   height: 56px;
   border-radius: 12px;
   background: #d2e3ff;
-  color: #2f65c8;
+  color: var(--accent-hover);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -185,7 +185,7 @@ select:focus-visible {
   border: 1px solid var(--line);
   padding: 8px 14px;
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
   cursor: pointer;
 }
 .pagination button[aria-current] {

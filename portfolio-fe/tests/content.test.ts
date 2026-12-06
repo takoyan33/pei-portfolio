@@ -9,7 +9,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { pageNumber, safeUrl } from "../src/lib/content";
+import { pageNumber, safeUrl, withoutLeadingTitle } from "../src/lib/content";
 import { handlers } from "../src/mocks/handlers";
 
 vi.mock("void/env", () => ({
@@ -90,5 +90,9 @@ describe("content boundaries", () => {
     expect(pageNumber("-1", 12)).toBe(1);
     expect(pageNumber("2.5", 12)).toBe(1);
     expect(pageNumber("2", 0)).toBe(1);
+  });
+  it("removes a duplicate leading markdown title", () => {
+    expect(withoutLeadingTitle("# タイトル\n\n本文")).toBe("本文");
+    expect(withoutLeadingTitle("本文だけ")).toBe("本文だけ");
   });
 });

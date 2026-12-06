@@ -8,7 +8,7 @@ export default function Blog() {
       <nav className="breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
         <span className="breadcrumb-arrow" aria-hidden="true">
-          →
+          &gt;
         </span>
         <span aria-current="page">記事</span>
       </nav>

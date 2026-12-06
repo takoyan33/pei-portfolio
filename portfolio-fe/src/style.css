@@ -1,15 +1,32 @@
 @import "tailwindcss";
 :root {
-  font-family: Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  color: #1d2630;
-  background: #ffffff;
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Arial, sans-serif;
+  color: var(--text);
+  background: var(--surface);
   color-scheme: light;
   font-synthesis: none;
   line-height: 1.8;
   font-size: 16px;
+  --font-size-sm: 0.8rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.35rem;
+  --font-size-xl: 2.2rem;
+  --font-size-hero: clamp(2.6rem, 5.1vw, 4rem);
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
   --green: #4485ff;
   --line: #d2e3ff;
   --muted: #6f6f6f;
+  --text: #1d2630;
+  --surface: #ffffff;
+  --surface-subtle: #fbfcfd;
+  --border-subtle: #e5e9ee;
+  --accent-hover: #2f65c8;
+  --focus: #000081;
 }
 * {
   box-sizing: border-box;
@@ -40,7 +57,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #000081;
+  outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
 a:hover {
@@ -49,16 +66,18 @@ a:hover {
 .shell {
   max-width: 1160px;
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline: var(--space-4);
 }
 .site-header {
-  max-width: 1224px;
-  padding: 26px 32px;
-  margin: auto;
+  border-bottom: 1px solid var(--line);
+}
+.site-header-inner {
+  max-width: 1160px;
+  padding: 26px var(--space-4);
+  margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
 }
 .wordmark {
   font-weight: 800;
@@ -66,7 +85,7 @@ a:hover {
   letter-spacing: -0.08em;
 }
 .wordmark span {
-  color: #4284ff;
+  color: var(--green);
 }
 nav {
   display: flex;
@@ -94,7 +113,7 @@ nav .nav-contact {
   margin: 0 0 24px;
 }
 .hero h1 {
-  font-size: clamp(2.6rem, 5.1vw, 4rem);
+  font-size: var(--font-size-hero);
   letter-spacing: -0.055em;
   line-height: 1.5;
   font-weight: 600;
@@ -168,8 +187,7 @@ nav .nav-contact {
   color: var(--muted);
 }
 .section {
-  padding-top: 80px;
-  padding-bottom: 80px;
+  padding-block: var(--space-6);
 }
 .section-heading {
   display: flex;
@@ -199,7 +217,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   transition: box-shadow 0.2s;
 }
 .work-card:hover {
@@ -296,7 +314,7 @@ h3 {
   padding: 3px 10px;
 }
 .notes-section {
-  background: #ffffff;
+  background: var(--surface);
   border-block: 1px solid var(--line);
 }
 .note-row {
@@ -320,21 +338,62 @@ h3 {
   grid-template-columns: 1fr 1fr;
   gap: 80px;
 }
+.about-profile-image {
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.about-profile-image img {
+  display: block;
+  width: min(260px, 70%);
+  aspect-ratio: 1;
+  height: auto;
+  margin: 34px auto 18px;
+  border: 8px solid var(--surface);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.about-profile-image span {
+  display: block;
+  padding: 12px 18px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.about-profile-copy h3 {
+  margin: -8px 0 18px;
+  font-size: 1.35rem;
+}
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.social-links a {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8rem;
+}
 .about h2 {
-  font-size: 2.3rem;
+  font-size: var(--font-size-xl);
   line-height: 1.6;
 }
 .about p {
   margin-top: 0;
 }
 .contact-banner {
-  border-top: 1px solid var(--line);
-  padding-top: 65px;
-  padding-bottom: 80px;
+  margin-block: 20px var(--space-6);
+  padding: 42px 48px 46px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--surface-subtle);
   text-align: center;
 }
 .contact-banner h2 {
-  font-size: 2.6rem;
+  margin: 0 0 10px;
+  font-size: var(--font-size-xl);
 }
 .contact-banner .eyebrow {
   margin-bottom: 12px;
@@ -342,15 +401,20 @@ h3 {
 .contact-banner p {
   color: var(--muted);
 }
+.contact-banner > p:not(.eyebrow) {
+  margin-bottom: 22px;
+}
 .button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  padding: 13px 26px;
+  min-height: 38px;
+  padding: 8px 20px;
   border-radius: 6px;
   border: 1px solid transparent;
   font-weight: 600;
   font-size: 0.9rem;
+  line-height: 1.2;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -359,7 +423,7 @@ h3 {
   color: white;
 }
 .button-primary:hover {
-  background: #2f65c8;
+  background: var(--accent-hover);
   color: white;
 }
 .button:disabled {
@@ -371,8 +435,10 @@ h3 {
 }
 footer {
   border-top: 1px solid var(--line);
+}
+.site-footer-inner {
   max-width: 1160px;
-  margin: auto;
+  margin-inline: auto;
   padding: 32px;
   display: flex;
   gap: 24px;
@@ -382,7 +448,7 @@ footer p {
   font-size: 0.8rem;
   color: var(--muted);
 }
-footer > div {
+.site-footer-inner > div {
   margin-left: auto;
   display: flex;
   gap: 24px;
@@ -437,7 +503,7 @@ label span {
 .input {
   display: block;
   border: 1px solid #aabdaf;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
   border-radius: 5px;
   padding: 12px;
@@ -545,7 +611,7 @@ textarea {
   .about {
     gap: 35px;
   }
-  footer {
+  .site-footer-inner {
     flex-wrap: wrap;
   }
   .prose-wrap {
@@ -556,7 +622,7 @@ textarea {
   .shell {
     padding-inline: 24px;
   }
-  .site-header {
+  .site-header-inner {
     padding: 18px 24px;
   }
   nav {
@@ -615,16 +681,26 @@ textarea {
     grid-template-columns: 1fr;
     gap: 28px;
   }
+  .about-profile-image {
+    min-height: 0;
+  }
+  .about-profile-image img {
+    width: min(220px, 68%);
+    margin-top: 28px;
+  }
   .about h2 {
     font-size: 2rem;
   }
   .contact-banner h2 {
     font-size: 2rem;
   }
-  footer {
+  .contact-banner {
+    padding: 32px 24px 36px;
+  }
+  .site-footer-inner {
     gap: 10px;
   }
-  footer > div {
+  .site-footer-inner > div {
     width: 100%;
     margin: 12px 0 0;
     justify-content: space-between;
@@ -651,11 +727,11 @@ textarea {
 }
 /* 日本語ナビゲーションを狭い画面でも折り返して表示する */
 @media (max-width: 600px) {
-  .site-header {
+  .site-header-inner {
     flex-wrap: wrap;
     gap: 12px;
   }
-  .site-header nav {
+  .site-header-inner nav {
     flex-wrap: wrap;
     gap: 12px;
   }
