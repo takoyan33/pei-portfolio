@@ -3,6 +3,7 @@
 | 分類 | 内容 |
 | --- | --- |
 | [architecture](architecture/technology-decisions.md) | 技術選定と構成上の判断 |
+| [backend](backend/api-v1-design.md) | D1保存を前提としたHonoコンテンツAPI v1の設計案 |
 | [design](design/design-concept.md) | デザインコンセプトと[デザインハーネス](design/design-harness.md) |
 | [development](development/development-flow.md) | 要件からPRまでの開発フローと[Storybook](development/storybook.md) |
 | [frontend](frontend/設計書/home.md) | 画面仕様書・設計書・コンテンツ開発手順 |
