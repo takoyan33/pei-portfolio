@@ -224,6 +224,8 @@ flowchart TD
 
 GitHubのリポジトリ設定から `Settings → Secrets and variables → Actions → New repository secret` へ進み、対象アカウントの既存Workersへデプロイできるトークンを `CLOUDFLARE_API_TOKEN` として登録します。APIトークンはリポジトリへコミットしません。権限と設定手順は [CloudflareのCI認証](https://developers.cloudflare.com/cf/ci/) を参照してください。
 
+トークンは可能なら `pei-portflolio`、`api-pei-portflolio`、`pei-portfolio-internal` の3つの既存Workerだけを対象に `Workers Editor` を付けます。KV・R2・Pages・Containers・Agentsの書き込み権限は不要です。GitHub-hosted runnerの送信元IPは固定されないためIPフィルターは設定しません。有効期限を設けた場合は期限前に更新し、GitHub Secretを差し替えてからmainのデプロイで確認します。
+
 ### テーブル変更がある場合
 
 SQLを `portfolio-be/migrations/` に追加し、ローカルで検証してから本番へ適用します。`--local` を付けるかどうかで対象が変わります。
