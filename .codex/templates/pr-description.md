@@ -29,9 +29,10 @@
 - [ ] Cloudflareへ反映済み（対象・結果を記載）
 - [ ] 本番DB migration済み（migration名・結果を記載）
 
-## 既知の警告・制約
+## 警告・エラーと制約
 
--
+- CSS・JavaScript・TypeScriptの警告・エラー: 0件（実行結果を確認）
+- その他の制約:
 
 ## レビュー観点
 

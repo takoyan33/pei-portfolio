@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "void env types && tsc --noEmit",
-    "check": "biome check .",
+    "check": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "test": "vitest run",
     "deploy": "void deploy --platform cloudflare",
