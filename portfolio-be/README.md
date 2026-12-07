@@ -71,6 +71,8 @@ pnpm dev
 
 ヘルスチェックはWorkerの生存確認で、D1疎通確認ではありません。
 
+問い合わせ情報は受付から1年を過ぎると日次CronでD1から削除します。削除手順と復元履歴の扱いは [Cloudflare運用文書](../docs/operations/cloudflare.md#問い合わせ情報の保存期間と削除) を参照してください。
+
 問い合わせは `Content-Type: application/json` と許可されたOriginを必要とします。本文の上限は24,000バイトです。
 
 ```json

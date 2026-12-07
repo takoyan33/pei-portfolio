@@ -156,6 +156,17 @@ sequenceDiagram
 
 `contacts` テーブルには `id`、`name`、`email`、`message`、`created_at` を保存します。トークンは保存せず、アプリケーションログに問い合わせ内容やトークンを出力しません。
 
+### 問い合わせ情報の保存期間と削除
+
+- 保存期限は受付日時（`created_at`）から1年。Cloudflare Cron Triggerを毎日UTC 0:00（日本時間9:00）に実行し、期限を過ぎた行をD1から削除します。判定はSQLiteの `datetime('now', '-1 year')` を使う暦上の1年です。
+- Cronは公開Gateway Workerから非公開Workerを呼び、非公開WorkerだけがD1の `contacts` を削除します。削除用の公開APIはありません。ログは実行結果と削除件数のみで、問い合わせ内容・氏名・メールアドレスは記録しません。
+- 不要になった情報や本人から削除の相談があった情報は、対象と必要性を確認して期限前に削除します。D1上で対象の `id` を確認し、対象を絞った `DELETE FROM contacts WHERE id = ?` を実行します。削除前後の対象件数を確認し、作業日時・対象ID・結果を問い合わせ本文を含めずに作業記録へ残します。
+- 日次実行が失敗したらログの `stage=contact-retention` / `status=failed` を確認し、DB接続とWorkerの状態を調べて再実行します。D1 Time Travelで復元した際も、期限切れ行が戻り得るため削除処理を再実行します。
+- D1 Time Travelの復元履歴には、行削除後もプラン所定の期間データが残り得ます。現在のCloudflareの仕様ではWorkers Freeは7日、Paidは30日です。独自のDBエクスポートを作った場合は、別途その保存先も削除対象にします。
+- デプロイ時は `cf workers triggers deploy --prebuilt` でCron Triggerを適用し、Cloudflareダッシュボードで日次Triggerと初回実行ログを確認します。この変更は本番未適用です。
+
+参照: [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)、[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)。
+
 受信内容はCloudflareダッシュボードのD1で確認します。公開の受信一覧API、管理画面、メール送信は実装していません。
 
 `TURNSTILE_SECRET_KEY` はBEのCloudflare Secretに登録済みです。ローカル控えの `.env.secrets.production` はGit対象外です。
@@ -243,7 +254,7 @@ Git対象外の `.env.secrets.production` を更新し、BEパッケージを起
 
 実ブラウザから本番Turnstileを通した問い合わせ保存の確認は未実施です。運用開始時にフォームから送信し、D1に保存されることを確認してください。
 
-CORSとOrigin確認は認証の代わりにはなりません。Turnstileはボット対策で、厳密なレート制限は未導入です。無料プランの利用枠内で運用する前提であり、料金や上限は利用時点のCloudflare契約・ダッシュボードで確認してください。問い合わせデータの保存期間と削除手順も運用に合わせて決めます。
+CORSとOrigin確認は認証の代わりにはなりません。Turnstileはボット対策で、厳密なレート制限は未導入です。無料プランの利用枠内で運用する前提であり、料金や上限は利用時点のCloudflare契約・ダッシュボードで確認してください。
 
 ## 今後の設計案
 

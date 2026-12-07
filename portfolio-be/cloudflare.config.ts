@@ -1,10 +1,11 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 export default defineConfig(({ mode }) => ({
   worker: {
     name: "api-pei-portflolio",
     entrypoint: "./src/index.ts",
     compatibilityDate: "2026-11-26",
     workersDev: true,
+    triggers: [triggers.scheduled({ schedule: "0 0 * * *" })],
     previewUrls: false,
     observability: {
       enabled: true,
