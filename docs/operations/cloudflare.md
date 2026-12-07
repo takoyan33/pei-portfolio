@@ -163,7 +163,7 @@ sequenceDiagram
 - 不要になった情報や本人から削除の相談があった情報は、対象と必要性を確認して期限前に削除します。D1上で対象の `id` を確認し、対象を絞った `DELETE FROM contacts WHERE id = ?` を実行します。削除前後の対象件数を確認し、作業日時・対象ID・結果を問い合わせ本文を含めずに作業記録へ残します。
 - 日次実行が失敗したらログの `stage=contact-retention` / `status=failed` を確認し、DB接続とWorkerの状態を調べて再実行します。D1 Time Travelで復元した際も、期限切れ行が戻り得るため削除処理を再実行します。
 - D1 Time Travelの復元履歴には、行削除後もプラン所定の期間データが残り得ます。現在のCloudflareの仕様ではWorkers Freeは7日、Paidは30日です。独自のDBエクスポートを作った場合は、別途その保存先も削除対象にします。
-- デプロイ時は `cf workers triggers deploy --prebuilt` でCron Triggerを適用し、Cloudflareダッシュボードで日次Triggerと初回実行ログを確認します。この変更は本番未適用です。
+- デプロイ時は `cf workers triggers deploy --prebuilt` でCron Triggerを適用します。2026-12-07に本番へ適用し、Trigger設定を確認しました。初回の日次実行ログは翌日確認します。
 
 参照: [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)、[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)。
 
@@ -197,12 +197,13 @@ BEはdevelopmentモードでローカルDB IDとlocalhostのOriginを選びま�
 
 ```mermaid
 flowchart TD
-  Edit[FE・BEを編集] --> Push[GitHubへpush]
-  Push --> CI[GitHub Actions<br/>型チェック・Lint・テスト・ビルド]
-  CI -. 自動公開は未設定 .-> Manual[手動デプロイ]
-  Manual --> BE[cf deployでBE公開]
-  BE --> FE[void deployでFE公開]
-  FE --> Check[公開URL・フォーム・D1を確認]
+  Edit[FE・BEを編集] --> PR[Pull Request]
+  PR --> CI[GitHub Actions<br/>型チェック・Lint・テスト・ビルド]
+  CI --> Merge[mainへマージ]
+  Merge --> MainCI[mainのCI成功]
+  MainCI --> BE[内部Worker・Gateway・Cronを公開]
+  BE --> FE[VoidでFEを公開]
+  FE --> Check[公開URL・APIを確認]
 ```
 
 ### 通常の再公開
@@ -210,12 +211,18 @@ flowchart TD
 リポジトリルートで実行します。API契約を変更する場合は、既存FEとの互換性を確認してから公開してください。
 
 ```sh
-# BE：登録済みSecretを使って公開
-./pnpm-local --dir portfolio-be exec cf deploy
+# BE：登録済みSecretを維持して内部Worker・Gateway・Cronを公開
+./pnpm-local --dir portfolio-be run deploy
 
 # FE：本番の公開値を読み込んでビルド・公開
 ./deploy-fe
 ```
+
+### mainマージ後の自動デプロイ
+
+[CIワークフロー](../../.github/workflows/ci.yml) の検証ジョブが成功した `main` へのpushだけをデプロイします。Pull Requestではデプロイしません。BEの内部Worker → Gateway・Cron Trigger → FEの順に公開します。GitHub ActionsのリポジトリSecret `CLOUDFLARE_API_TOKEN` が必要です。Cloudflareの対象アカウントIDはワークフローに明示します。トークン未設定時はデプロイジョブを失敗させ、公開済みバージョンを維持します。
+
+GitHubのリポジトリ設定から `Settings → Secrets and variables → Actions → New repository secret` へ進み、対象アカウントの既存Workersへデプロイできるトークンを `CLOUDFLARE_API_TOKEN` として登録します。APIトークンはリポジトリへコミットしません。権限と設定手順は [CloudflareのCI認証](https://developers.cloudflare.com/cf/ci/) を参照してください。
 
 ### テーブル変更がある場合
 

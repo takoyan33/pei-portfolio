@@ -51,7 +51,7 @@
 | 表示要素 | プロフィール画像、氏名（阿部 舜平）、本文、趣味、資格、SNS リンク |
 | プロフィール画像 | `/images/myphoto.png`。SP では `sizes="100vw"` で全幅表示 |
 | 本文 | `html-react-parser` で HTML を描画 |
-| SNS リンク | `ProfileSnsLinks`。GitHub / X / Zenn 等を外部リンク（`target="_blank"`）で表示 |
+| SNS リンク | トップのプロフィール欄にGitHub / Qiita / Zennを表示。Qiitaは確認済みの新URLへ遷移。3件ともロゴと文字を併記し、狭い画面では折り返し、キーボードでも操作可能 |
 | SP レイアウト | 画像 → テキストの順に縦積み。左右に 20px 相当の余白（`.max_width` 内） |
 | 演出 | `ScrollComponent` によりスクロール時フェードイン |
 
@@ -91,7 +91,7 @@
 | データ取得 | `Promise.all` で 4 カテゴリを並列取得（`/api/skills/front`, `/back`, `/infra`, `/other`） |
 | カテゴリ | Frontend / Backend / Infra / Other の 4 区分 |
 | 表示要素 | 各カテゴリ見出し + 個別スキルカード（アイコン、スキル名、星評価、＋/−開閉ボタン） |
-| SP レイアウト | カテゴリごとに縦積み。スキルカードは 1 カラム中心配置 |
+| レスポンシブ | 幅の広い画面は4列、中間幅は2列、狭い画面は1列。スキル名は折り返し、評価は名前の下に表示してカード内に収める |
 | 操作 | スキルカードをクリックまたはキーボード操作すると、評価とサンプル説明を下段に表示／非表示 |
 | 状態 | 閉じた状態は `aria-expanded="false"` と「＋」、開いた状態は `aria-expanded="true"` と「−」 |
 | 演出 | 各カテゴリのスキル一覧に `ScrollComponent` を適用。ページ内リンクは smooth scroll |

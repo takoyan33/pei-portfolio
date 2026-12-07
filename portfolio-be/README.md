@@ -117,7 +117,7 @@ pnpm build
 
 ```sh
 pnpm exec cf auth login
-pnpm deploy
+pnpm run deploy
 ```
 
 テーブル変更がある場合だけ、新規SQLを `migrations/` に追加し、ローカル検証後に本番へ適用します。
@@ -131,12 +131,12 @@ pnpm exec cf d1 migrations apply \
 Secretの変更時は、Git対象外の `.env.secrets.production` を更新して次を実行します。
 
 ```sh
-pnpm deploy --secrets-file .env.secrets.production
+pnpm exec cf deploy --secrets-file .env.secrets.production
 ```
 
 別アカウントへ新規構築する場合はD1・Turnstileを作成し、DB ID、許可Origin、Secretを設定します。詳細は [Cloudflare構成](../docs/operations/cloudflare.md) を参照してください。
 
-受信内容はCloudflareダッシュボードのD1で確認します。個人情報の保存期間と削除手順を運用に合わせて設定してください。GitHub Actionsは検証のみで、自動公開は行いません。
+受信内容はCloudflareダッシュボードのD1で確認します。個人情報の保存期間と削除手順は [Cloudflare運用文書](../docs/operations/cloudflare.md#問い合わせ情報の保存期間と削除) を参照してください。GitHub Actionsはmainの検証成功後にBE・FEを公開します（APIトークンの登録が必要です）。
 
 ## ブログ・制作実績（追加実装）
 

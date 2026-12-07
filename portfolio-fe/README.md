@@ -116,7 +116,7 @@ pnpm exec void deploy --platform cloudflare
 
 このMacではリポジトリルートの `./deploy-fe` が同じ公開値を読み込んで実行します。[deploy.env](deploy.env) にはAPI URL・Site Key・GitHub URLのみを保存しています。変更後は再ビルド・再公開が必要です。
 
-GitHub Actionsは検証のみです。独自のアカウントへ公開する場合は、`void.config.ts` のアカウント・Worker名と、BEの許可Origin、Turnstileの許可ホストも合わせて設定してください。
+GitHub Actionsはmainの検証成功後にBE・FEを公開します（Cloudflare APIトークンの登録が必要です）。独自のアカウントへ公開する場合は、`void.config.ts` のアカウント・Worker名と、BEの許可Origin、Turnstileの許可ホストも合わせて設定してください。
 
 ## ブログ・制作実績（追加実装）
 
