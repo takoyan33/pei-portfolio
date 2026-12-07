@@ -23,7 +23,10 @@
 
 ## 参照先
 
-- 作業Skill: `skills/portfolio-workflow/SKILL.md`
+- 作業Skill: `.codex/skills/portfolio-workflow/SKILL.md`
+- ハーネスルール: `.codex/rules/harness-engineering.md`
+- ハーネスSkill: `.codex/skills/harness-engineering/SKILL.md`
+- 開発フロー: `docs/development-flow.md`
 - FE規約: `portfolio-fe/CONTRIBUTING.md`
 - BE規約: `portfolio-be/CONTRIBUTING.md`
 - CI: `.github/workflows/ci.yml`

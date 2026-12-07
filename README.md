@@ -2,7 +2,7 @@
 
 制作実績・技術記事・プロフィールを紹介するポートフォリオです。画面の使いやすさに加え、API設計、データ保存、障害時の動作、運用までを整理し、フロントエンドとバックエンドを再構築しました。
 
-**[公開サイトを見る](https://pei-portflolio.harrier2070.workers.dev/) · [デザインコンセプト](docs/design-concept.md) · [技術選定理由](docs/technology-decisions.md) · [アーキテクチャ](#アーキテクチャ) · [設計書・画面仕様書](#設計書画面仕様書) · [ローカルで動かす](#ローカルで動かす)**
+**[公開サイトを見る](https://pei-portflolio.harrier2070.workers.dev/) · [デザインコンセプト](docs/design-concept.md) · [技術選定理由](docs/technology-decisions.md) · [開発フロー](docs/development-flow.md) · [アーキテクチャ](#アーキテクチャ) · [設計書・画面仕様書](#設計書画面仕様書) · [ローカルで動かす](#ローカルで動かす)**
 
 ## このプロジェクトについて
 
@@ -24,6 +24,7 @@
 | API・データ整合性 | FE・BE双方で入力を検証。同じ受付IDの再送で二重保存を防止 | [公開API](portfolio-be/src/index.ts) / [内部Worker](portfolio-be/src/internal.ts) |
 | 公開範囲と権限 | 公開GatewayからDB権限を分離し、Service Binding経由で内部Workerに接続 | [ネットワーク設計・耐障害性](docs/cloudflare-network-resilience-plan.md) |
 | テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCI | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) |
+| 開発ハーネス | 要件カード、仕様書、評価チェック、PRテンプレートで変更を追跡 | [ハーネス開発フロー](docs/development-flow.md) / [.codex](.codex/README.md) |
 | 運用への配慮 | 個人情報をアプリログへ出さず、受付停止・移行・復旧手順を文書化 | [運用・復旧手順](docs/cloudflare-network-resilience-plan.md#4-ログと運用) |
 
 ## 主な機能
