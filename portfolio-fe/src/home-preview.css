@@ -54,7 +54,7 @@
 .skill-card-toggle > span {
   min-width: 0;
 }
-.skill-card-toggle > span:nth-child(2) {
+:where(.skill-card-toggle > span:nth-child(2)) {
   flex: 1;
   display: flex;
   align-items: baseline;

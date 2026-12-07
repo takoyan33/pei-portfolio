@@ -1,0 +1,4 @@
+interface:
+  display_name: "Harness engineering"
+  short_description: "要件・仕様・検証・PRをハーネスとして管理する"
+  default_prompt: "ハーネスエンジニアリングの開発フローに沿って、要件整理から仕様書、実装、検証、PRまで進めてください。"

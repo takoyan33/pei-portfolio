@@ -55,6 +55,16 @@ internalApp.post("/internal/contact", async (c) => {
     );
   }
 });
+internalApp.post("/internal/contacts/expire", async (c) => {
+  try {
+    const result = await c.env.DB.prepare(
+      "DELETE FROM contacts WHERE created_at < datetime('now', '-1 year')",
+    ).run();
+    return c.json({ deleted: result.meta.changes });
+  } catch {
+    return c.json({ error: "期限切れデータを削除できません。" }, 503);
+  }
+});
 internalApp.route("/api/portfolios", portfolioRoutes);
 internalApp.route("/api", profileRoutes);
 internalApp.notFound((c) => c.json({ error: "Not found" }, 404));

@@ -43,7 +43,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Lint and formatting
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm exec biome ci .
+        run: pnpm exec biome ci --error-on-warnings .
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
@@ -53,3 +53,6 @@ jobs:
       - name: Build (no deployment)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm build
+      - name: Build Storybook
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.package == 'portfolio-fe' }}
+        run: pnpm build:storybook

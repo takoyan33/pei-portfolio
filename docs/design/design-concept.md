@@ -115,11 +115,11 @@
 
 | 方針 | 実装・資料 |
 | --- | --- |
-| 色、文字、余白、装飾 | [`portfolio-fe/src/style.css`](../portfolio-fe/src/style.css) |
-| 共通レイアウト | [`portfolio-fe/pages/layout.island.tsx`](../portfolio-fe/pages/layout.island.tsx) |
-| 問い合わせの段階的操作 | [`portfolio-fe/src/components/ContactForm.tsx`](../portfolio-fe/src/components/ContactForm.tsx) |
-| API取得とエラー表示 | [`portfolio-fe/src/lib/content-api.ts`](../portfolio-fe/src/lib/content-api.ts) |
-| MSWの状態再現 | [`portfolio-fe/src/mocks/profile-contact.ts`](../portfolio-fe/src/mocks/profile-contact.ts) |
-| 画面仕様・実装設計 | [frontend設計書](frontend/設計書/home.md) |
+| 色、文字、余白、装飾 | [`portfolio-fe/src/style.css`](../../portfolio-fe/src/style.css) |
+| 共通レイアウト | [`portfolio-fe/pages/layout.island.tsx`](../../portfolio-fe/pages/layout.island.tsx) |
+| 問い合わせの段階的操作 | [`portfolio-fe/src/components/ContactForm.tsx`](../../portfolio-fe/src/components/ContactForm.tsx) |
+| API取得とエラー表示 | [`portfolio-fe/src/lib/content-api.ts`](../../portfolio-fe/src/lib/content-api.ts) |
+| MSWの状態再現 | [`portfolio-fe/src/mocks/profile-contact.ts`](../../portfolio-fe/src/mocks/profile-contact.ts) |
+| 画面仕様・実装設計 | [frontend設計書](../frontend/設計書/home.md) |
 
 この文書は、現在の見た目と実装方針を言語化したものです。画面を大きく変更する場合は、色・余白・情報の優先順位・状態表示・アクセシビリティを確認し、必要に応じて本書と各画面設計書を同時に更新します。

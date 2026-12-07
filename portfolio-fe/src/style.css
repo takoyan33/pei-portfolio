@@ -38,6 +38,18 @@ html {
 body {
   margin: 0;
 }
+footer p {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+footer span {
+  color: var(--muted);
+}
+label span {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-left: 8px;
+}
 a {
   color: inherit;
   text-decoration: none;
@@ -46,6 +58,9 @@ button,
 input,
 textarea {
   font: inherit;
+}
+textarea {
+  resize: vertical;
 }
 button,
 a,
@@ -121,7 +136,7 @@ nav .nav-contact {
   z-index: 1;
   margin: 0 0 32px;
 }
-.hero h1 span {
+:where(.hero h1 span) {
   color: var(--green);
 }
 .hero-bottom p {
@@ -129,7 +144,7 @@ nav .nav-contact {
   font-size: 0.95rem;
   line-height: 2;
 }
-.hero-bottom .text-link {
+:where(.hero-bottom) .text-link {
   display: inline-block;
   margin-top: 22px;
 }
@@ -401,7 +416,7 @@ h3 {
 .contact-banner p {
   color: var(--muted);
 }
-.contact-banner > p:not(.eyebrow) {
+:where(.contact-banner > p:not(.eyebrow)) {
   margin-bottom: 22px;
 }
 .button {
@@ -444,18 +459,12 @@ footer {
   gap: 24px;
   align-items: center;
 }
-footer p {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
 .site-footer-inner > div {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
   gap: 24px;
   font-size: 0.8rem;
-}
-footer span {
-  color: var(--muted);
 }
 .skip-link {
   position: absolute;
@@ -495,11 +504,6 @@ label {
   font-weight: 600;
   margin-bottom: 10px;
 }
-label span {
-  font-size: 0.7rem;
-  color: var(--muted);
-  margin-left: 8px;
-}
 .input {
   display: block;
   border: 1px solid #aabdaf;
@@ -508,9 +512,6 @@ label span {
   border-radius: 5px;
   padding: 12px;
   width: 100%;
-}
-textarea {
-  resize: vertical;
 }
 .form-note {
   font-size: 0.82rem;
@@ -703,7 +704,7 @@ textarea {
   .site-footer-inner > div {
     width: 100%;
     margin: 12px 0 0;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 12px;
   }
   .form-grid {
@@ -721,8 +722,9 @@ textarea {
   html {
     scroll-behavior: auto;
   }
-  * {
-    transition: none !important;
+  .work-card,
+  .button {
+    transition: none;
   }
 }
 /* 日本語ナビゲーションを狭い画面でも折り返して表示する */

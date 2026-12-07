@@ -1,6 +1,6 @@
 # portfolio-be
 
-公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。今回の構成変更は本番未反映です。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/cloudflare.md)
+公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。今回の構成変更は本番未反映です。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md)
 
 ## 本番URL
 
@@ -18,7 +18,7 @@ flowchart LR
   I --> D[(D1)]
 ```
 
-GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等保存と制作実績・プロフィール読取を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/cloudflare-network-resilience-plan.md)
+GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等保存と制作実績・プロフィール読取を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/operations/cloudflare-network-resilience-plan.md)
 
 ## 使用ライブラリ
 
@@ -71,6 +71,8 @@ pnpm dev
 
 ヘルスチェックはWorkerの生存確認で、D1疎通確認ではありません。
 
+問い合わせ情報は受付から1年を過ぎると日次CronでD1から削除します。削除手順と復元履歴の扱いは [Cloudflare運用文書](../docs/operations/cloudflare.md#問い合わせ情報の保存期間と削除) を参照してください。
+
 問い合わせは `Content-Type: application/json` と許可されたOriginを必要とします。本文の上限は24,000バイトです。
 
 ```json
@@ -109,7 +111,7 @@ pnpm build
 
 ## 本番への再公開
 
-**初回の分離移行は [移行順序](../docs/cloudflare-network-resilience-plan.md#本番反映の順序) に従い、DB移行→FE→内部Worker→Gatewayの順に反映してください。**
+**初回の分離移行は [移行順序](../docs/operations/cloudflare-network-resilience-plan.md#本番反映の順序) に従い、DB移行→FE→内部Worker→Gatewayの順に反映してください。**
 
 本プロジェクトのD1・Turnstile・Secretは作成済みです。通常の再公開ではDBを作り直しません。
 
@@ -132,7 +134,7 @@ Secretの変更時は、Git対象外の `.env.secrets.production` を更新し�
 pnpm deploy --secrets-file .env.secrets.production
 ```
 
-別アカウントへ新規構築する場合はD1・Turnstileを作成し、DB ID、許可Origin、Secretを設定します。詳細は [Cloudflare構成](../docs/cloudflare.md) を参照してください。
+別アカウントへ新規構築する場合はD1・Turnstileを作成し、DB ID、許可Origin、Secretを設定します。詳細は [Cloudflare構成](../docs/operations/cloudflare.md) を参照してください。
 
 受信内容はCloudflareダッシュボードのD1で確認します。個人情報の保存期間と削除手順を運用に合わせて設定してください。GitHub Actionsは検証のみで、自動公開は行いません。
 

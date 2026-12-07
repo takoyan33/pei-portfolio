@@ -5,6 +5,7 @@
       "!**/dist",
       "!**/.void",
       "!**/.cloudflare",
+      "!**/storybook-static",
       "!**/.wrangler",
       "!public/mockServiceWorker.js"
     ]

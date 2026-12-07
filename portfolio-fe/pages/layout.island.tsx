@@ -35,6 +35,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div>
             {site.github && <a href={site.github}>GitHub</a>}
             <a href="/contact/">お問い合わせ</a>
+            <a href="/privacy-policy/">プライバシーポリシー</a>
             <span>© {new Date().getFullYear()} Pei</span>
           </div>
         </div>

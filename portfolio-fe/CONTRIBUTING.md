@@ -1,6 +1,6 @@
 # FE開発規約
 
-この規約は `portfolio-fe/` の今後の開発・レビューに適用します。現行の設定は [package.json](package.json)、[biome.json](biome.json)、[tsconfig.json](tsconfig.json) を参照してください。公開環境の構成は [Cloudflare構成](../docs/cloudflare.md) にまとめています。
+この規約は `portfolio-fe/` の今後の開発・レビューに適用します。現行の設定は [package.json](package.json)、[biome.json](biome.json)、[tsconfig.json](tsconfig.json) を参照してください。公開環境の構成は [Cloudflare構成](../docs/operations/cloudflare.md) にまとめています。
 
 ## 設計方針
 
@@ -27,10 +27,13 @@
 - TypeScriptのstrict設定を維持する。型エラーを隠すための `any`、二重キャスト、`@ts-ignore` を追加しない。
 - 外部APIのデータは信頼せず、使用する値を検証・絞り込みする。
 - インデント、引用符、import順などはBiomeに任せる。手動ルールを別ツールで重ねない。
+- CSS・JavaScript・TypeScriptの警告とエラーは、既存分も含めてすべて解消してからPRを提出する。警告の非表示やルール無効化だけで解消扱いにしない。
 - 共通化は複数箇所で必要になってから行い、UIと通信処理の責務を分かりやすく保つ。
 - `.void/`、`.cloudflare/`、`dist/` などの生成物を直接修正しない。
 
 ## UI・アクセシビリティ
+
+独立した共通UIの状態はStorybookで確認できます。`./pnpm-local --dir portfolio-fe storybook`で起動し、`build:storybook`で静的ビルドを確認します。作成時は[Storybookルール](../.codex/rules/storybook.md)を参照してください。
 
 - 既存のCSS変数、Tailwind、`src/components/ui/` を優先して使い、同じ用途の部品を重複させない。
 - リンクには `a`、操作には `button` を使う。クリックできる `div` で代用しない。
@@ -86,4 +89,4 @@ pnpm build
 
 ## コミット・レビュー
 
-変更の目的を一つにまとめ、何が変わるかと確認結果を記載します。コミットは既存の `feat:`、`fix:`、`docs:`、`chore:` などに揃えます。既存のLint警告を理由なく増やさず、未確認の項目は明記してください。
+変更の目的を一つにまとめ、何が変わるかと確認結果を記載します。コミットメッセージは日本語で記載します。CSS・JavaScript・TypeScriptの警告とエラーが0件であることを確認してください。
