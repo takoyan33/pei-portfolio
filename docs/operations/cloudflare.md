@@ -34,7 +34,7 @@ Worker名の `portflolio` は設定済みの綴りを維持しています。
 
 ## FE：閲覧する画面を作る
 
-`portfolio-fe/` はVoid・React・TypeScript・Tailwind CSS 4で構築しています。[void.config.ts](../portfolio-fe/void.config.ts) の `output: "static"` により、ページをビルド時にHTMLへ変換します。
+`portfolio-fe/` はVoid・React・TypeScript・Tailwind CSS 4で構築しています。[void.config.ts](../../portfolio-fe/void.config.ts) の `output: "static"` により、ページをビルド時にHTMLへ変換します。
 
 記事や作品の本文を読むためにBEやD1へ問い合わせる必要はありません。BEが利用できなくても、静的配信が正常なら作品紹介を閲覧できます。
 
@@ -50,13 +50,13 @@ flowchart LR
 
 | ファイル | 内容 |
 | --- | --- |
-| [pages/index.island.tsx](../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
-| [pages/projects/portfolio.md](../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
-| [pages/articles/](../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
-| [pages/contact.island.tsx](../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
-| [src/components/ContactForm.tsx](../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |
-| [env.ts](../portfolio-fe/env.ts) | 公開環境変数の宣言 |
-| [deploy.env](../portfolio-fe/deploy.env) | 本番ビルド用の公開値 |
+| [pages/index.island.tsx](../../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
+| [pages/projects/portfolio.md](../../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
+| [pages/articles/](../../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
+| [pages/contact.island.tsx](../../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
+| [src/components/ContactForm.tsx](../../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |
+| [env.ts](../../portfolio-fe/env.ts) | 公開環境変数の宣言 |
+| [deploy.env](../../portfolio-fe/deploy.env) | 本番ビルド用の公開値 |
 
 フォームにはReact Hook FormとValibotを使用します。送信失敗時は入力を保持し、メッセージを表示します。Turnstileのトークンは送信後にリセットし、再取得します。
 
@@ -74,14 +74,14 @@ flowchart LR
 
 ## BE：入力を検証して保存する
 
-`portfolio-be/` はHonoをCloudflare Worker上で実行します。[cloudflare.config.ts](../portfolio-be/cloudflare.config.ts) がWorker名、D1、許可するFEオリジン、Secretを定義しています。
+`portfolio-be/` はHonoをCloudflare Worker上で実行します。[cloudflare.config.ts](../../portfolio-be/cloudflare.config.ts) がWorker名、D1、許可するFEオリジン、Secretを定義しています。
 
 | ファイル | 内容 |
 | --- | --- |
-| [src/index.ts](../portfolio-be/src/index.ts) | HTTP処理・CORS・Turnstile検証・保存 |
-| [src/schema.ts](../portfolio-be/src/schema.ts) | Valibotの入力制約 |
-| [src/db.ts](../portfolio-be/src/db.ts) | Drizzleのテーブル定義 |
-| [migrations/0001_create_contacts.sql](../portfolio-be/migrations/0001_create_contacts.sql) | D1テーブルの作成SQL |
+| [src/index.ts](../../portfolio-be/src/index.ts) | HTTP処理・CORS・Turnstile検証・保存 |
+| [src/schema.ts](../../portfolio-be/src/schema.ts) | Valibotの入力制約 |
+| [src/db.ts](../../portfolio-be/src/db.ts) | Drizzleのテーブル定義 |
+| [migrations/0001_create_contacts.sql](../../portfolio-be/migrations/0001_create_contacts.sql) | D1テーブルの作成SQL |
 
 ### API
 
@@ -156,6 +156,17 @@ sequenceDiagram
 
 `contacts` テーブルには `id`、`name`、`email`、`message`、`created_at` を保存します。トークンは保存せず、アプリケーションログに問い合わせ内容やトークンを出力しません。
 
+### 問い合わせ情報の保存期間と削除
+
+- 保存期限は受付日時（`created_at`）から1年。Cloudflare Cron Triggerを毎日UTC 0:00（日本時間9:00）に実行し、期限を過ぎた行をD1から削除します。判定はSQLiteの `datetime('now', '-1 year')` を使う暦上の1年です。
+- Cronは公開Gateway Workerから非公開Workerを呼び、非公開WorkerだけがD1の `contacts` を削除します。削除用の公開APIはありません。ログは実行結果と削除件数のみで、問い合わせ内容・氏名・メールアドレスは記録しません。
+- 不要になった情報や本人から削除の相談があった情報は、対象と必要性を確認して期限前に削除します。D1上で対象の `id` を確認し、対象を絞った `DELETE FROM contacts WHERE id = ?` を実行します。削除前後の対象件数を確認し、作業日時・対象ID・結果を問い合わせ本文を含めずに作業記録へ残します。
+- 日次実行が失敗したらログの `stage=contact-retention` / `status=failed` を確認し、DB接続とWorkerの状態を調べて再実行します。D1 Time Travelで復元した際も、期限切れ行が戻り得るため削除処理を再実行します。
+- D1 Time Travelの復元履歴には、行削除後もプラン所定の期間データが残り得ます。現在のCloudflareの仕様ではWorkers Freeは7日、Paidは30日です。独自のDBエクスポートを作った場合は、別途その保存先も削除対象にします。
+- デプロイ時は `cf workers triggers deploy --prebuilt` でCron Triggerを適用します。2026-12-07に本番へ適用し、Trigger設定を確認しました。初回の日次実行ログは翌日確認します。
+
+参照: [Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)、[D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)。
+
 受信内容はCloudflareダッシュボードのD1で確認します。公開の受信一覧API、管理画面、メール送信は実装していません。
 
 `TURNSTILE_SECRET_KEY` はBEのCloudflare Secretに登録済みです。ローカル控えの `.env.secrets.production` はGit対象外です。
@@ -186,12 +197,13 @@ BEはdevelopmentモードでローカルDB IDとlocalhostのOriginを選びま�
 
 ```mermaid
 flowchart TD
-  Edit[FE・BEを編集] --> Push[GitHubへpush]
-  Push --> CI[GitHub Actions<br/>型チェック・Lint・テスト・ビルド]
-  CI -. 自動公開は未設定 .-> Manual[手動デプロイ]
-  Manual --> BE[cf deployでBE公開]
-  BE --> FE[void deployでFE公開]
-  FE --> Check[公開URL・フォーム・D1を確認]
+  Edit[FE・BEを編集] --> PR[Pull Request]
+  PR --> CI[GitHub Actions<br/>型チェック・Lint・テスト・ビルド]
+  CI --> Merge[mainへマージ]
+  Merge --> MainCI[mainのCI成功]
+  MainCI --> BE[内部Worker・Gateway・Cronを公開]
+  BE --> FE[VoidでFEを公開]
+  FE --> Check[公開URL・APIを確認]
 ```
 
 ### 通常の再公開
@@ -199,12 +211,20 @@ flowchart TD
 リポジトリルートで実行します。API契約を変更する場合は、既存FEとの互換性を確認してから公開してください。
 
 ```sh
-# BE：登録済みSecretを使って公開
-./pnpm-local --dir portfolio-be exec cf deploy
+# BE：登録済みSecretを維持して内部Worker・Gateway・Cronを公開
+./pnpm-local --dir portfolio-be run deploy
 
 # FE：本番の公開値を読み込んでビルド・公開
 ./deploy-fe
 ```
+
+### mainマージ後の自動デプロイ
+
+[CIワークフロー](../../.github/workflows/ci.yml) の検証ジョブが成功した `main` へのpushだけをデプロイします。Pull Requestではデプロイしません。BEの内部Worker → Gateway・Cron Trigger → FEの順に公開します。GitHub ActionsのリポジトリSecret `CLOUDFLARE_API_TOKEN` が必要です。Cloudflareの対象アカウントIDはワークフローに明示します。トークン未設定時はデプロイジョブを失敗させ、公開済みバージョンを維持します。
+
+GitHubのリポジトリ設定から `Settings → Secrets and variables → Actions → New repository secret` へ進み、対象アカウントの既存Workersへデプロイできるトークンを `CLOUDFLARE_API_TOKEN` として登録します。APIトークンはリポジトリへコミットしません。権限と設定手順は [CloudflareのCI認証](https://developers.cloudflare.com/cf/ci/) を参照してください。
+
+トークンは可能なら `pei-portflolio`、`api-pei-portflolio`、`pei-portfolio-internal` の3つの既存Workerだけを対象に `Workers Editor` を付けます。KV・R2・Pages・Containers・Agentsの書き込み権限は不要です。GitHub-hosted runnerの送信元IPは固定されないためIPフィルターは設定しません。有効期限を設けた場合は期限前に更新し、GitHub Secretを差し替えてからmainのデプロイで確認します。
 
 ### テーブル変更がある場合
 
@@ -243,7 +263,7 @@ Git対象外の `.env.secrets.production` を更新し、BEパッケージを起
 
 実ブラウザから本番Turnstileを通した問い合わせ保存の確認は未実施です。運用開始時にフォームから送信し、D1に保存されることを確認してください。
 
-CORSとOrigin確認は認証の代わりにはなりません。Turnstileはボット対策で、厳密なレート制限は未導入です。無料プランの利用枠内で運用する前提であり、料金や上限は利用時点のCloudflare契約・ダッシュボードで確認してください。問い合わせデータの保存期間と削除手順も運用に合わせて決めます。
+CORSとOrigin確認は認証の代わりにはなりません。Turnstileはボット対策で、厳密なレート制限は未導入です。無料プランの利用枠内で運用する前提であり、料金や上限は利用時点のCloudflare契約・ダッシュボードで確認してください。
 
 ## 今後の設計案
 

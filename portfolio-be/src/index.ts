@@ -163,4 +163,30 @@ for (const path of [
 }
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((_error, c) => c.json({ error: "処理に失敗しました。" }, 500));
-export default app;
+export const worker = {
+  fetch: (request: Request, env: Bindings, ctx: ExecutionContext) =>
+    app.fetch(request, env, ctx),
+  async scheduled(_controller: ScheduledController, env: Bindings) {
+    try {
+      const response = await env.INTERNAL.fetch(
+        "https://internal/internal/contacts/expire",
+        { method: "POST" },
+      );
+      if (!response.ok) throw new Error("Internal cleanup failed");
+      const result = (await response.json()) as { deleted: number };
+      console.info(
+        JSON.stringify({
+          stage: "contact-retention",
+          status: "ok",
+          deleted: result.deleted,
+        }),
+      );
+    } catch {
+      console.error(
+        JSON.stringify({ stage: "contact-retention", status: "failed" }),
+      );
+      throw new Error("Contact retention cleanup failed");
+    }
+  },
+};
+export default worker;

@@ -2,7 +2,7 @@
 
 制作実績・技術記事・プロフィールを紹介するポートフォリオです。画面の使いやすさに加え、API設計、データ保存、障害時の動作、運用までを整理し、フロントエンドとバックエンドを再構築しました。
 
-**[公開サイトを見る](https://pei-portflolio.harrier2070.workers.dev/) · [デザインコンセプト](docs/design-concept.md) · [技術選定理由](docs/technology-decisions.md) · [アーキテクチャ](#アーキテクチャ) · [設計書・画面仕様書](#設計書画面仕様書) · [ローカルで動かす](#ローカルで動かす)**
+**[公開サイトを見る](https://pei-portflolio.harrier2070.workers.dev/) · [デザインコンセプト](docs/design/design-concept.md) · [技術選定理由](docs/architecture/technology-decisions.md) · [開発フロー](docs/development/development-flow.md) · [アーキテクチャ](#アーキテクチャ) · [設計書・画面仕様書](#設計書画面仕様書) · [ローカルで動かす](#ローカルで動かす)**
 
 ## このプロジェクトについて
 
@@ -22,9 +22,10 @@
 | 画面とデータの役割分担 | ページ枠・記事一覧は静的生成し、制作実績・プロフィールはAPIから取得 | [ブログ設計](docs/frontend/設計書/blog.md) / [制作実績設計](docs/frontend/設計書/portfolio.md) |
 | ユーザー操作への配慮 | 問い合わせは入力→確認→完了の3段階。送信失敗時は画面内に入力を保持 | [問い合わせ仕様](docs/frontend/画面仕様書/contact.md) / [ContactForm](portfolio-fe/src/components/ContactForm.tsx) |
 | API・データ整合性 | FE・BE双方で入力を検証。同じ受付IDの再送で二重保存を防止 | [公開API](portfolio-be/src/index.ts) / [内部Worker](portfolio-be/src/internal.ts) |
-| 公開範囲と権限 | 公開GatewayからDB権限を分離し、Service Binding経由で内部Workerに接続 | [ネットワーク設計・耐障害性](docs/cloudflare-network-resilience-plan.md) |
+| 公開範囲と権限 | 公開GatewayからDB権限を分離し、Service Binding経由で内部Workerに接続 | [ネットワーク設計・耐障害性](docs/operations/cloudflare-network-resilience-plan.md) |
 | テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCI | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) |
-| 運用への配慮 | 個人情報をアプリログへ出さず、受付停止・移行・復旧手順を文書化 | [運用・復旧手順](docs/cloudflare-network-resilience-plan.md#4-ログと運用) |
+| 開発ハーネス | 要件カード、仕様書、評価チェック、PRテンプレートで変更を追跡 | [ハーネス開発フロー](docs/development/development-flow.md) / [.codex](.codex/README.md) |
+| 運用への配慮 | 個人情報をアプリログへ出さず、受付停止・移行・復旧手順を文書化 | [運用・復旧手順](docs/operations/cloudflare-network-resilience-plan.md#4-ログと運用) |
 
 ## 主な機能
 
@@ -60,11 +61,11 @@ flowchart LR
 
 内部Workerは公開URLを無効にし、GatewayにはDB Bindingを持たせません。これはBindingによる権限分離であり、プライベートサブネットを作る構成ではありません。無料枠で運用できる範囲を優先し、Queuesや別基盤へのフェイルオーバーは導入していません。
 
-[Cloudflare構成の詳細](docs/cloudflare.md) / [ネットワーク・耐障害性の設計と移行計画](docs/cloudflare-network-resilience-plan.md)
+[Cloudflare構成の詳細](docs/operations/cloudflare.md) / [ネットワーク・耐障害性の設計と移行計画](docs/operations/cloudflare-network-resilience-plan.md)
 
 ## 使用技術
 
-採用理由・代替案・制約・見直し条件は [技術選定理由](docs/technology-decisions.md) にまとめています。
+採用理由・代替案・制約・見直し条件は [技術選定理由](docs/architecture/technology-decisions.md) にまとめています。
 
 | 領域 | 主な技術 | 用途 |
 | --- | --- | --- |
@@ -85,11 +86,12 @@ flowchart LR
 
 | 資料 | 内容 |
 | --- | --- |
-| [技術選定理由](docs/technology-decisions.md) | 要件に対する採用理由、代替案、受け入れた制約と見直し条件 |
-| [デザインコンセプト](docs/design-concept.md) | 色、タイポグラフィ、余白、ページ別の体験、レスポンシブ、アクセシビリティ |
-| [Cloudflare構成](docs/cloudflare.md) | FE・BEの役割、配信・API・DBの接続 |
-| [ネットワーク設計・耐障害性と実装計画](docs/cloudflare-network-resilience-plan.md) | アーキテクチャ図、権限分離、再送対策、移行・復旧手順 |
-| [ログ設計](docs/cloudflare-logging.md) | ログの用途・収集方針・導入計画。今回の実装範囲はネットワーク設計書を参照 |
+| [技術選定理由](docs/architecture/technology-decisions.md) | 要件に対する採用理由、代替案、受け入れた制約と見直し条件 |
+| [デザインコンセプト](docs/design/design-concept.md) | 色、タイポグラフィ、余白、ページ別の体験、レスポンシブ、アクセシビリティ |
+| [デザインハーネス](docs/design/design-harness.md) | UI変更時の評価基準と確認手順 |
+| [Cloudflare構成](docs/operations/cloudflare.md) | FE・BEの役割、配信・API・DBの接続 |
+| [ネットワーク設計・耐障害性と実装計画](docs/operations/cloudflare-network-resilience-plan.md) | アーキテクチャ図、権限分離、再送対策、移行・復旧手順 |
+| [ログ設計](docs/operations/cloudflare-logging.md) | ログの用途・収集方針・導入計画。今回の実装範囲はネットワーク設計書を参照 |
 
 ### 画面
 
@@ -100,6 +102,7 @@ flowchart LR
 | 制作実績 | [一覧仕様](docs/frontend/画面仕様書/portfolio.md) / [詳細仕様](docs/frontend/画面仕様書/portfolio-article.md) | [実装設計](docs/frontend/設計書/portfolio.md) |
 | About | [プロフィール仕様・設計](docs/frontend/画面仕様書/about.md) | 同左 |
 | Contact | [問い合わせ仕様・設計](docs/frontend/画面仕様書/contact.md) | 同左 |
+| プライバシーポリシー | [画面仕様](docs/frontend/画面仕様書/privacy-policy.md) | 静的ページ |
 
 初期の画面仕様書には過去の技術構成を前提とした記述が含まれます。再構築後の方針は各実装設計書を、API・再送対策の最新構成はネットワーク設計書を参照してください。
 
@@ -171,7 +174,7 @@ pnpm build
 
 2026-12-02の検証では、FE 37件・BE 29件のテスト、型チェック、ビルドが成功しています。同じ受付IDでの再送、異なる内容の拒否、既存DB行の保持、DB障害をテストしています。ローカル環境ではGateway→内部Worker→D1のGET疎通と、公開入口から内部パスが404になることを確認しました。FEのCSSには既存のLint警告が残っています。
 
-FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。自動デプロイは設定していません。移行順序・本番での確認事項は [ネットワーク設計書](docs/cloudflare-network-resilience-plan.md#5-移行検証計画)、公開方法は [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開) にまとめています。
+FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。自動デプロイは設定していません。移行順序・本番での確認事項は [ネットワーク設計書](docs/operations/cloudflare-network-resilience-plan.md#5-移行検証計画)、公開方法は [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開) にまとめています。
 
 ## ディレクトリ構成
 

@@ -12,6 +12,7 @@
 6. コミットメッセージは日本語で記載し、変更内容を簡潔に表す。
 7. カラーは原則として定数から参照する。同じ色を複数箇所で使う場合はCSSカスタムプロパティ等へ定義し、1箇所だけの装飾や外部仕様に合わせる色だけ直書きを許可する。
 8. FE/BEのcheck、typecheck、test、buildを変更範囲に応じて実行する。
+   CSS・JavaScript・TypeScriptの警告とエラーは既存分も含めて0件にする。
 9. `codex/` ブランチへcommitし、既存の未マージPRがあれば更新、マージ済みなら新しいPRを作成する。
 
 ## データと本番
@@ -23,7 +24,11 @@
 
 ## 参照先
 
-- 作業Skill: `skills/portfolio-workflow/SKILL.md`
+- 作業Skill: `.codex/skills/portfolio-workflow/SKILL.md`
+- ハーネスルール: `.codex/rules/harness-engineering.md`
+- ハーネスSkill: `.codex/skills/harness-engineering/SKILL.md`
+- 開発フロー: `docs/development/development-flow.md`
+- デザインハーネス: `docs/design/design-harness.md`
 - FE規約: `portfolio-fe/CONTRIBUTING.md`
 - BE規約: `portfolio-be/CONTRIBUTING.md`
 - CI: `.github/workflows/ci.yml`

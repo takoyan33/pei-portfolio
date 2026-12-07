@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -27,13 +27,13 @@ jobs:
         working-directory: ${{ matrix.package }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.2
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: pnpm
@@ -43,7 +43,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Lint and formatting
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm exec biome ci .
+        run: pnpm exec biome ci --error-on-warnings .
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
@@ -53,3 +53,54 @@ jobs:
       - name: Build (no deployment)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm build
+      - name: Build Storybook
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.package == 'portfolio-fe' }}
+        run: pnpm build:storybook
+
+  deploy:
+    name: Deploy to Cloudflare
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: '51fd0c04bc62e5d662c0cf553982ca55'
+    steps:
+      - name: Check Cloudflare credential
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo 'Repository secret CLOUDFLARE_API_TOKEN is required.' >&2
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.2
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: |
+            portfolio-be/pnpm-lock.yaml
+            portfolio-fe/pnpm-lock.yaml
+      - name: Install BE dependencies
+        run: pnpm --dir portfolio-be install --frozen-lockfile
+      - name: Install FE dependencies
+        run: pnpm --dir portfolio-fe install --frozen-lockfile
+      - name: Deploy BE and retention schedule
+        run: pnpm --dir portfolio-be run deploy
+      - name: Deploy FE
+        working-directory: portfolio-fe
+        run: |
+          set -a
+          . ./deploy.env
+          set +a
+          pnpm exec void deploy --platform cloudflare
+      - name: Verify public endpoints
+        run: |
+          curl --fail --silent --show-error --location https://api-pei-portflolio.harrier2070.workers.dev/api/health | grep -q '"status":"ok"'
+          curl --fail --silent --show-error --location https://pei-portflolio.harrier2070.workers.dev/privacy-policy/ | grep -q '受付日から1年'

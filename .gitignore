@@ -3,3 +3,4 @@
 
 # Local pnpm cache
 .pnpm-store/
+portfolio-fe/storybook-static/

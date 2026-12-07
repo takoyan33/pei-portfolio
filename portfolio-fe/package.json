@@ -10,12 +10,14 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "void env types && tsc --noEmit",
-    "check": "biome check .",
+    "check": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "test": "vitest run",
     "deploy": "void deploy --platform cloudflare",
     "dev:mock": "VITE_ENABLE_MSW=true vite --host 127.0.0.1 --port 5173 --strictPort",
-    "sync:zenn": "node scripts/sync-zenn.mjs"
+    "sync:zenn": "node scripts/sync-zenn.mjs",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build:storybook": "storybook build"
   },
   "dependencies": {
     "@hookform/resolvers": "latest",
@@ -33,14 +35,17 @@
   },
   "devDependencies": {
     "@biomejs/biome": "latest",
+    "@storybook/react-vite": "^11.0.2",
     "@tailwindcss/vite": "latest",
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "fast-xml-parser": "^5.12.1",
     "msw": "^2.14.6",
+    "storybook": "^11.0.2",
     "tailwindcss": "latest",
-    "typescript": "latest",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "latest",
     "vitest": "latest",
     "void": "latest"

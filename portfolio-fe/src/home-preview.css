@@ -37,7 +37,7 @@
 }
 .skill-card-toggle {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   width: 100%;
   padding: 0;
@@ -54,15 +54,17 @@
 .skill-card-toggle > span {
   min-width: 0;
 }
-.skill-card-toggle > span:nth-child(2) {
+:where(.skill-card-toggle > span:nth-child(2)) {
   flex: 1;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 .skill-card-toggle strong {
   font-size: 0.9rem;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .skill-expand-icon {
   flex: 0 0 auto;
@@ -177,6 +179,11 @@
   padding: 20px;
   margin: 12px 0;
 }
+@media (max-width: 900px) {
+  .skill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 600px) {
   .home-content-section {
     padding-block: 32px;
@@ -184,19 +191,8 @@
   .skill-section {
     padding-block: 36px;
   }
-  .skill-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .skill-card {
     align-items: stretch;
-  }
-  .skill-card-toggle {
-    align-items: flex-start;
-  }
-  .skill-card-toggle > span:nth-child(2) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
   }
   .home-preview .portfolio-grid {
     grid-template-columns: 1fr;
@@ -214,5 +210,10 @@
   }
   .home-preview .blog-card {
     padding: 12px 0;
+  }
+}
+@media (max-width: 420px) {
+  .skill-grid {
+    grid-template-columns: 1fr;
   }
 }

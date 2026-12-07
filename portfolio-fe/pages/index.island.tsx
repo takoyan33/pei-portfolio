@@ -53,7 +53,7 @@ export default function Home() {
               <p className="eyebrow">技術記事</p>
               <h2>Zennの記事</h2>
             </div>
-            <a className="text-link" href="/blog/">
+            <a className="text-link" href="/blog">
               記事一覧
             </a>
           </div>
@@ -91,9 +91,38 @@ export default function Home() {
             <span>Cloudflare</span>
           </div>
           <nav className="social-links" aria-label="SNSリンク">
-            {site.github && <a href={site.github}>GitHub</a>}
-            <a href={site.qiita}>Qiita</a>
-            <a href={site.zenn}>Zenn</a>
+            {site.github && (
+              <a href={site.github}>
+                <img
+                  src="https://to-you-design.vercel.app/images/github-logo.png"
+                  alt=""
+                  width="20"
+                  height="20"
+                  loading="lazy"
+                />
+                GitHub
+              </a>
+            )}
+            <a href={site.qiita}>
+              <img
+                src="https://to-you-design.vercel.app/images/qiita-logo.png"
+                alt=""
+                width="20"
+                height="20"
+                loading="lazy"
+              />
+              Qiita
+            </a>
+            <a href={site.zenn}>
+              <img
+                src="https://to-you-design.vercel.app/images/logo-only.svg"
+                alt=""
+                width="20"
+                height="20"
+                loading="lazy"
+              />
+              Zenn
+            </a>
           </nav>
         </div>
       </section>

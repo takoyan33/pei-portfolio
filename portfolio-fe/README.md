@@ -1,6 +1,8 @@
 # portfolio-fe
 
-VoidとReactで作品・技術記事を静的生成するフロントエンドです。問い合わせフォームだけをReact Islandとして動かします。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/cloudflare.md)
+VoidとReactで作品・技術記事を静的生成するフロントエンドです。問い合わせフォームだけをReact Islandとして動かします。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md)
+
+共通UIは[Storybook](../docs/development/storybook.md)で状態を確認できます。ルートから`./pnpm-local --dir portfolio-fe storybook`で起動します。
 
 ## 本番URL
 
@@ -114,7 +116,7 @@ pnpm exec void deploy --platform cloudflare
 
 このMacではリポジトリルートの `./deploy-fe` が同じ公開値を読み込んで実行します。[deploy.env](deploy.env) にはAPI URL・Site Key・GitHub URLのみを保存しています。変更後は再ビルド・再公開が必要です。
 
-GitHub Actionsは検証のみです。独自のアカウントへ公開する場合は、`void.config.ts` のアカウント・Worker名と、BEの許可Origin、Turnstileの許可ホストも合わせて設定してください。
+GitHub Actionsはmainの検証成功後にBE・FEを公開します（Cloudflare APIトークンの登録が必要です）。独自のアカウントへ公開する場合は、`void.config.ts` のアカウント・Worker名と、BEの許可Origin、Turnstileの許可ホストも合わせて設定してください。
 
 ## ブログ・制作実績（追加実装）
 
@@ -128,4 +130,4 @@ GitHub Actionsは検証のみです。独自のアカウントへ公開する場
 
 ## 問い合わせの再送（2026-12-02）
 
-確認時にUUIDの `submissionId` を生成します。同じ内容の手動再送はIDを維持し、Turnstileのみ取り直します。入力・IDは画面内メモリで保持し、再読込すると消えます。POSTは自動再送しません。本番反映は未実施です。[無料枠構成・移行手順](../docs/cloudflare-network-resilience-plan.md)
+確認時にUUIDの `submissionId` を生成します。同じ内容の手動再送はIDを維持し、Turnstileのみ取り直します。入力・IDは画面内メモリで保持し、再読込すると消えます。POSTは自動再送しません。本番反映は未実施です。[無料枠構成・移行手順](../docs/operations/cloudflare-network-resilience-plan.md)

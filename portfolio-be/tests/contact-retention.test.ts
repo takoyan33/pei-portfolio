@@ -1,0 +1,104 @@
+import { DatabaseSync } from "node:sqlite";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { type Bindings, worker } from "../src/index";
+import { type InternalBindings, internalApp } from "../src/internal";
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("問い合わせ情報の保存期間", () => {
+  it("受付から1年を過ぎた行だけを削除する", async () => {
+    const sqlite = new DatabaseSync(":memory:");
+    try {
+      sqlite.exec(
+        "CREATE TABLE contacts (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL)",
+      );
+      sqlite.exec(
+        "INSERT INTO contacts VALUES (1, datetime('now', '-1 year', '-1 second'))",
+      );
+      sqlite.exec(
+        "INSERT INTO contacts VALUES (2, datetime('now', '-1 year'))",
+      );
+      sqlite.exec(
+        "INSERT INTO contacts VALUES (3, datetime('now', '-1 year', '+1 second'))",
+      );
+      const db = {
+        prepare: (query: string) => ({
+          run: async () => ({
+            meta: { changes: sqlite.prepare(query).run().changes },
+          }),
+        }),
+      } as unknown as D1Database;
+      const response = await internalApp.request(
+        "/internal/contacts/expire",
+        { method: "POST" },
+        { DB: db } as InternalBindings,
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ deleted: 1 });
+      expect(
+        sqlite.prepare("SELECT id FROM contacts ORDER BY id").all(),
+      ).toEqual([{ id: 2 }, { id: 3 }]);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  it("DB障害時は失敗を返し、削除成功と報告しない", async () => {
+    const db = {
+      prepare: () => ({
+        run: async () => {
+          throw new Error("DB failure");
+        },
+      }),
+    } as unknown as D1Database;
+    const response = await internalApp.request(
+      "/internal/contacts/expire",
+      { method: "POST" },
+      { DB: db } as InternalBindings,
+    );
+    expect(response.status).toBe(503);
+  });
+
+  it("日次実行は内部Workerだけを呼び、削除件数だけを記録する", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const fetch = vi.fn().mockResolvedValue(Response.json({ deleted: 3 }));
+    await worker.scheduled(
+      {} as ScheduledController,
+      { INTERNAL: { fetch } } as unknown as Bindings,
+    );
+    expect(fetch).toHaveBeenCalledWith(
+      "https://internal/internal/contacts/expire",
+      { method: "POST" },
+    );
+    expect(info).toHaveBeenCalledWith(
+      JSON.stringify({ stage: "contact-retention", status: "ok", deleted: 3 }),
+    );
+  });
+
+  it("内部Workerの失敗時は日次実行を失敗にする", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 503 }));
+    await expect(
+      worker.scheduled(
+        {} as ScheduledController,
+        { INTERNAL: { fetch } } as unknown as Bindings,
+      ),
+    ).rejects.toThrow("Contact retention cleanup failed");
+  });
+
+  it("内部Workerへの接続障害も失敗として記録する", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetch = vi.fn().mockRejectedValue(new Error("connection failed"));
+    await expect(
+      worker.scheduled(
+        {} as ScheduledController,
+        { INTERNAL: { fetch } } as unknown as Bindings,
+      ),
+    ).rejects.toThrow("Contact retention cleanup failed");
+    expect(error).toHaveBeenCalledWith(
+      JSON.stringify({ stage: "contact-retention", status: "failed" }),
+    );
+  });
+});
