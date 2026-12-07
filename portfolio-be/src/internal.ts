@@ -3,6 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import * as v from "valibot";
 import { portfolioRoutes } from "./routes/portfolios";
 import { profileRoutes } from "./routes/profile";
+import { publicV1Routes } from "./routes/v1-public";
 import { storedContactSchema } from "./schema";
 
 export type InternalBindings = { DB: D1Database };
@@ -67,6 +68,7 @@ internalApp.post("/internal/contacts/expire", async (c) => {
 });
 internalApp.route("/api/portfolios", portfolioRoutes);
 internalApp.route("/api", profileRoutes);
+internalApp.route("/api/v1", publicV1Routes);
 internalApp.notFound((c) => c.json({ error: "Not found" }, 404));
 internalApp.onError((_error, c) =>
   c.json({ error: "処理に失敗しました。" }, 500),

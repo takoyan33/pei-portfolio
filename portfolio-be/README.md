@@ -35,6 +35,21 @@ GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等
 
 解決バージョンは [pnpm-lock.yaml](pnpm-lock.yaml) を参照してください。
 
+## 公開GET v1のローカル確認
+
+旧[Rails API](https://github.com/takoyan33/next-portfolio-backend-posgre)の9リソースについて、一覧・詳細のGETをHonoへ移しました。URLは `/api/v1/portfolios`、`/api/v1/histories`、`/api/v1/jobs`、`/api/v1/licenses`、`/api/v1/profiles`、`/api/v1/front_skills`、`/api/v1/back_skills`、`/api/v1/infra_skills`、`/api/v1/other_skills` と、各 `/:id` です。公開済みの行だけを返し、一覧は `{items,total}` です。旧Railsの数値ID・`{status,data}`形式は現行D1に合わせて変更しています。既存の `/api/...` はFE移行まで使用できます。ブログはZenn連携のままです。
+
+ローカルD1へ `0007_content_read.sql` を適用し、架空の表示確認データを投入します。サンプルSQLは本番用マイグレーションに含まれません。`portfolio-be/` 内から実行してください。
+
+```sh
+pnpm exec cf d1 migrations apply \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+bash scripts/seed-local-v1.sh
+pnpm dev
+```
+
+`seed-local-v1.sh` はローカルD1ファイルを1件だけ検出して投入します。`sqlite3` コマンドが必要で、同じIDへの再投入はスキップします。本番D1には接続しません。例: `http://localhost:8787/api/v1/front_skills`、`http://localhost:8787/api/v1/portfolios/sample-v1-portfolio`。プロフィールとスキルのFE表示はまだ静的データで、今回のGETはAPI確認用です。本番D1マイグレーション・デプロイは未実施です。
+
 ## セットアップ手順
 
 Node.js 24.22以上の24系とpnpm 10.33.2を用意します。以下は `portfolio-be/` 内で実行してください。
@@ -64,7 +79,7 @@ pnpm dev
 
 ## API契約
 
-管理者認証・制作実績・プロフィール・スキルの拡張APIは [API v1設計書](../docs/backend/api-v1-design.md) に記載しています。**設計のみで未実装**です。以下は現在実装されているAPIです。
+制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1を追加しました。[API v1設計書](../docs/backend/api-v1-design.md) と [OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。管理GET・認証・作成・更新は未実装です。以下は既存の基本APIです。
 
 | メソッド・パス    | 成功時                                                |
 | ----------------- | ----------------------------------------------------- |

@@ -1,8 +1,21 @@
 # Hono コンテンツ API v1 設計書
 
-状態: **設計案・未実装**。2026-12-07 時点の実装と、提供された「To You Design API」一覧を照合したもの。今回は設計のみで、D1 マイグレーション、API、管理画面、デプロイは行わない。
+状態: **公開GETの第1段階のみローカル実装済み**。2026-12-07 時点の実装と、提供された「To You Design API」一覧、[旧Rails APIリポジトリ](https://github.com/takoyan33/next-portfolio-backend-posgre)を照合したもの。管理GET・認証・作成・更新は未実装。本番D1の変更とデプロイは行っていない。
 
-各操作のリクエスト・レスポンス・認証条件は [OpenAPI 3.0.1 定義](openapi-v1.json) に記載する。この定義は将来の契約案であり、現在の公開APIの動作を保証しない。
+各操作のリクエスト・レスポンス・認証条件は [OpenAPI 3.0.1 定義](openapi-v1.json) に記載する。公開GETの18操作のみ実装済みで、それ以外は将来の契約案。
+
+## 旧Rails APIからの移行範囲
+
+旧リポジトリの [`config/routes.rb`](https://github.com/takoyan33/next-portfolio-backend-posgre/blob/main/config/routes.rb) は、histories、jobs、licenses、portfolios、front/back/infra/other skills、profiles の一覧・詳細・作成・更新を `/api/v1` に定義している。今回、そのうち**9リソース×一覧・詳細の18 GET**をHonoへ移す。既存D1の契約を優先し、旧Railsの `{status,data}`、数値ID、HTML本文、4つのスキルテーブルはそのまま再現しない。旧 `posts` は、現行のブログがZenn記事を表示するため対象外。認証・書き込みは次の段階で扱う。
+
+| 旧Rails | 今回のHono/D1 |
+| --- | --- |
+| `histories` / `jobs` / `licenses` の別テーブル | `profile_entries` の `kind` で分類 |
+| `profiles.content/hobby/license` | `profiles.content/hobbies/favorite_foods`。資格一覧は `licenses` から取得 |
+| 分類別のスキルテーブル、`rank` 文字列 | `skills.category` と0〜4の `rating` |
+| `portfolios.body_markdown` と従来のHTMLカラム | `portfolios.format/body` のMarkdown・テキスト |
+
+サンプルは [ローカル専用SQL](../../portfolio-be/samples/v1-public.sql) で投入する。IDに `sample-v1-` を付け、画面確認用の架空データであることを明示する。本番用マイグレーションにはサンプル行を含めない。ローカルD1への投入手順は [BE README](../../portfolio-be/README.md#公開get-v1のローカル確認) を参照。
 
 ## 目的と判断
 
@@ -18,8 +31,8 @@
 | URL | `/api/portfolios`, `/api/histories`, `/api/job`, `/api/licenses` | `/api/v1/...` を追加。既存URLはFE移行完了まで残す |
 | 制作実績 | D1 `portfolios`、公開GET一覧・詳細 | 文字列IDのまま、管理者の作成・更新・下書き取得を追加 |
 | 経歴・職歴・資格 | D1 `profile_entries`、公開GET一覧 | 同じテーブルの `kind` で区別し、詳細・作成・更新を追加。`jobs` は `career` に対応 |
-| プロフィール本文 | FEに静的な自己紹介文 | D1 `profiles` を追加し、公開GETと管理者の作成・更新を提供 |
-| スキル | FE `SkillGrid` に静的データ | D1 `skills` を追加し、4分類の公開GETと管理者の作成・更新を提供 |
+| プロフィール本文 | FEに静的な自己紹介文 | D1 `profiles` と公開GETを追加済み。管理者の作成・更新は未実装 |
+| スキル | FE `SkillGrid` に静的データ | D1 `skills` と4分類の公開GETを追加済み。FEのAPI利用と管理者の作成・更新は未実装 |
 | 認証 | なし | 管理者ログイン・トークン検証。管理者アカウントは運用手順で初期登録 |
 
 既存の `docs/frontend/画面仕様書/admin.md` は過去の Next.js / Server Action 案で、現行 Void + React の実装仕様ではない。管理画面の着手時に別途改訂する。
@@ -76,17 +89,17 @@ Gateway に D1 Binding を付けない。Gateway で認証、権限、本文サ�
 
 ## D1 変更案
 
-既存の `portfolios` と `profile_entries` は維持する。次のマイグレーションで `profiles`、`skills`、`admin_users` を追加し、必要な一意制約・分類別の公開順インデックスを作る。`skills` は4テーブルではなく、`category` 列で管理する。既存の制作実績と経歴は移し替えず、管理APIから同じ行を更新する。更新時刻 `updated_at` は新規テーブルへ追加するか、全表で揃えて追加するかを実装時に決め、API契約がそれに依存しないようにする。
+既存の `portfolios` と `profile_entries` は維持する。`0007_content_read.sql` で `profiles` と `skills` を追加した。`admin_users` は認証実装時の別マイグレーションとする。`skills` は4テーブルではなく、`category` 列で管理する。既存の制作実績と経歴は移し替えない。更新時刻 `updated_at` は管理APIの実装時に検討し、現時点の公開API契約には含めない。
 
 | テーブル | カラム案 | 制約・索引案 |
 | --- | --- | --- |
 | `profiles` | `id TEXT`, `content TEXT`, `hobbies TEXT`, `favorite_foods TEXT`, `published INTEGER` | `id` 主キー。配列は JSON として保存し、読取時に検証。公開行の索引を追加 |
 | `skills` | `id TEXT`, `category TEXT`, `name TEXT`, `rating INTEGER`, `description TEXT`, `icon TEXT`, `sort_order INTEGER`, `published INTEGER` | `id` 主キー。分類は4値、評価は0〜4、公開順は `(published, category, sort_order, id)` で索引 |
-| `admin_users` | `id TEXT`, `email TEXT`, `password_hash TEXT`, `disabled INTEGER`, `created_at TEXT` | `id` 主キー、正規化したメールを一意にする。トークンやパスワードの平文は保存しない |
+| `admin_users`（未実装） | `id TEXT`, `email TEXT`, `password_hash TEXT`, `disabled INTEGER`, `created_at TEXT` | `id` 主キー、正規化したメールを一意にする。トークンやパスワードの平文は保存しない |
 
 プロフィール本文とスキルの説明文は、D1に保存する原文とFEで描画したHTMLを分離する。Markdownを許す項目は描画時に危険なHTMLを無効化し、旧サイトのHTML文字列をそのまま表示しない。IDの変更は参照URLに影響するため、管理APIの `PATCH` では許可しない。
 
-サンプルスキルや旧サイトのプロフィールは、内容を確認してからデータ投入用マイグレーションにする。ユーザーが提供した本番プロフィール・経歴と、画面確認用のサンプルスキルを混同しない。資格や職歴の既存行を重複 INSERT しない。各マイグレーションはローカル D1 で検証し、本番適用前にバックアップとロールバック手順を用意する。
+サンプルスキルとプロフィールはローカル専用SQLへ分離した。ユーザーが提供した本番プロフィール・経歴と、画面確認用のサンプルを混同しない。資格や職歴の既存行を重複 INSERT しない。新しいマイグレーションはローカル D1 で検証済み。本番適用前にバックアップとロールバック手順を用意する。
 
 ## 入力・エラー・運用
 
@@ -98,8 +111,8 @@ Gateway に D1 Binding を付けない。Gateway で認証、権限、本文サ�
 
 ## 導入順と完了条件
 
-1. 公開GETの `/api/v1` を既存D1に接続し、既存URLとレスポンスの移行期間を設ける。FEの実データ表示が崩れないことを確認する。
-2. `profiles`・`skills` のマイグレーションと公開GETを追加し、サンプルと本番データを明確に分けて投入する。
+1. 公開GETの `/api/v1` を既存D1に接続し、既存URLとレスポンスの移行期間を設ける。**API実装済み。FEの移行は未実施**。
+2. `profiles`・`skills` のマイグレーションと公開GETを追加し、サンプルと本番データを明確に分けて投入する。**ローカル実装・投入済み。本番未適用**。
 3. 管理者の初期登録手順、ログイン・検証、試行回数制限、Secret運用を実装する。
 4. 管理GET・POST・PATCHを追加し、管理画面仕様書を Void + React に更新する。
 5. FEを新契約へ移行し、公開・下書き・更新後反映・障害時表示を確認してから旧URLの廃止を検討する。

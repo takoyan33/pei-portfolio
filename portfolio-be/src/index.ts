@@ -161,6 +161,34 @@ for (const path of [
     }
   });
 }
+for (const resource of [
+  "portfolios",
+  "histories",
+  "jobs",
+  "licenses",
+  "profiles",
+  "front_skills",
+  "back_skills",
+  "infra_skills",
+  "other_skills",
+]) {
+  for (const path of [`/api/v1/${resource}`, `/api/v1/${resource}/:id`]) {
+    app.get(path, async (c) => {
+      try {
+        const url = new URL(c.req.url);
+        return await c.env.INTERNAL.fetch(
+          `https://internal${url.pathname}${url.search}`,
+          { signal: AbortSignal.timeout(5000) },
+        );
+      } catch {
+        return c.json(
+          { error: { code: "UNAVAILABLE", message: "情報を取得できません。" } },
+          503,
+        );
+      }
+    });
+  }
+}
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((_error, c) => c.json({ error: "処理に失敗しました。" }, 500));
 export const worker = {
