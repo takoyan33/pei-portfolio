@@ -14,6 +14,10 @@ export default function Contact() {
       <h1>お問い合わせ</h1>
       <p className="lead">制作物へのご質問や、ご相談をお聞かせください。</p>
       <ContactForm />
+      <p className="form-note">
+        送信する情報の取り扱いは
+        <a href="/privacy-policy/">プライバシーポリシー</a>をご確認ください。
+      </p>
       {site.github && (
         <p className="form-note">
           送信できない場合は、<a href={site.github}>GitHubプロフィール</a>

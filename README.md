@@ -102,6 +102,7 @@ flowchart LR
 | 制作実績 | [一覧仕様](docs/frontend/画面仕様書/portfolio.md) / [詳細仕様](docs/frontend/画面仕様書/portfolio-article.md) | [実装設計](docs/frontend/設計書/portfolio.md) |
 | About | [プロフィール仕様・設計](docs/frontend/画面仕様書/about.md) | 同左 |
 | Contact | [問い合わせ仕様・設計](docs/frontend/画面仕様書/contact.md) | 同左 |
+| プライバシーポリシー | [画面仕様](docs/frontend/画面仕様書/privacy-policy.md) | 静的ページ |
 
 初期の画面仕様書には過去の技術構成を前提とした記述が含まれます。再構築後の方針は各実装設計書を、API・再送対策の最新構成はネットワーク設計書を参照してください。
 

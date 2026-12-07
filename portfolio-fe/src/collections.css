@@ -1,4 +1,20 @@
 /* Blog and portfolio collections */
+.privacy-policy-content {
+  max-width: 760px;
+  line-height: 2;
+}
+.privacy-policy-content section {
+  margin-top: var(--space-5);
+}
+.privacy-policy-content h2 {
+  font-size: var(--font-size-lg);
+}
+.privacy-policy-content a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
 .collection-page {
   min-height: 65vh;
 }
