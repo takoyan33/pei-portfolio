@@ -29,6 +29,6 @@ metadata:
 
 ## 参照
 
-- 詳細フロー: [docs/development-flow.md](../../../docs/development-flow.md)
+- 詳細フロー: [開発フロー](../../../docs/development/development-flow.md)
 - 安全境界: [rules/harness-engineering.md](../../rules/harness-engineering.md)
 - 評価チェックリスト: [references/evaluation-checklist.md](references/evaluation-checklist.md)

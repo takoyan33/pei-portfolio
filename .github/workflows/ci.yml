@@ -53,3 +53,6 @@ jobs:
       - name: Build (no deployment)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm build
+      - name: Build Storybook
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.package == 'portfolio-fe' }}
+        run: pnpm build:storybook

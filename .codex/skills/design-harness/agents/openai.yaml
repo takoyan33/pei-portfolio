@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design harness"
+  short_description: "画面仕様と実画面からUI品質を確認"
+  default_prompt: "このUI変更をデザインハーネスに沿って設計・実装・確認してください。"

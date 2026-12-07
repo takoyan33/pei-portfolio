@@ -11,7 +11,9 @@
 3. 対象ディレクトリの `CONTRIBUTING.md`
 4. [ハーネスエンジニアリングSkill](skills/harness-engineering/SKILL.md)
 
-全体フローは [docs/development-flow.md](../docs/development-flow.md) を参照してください。
+UI変更では [デザインハーネスSkill](skills/design-harness/SKILL.md) も参照してください。
+
+全体フローは [開発フロー](../docs/development/development-flow.md)、UIの評価は [デザインハーネス](../docs/design/design-harness.md) を参照してください。
 
 ## ディレクトリ
 

@@ -1,0 +1,11 @@
+# ドキュメント案内
+
+| 分類 | 内容 |
+| --- | --- |
+| [architecture](architecture/technology-decisions.md) | 技術選定と構成上の判断 |
+| [design](design/design-concept.md) | デザインコンセプトと[デザインハーネス](design/design-harness.md) |
+| [development](development/development-flow.md) | 要件からPRまでの開発フローと[Storybook](development/storybook.md) |
+| [frontend](frontend/設計書/home.md) | 画面仕様書・設計書・コンテンツ開発手順 |
+| [operations](operations/cloudflare.md) | Cloudflare構成・耐障害性・ログ |
+
+画面別の詳細は `frontend/画面仕様書/` と `frontend/設計書/` を参照してください。Codexの実行ルールは [`.codex`](../.codex/README.md) にあります。

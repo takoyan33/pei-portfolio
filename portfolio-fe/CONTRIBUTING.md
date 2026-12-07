@@ -1,6 +1,6 @@
 # FE開発規約
 
-この規約は `portfolio-fe/` の今後の開発・レビューに適用します。現行の設定は [package.json](package.json)、[biome.json](biome.json)、[tsconfig.json](tsconfig.json) を参照してください。公開環境の構成は [Cloudflare構成](../docs/cloudflare.md) にまとめています。
+この規約は `portfolio-fe/` の今後の開発・レビューに適用します。現行の設定は [package.json](package.json)、[biome.json](biome.json)、[tsconfig.json](tsconfig.json) を参照してください。公開環境の構成は [Cloudflare構成](../docs/operations/cloudflare.md) にまとめています。
 
 ## 設計方針
 
@@ -31,6 +31,8 @@
 - `.void/`、`.cloudflare/`、`dist/` などの生成物を直接修正しない。
 
 ## UI・アクセシビリティ
+
+独立した共通UIの状態はStorybookで確認できます。`./pnpm-local --dir portfolio-fe storybook`で起動し、`build:storybook`で静的ビルドを確認します。作成時は[Storybookルール](../.codex/rules/storybook.md)を参照してください。
 
 - 既存のCSS変数、Tailwind、`src/components/ui/` を優先して使い、同じ用途の部品を重複させない。
 - リンクには `a`、操作には `button` を使う。クリックできる `div` で代用しない。

@@ -1,6 +1,6 @@
 # BE開発規約
 
-この規約は `portfolio-be/` の今後の開発・レビューに適用します。API契約は [README](README.md)、公開・運用の構成は [Cloudflare構成](../docs/cloudflare.md) を参照してください。
+この規約は `portfolio-be/` の今後の開発・レビューに適用します。API契約は [README](README.md)、公開・運用の構成は [Cloudflare構成](../docs/operations/cloudflare.md) を参照してください。
 
 ## 設計方針
 
@@ -93,7 +93,7 @@ DB変更時はローカルマイグレーション後に保存結果を確認し
 
 ## 公開・レビュー
 
-再公開は `pnpm exec cf deploy`。本番マイグレーションやSecret更新が必要な場合は [Cloudflare構成](../docs/cloudflare.md) の手順を使用します。既存D1を使う通常の再公開では、DBを新規作成しません。
+再公開は `pnpm exec cf deploy`。本番マイグレーションやSecret更新が必要な場合は [Cloudflare構成](../docs/operations/cloudflare.md) の手順を使用します。既存D1を使う通常の再公開では、DBを新規作成しません。
 
 コミットは `feat:`、`fix:`、`docs:`、`chore:` などに揃え、レビューには次を記載します。
 

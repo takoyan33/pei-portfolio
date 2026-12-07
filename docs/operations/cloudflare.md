@@ -34,7 +34,7 @@ Worker名の `portflolio` は設定済みの綴りを維持しています。
 
 ## FE：閲覧する画面を作る
 
-`portfolio-fe/` はVoid・React・TypeScript・Tailwind CSS 4で構築しています。[void.config.ts](../portfolio-fe/void.config.ts) の `output: "static"` により、ページをビルド時にHTMLへ変換します。
+`portfolio-fe/` はVoid・React・TypeScript・Tailwind CSS 4で構築しています。[void.config.ts](../../portfolio-fe/void.config.ts) の `output: "static"` により、ページをビルド時にHTMLへ変換します。
 
 記事や作品の本文を読むためにBEやD1へ問い合わせる必要はありません。BEが利用できなくても、静的配信が正常なら作品紹介を閲覧できます。
 
@@ -50,13 +50,13 @@ flowchart LR
 
 | ファイル | 内容 |
 | --- | --- |
-| [pages/index.island.tsx](../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
-| [pages/projects/portfolio.md](../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
-| [pages/articles/](../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
-| [pages/contact.island.tsx](../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
-| [src/components/ContactForm.tsx](../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |
-| [env.ts](../portfolio-fe/env.ts) | 公開環境変数の宣言 |
-| [deploy.env](../portfolio-fe/deploy.env) | 本番ビルド用の公開値 |
+| [pages/index.island.tsx](../../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
+| [pages/projects/portfolio.md](../../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
+| [pages/articles/](../../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
+| [pages/contact.island.tsx](../../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
+| [src/components/ContactForm.tsx](../../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |
+| [env.ts](../../portfolio-fe/env.ts) | 公開環境変数の宣言 |
+| [deploy.env](../../portfolio-fe/deploy.env) | 本番ビルド用の公開値 |
 
 フォームにはReact Hook FormとValibotを使用します。送信失敗時は入力を保持し、メッセージを表示します。Turnstileのトークンは送信後にリセットし、再取得します。
 
@@ -74,14 +74,14 @@ flowchart LR
 
 ## BE：入力を検証して保存する
 
-`portfolio-be/` はHonoをCloudflare Worker上で実行します。[cloudflare.config.ts](../portfolio-be/cloudflare.config.ts) がWorker名、D1、許可するFEオリジン、Secretを定義しています。
+`portfolio-be/` はHonoをCloudflare Worker上で実行します。[cloudflare.config.ts](../../portfolio-be/cloudflare.config.ts) がWorker名、D1、許可するFEオリジン、Secretを定義しています。
 
 | ファイル | 内容 |
 | --- | --- |
-| [src/index.ts](../portfolio-be/src/index.ts) | HTTP処理・CORS・Turnstile検証・保存 |
-| [src/schema.ts](../portfolio-be/src/schema.ts) | Valibotの入力制約 |
-| [src/db.ts](../portfolio-be/src/db.ts) | Drizzleのテーブル定義 |
-| [migrations/0001_create_contacts.sql](../portfolio-be/migrations/0001_create_contacts.sql) | D1テーブルの作成SQL |
+| [src/index.ts](../../portfolio-be/src/index.ts) | HTTP処理・CORS・Turnstile検証・保存 |
+| [src/schema.ts](../../portfolio-be/src/schema.ts) | Valibotの入力制約 |
+| [src/db.ts](../../portfolio-be/src/db.ts) | Drizzleのテーブル定義 |
+| [migrations/0001_create_contacts.sql](../../portfolio-be/migrations/0001_create_contacts.sql) | D1テーブルの作成SQL |
 
 ### API
 
