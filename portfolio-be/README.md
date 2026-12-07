@@ -79,7 +79,9 @@ pnpm dev
 
 ## API契約
 
-制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1を追加しました。[API v1設計書](../docs/backend/api-v1-design.md) と [OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。管理GET・認証・作成・更新は未実装です。以下は既存の基本APIです。
+制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1を追加しました。[API v1設計書](../docs/backend/api-v1-design.md) と [OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。管理用HTTPルートと認証は未実装です。以下は既存の基本APIです。
+
+管理用の一覧・詳細・作成・部分更新については、9リソース分のD1操作とValibot入力検証を `src/services/content-admin.ts` に用意しました。**認証が未実装のため、HTTPルートへは接続していません。** 公開Gatewayから呼び出せる管理APIはなく、本番D1への書き込みも行っていません。
 
 | メソッド・パス    | 成功時                                                |
 | ----------------- | ----------------------------------------------------- |

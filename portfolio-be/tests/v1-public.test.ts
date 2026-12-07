@@ -131,6 +131,18 @@ describe("公開API v1", () => {
     expect(
       (await app.request("/api/v1/profiles", { method: "POST" }, env)).status,
     ).toBe(404);
+    expect((await app.request("/api/v1/admin/profiles", {}, env)).status).toBe(
+      404,
+    );
+    expect(
+      (
+        await app.request(
+          "/api/v1/admin/profiles/sample-v1-profile",
+          { method: "PATCH" },
+          env,
+        )
+      ).status,
+    ).toBe(404);
     db.exec("DROP TABLE skills");
     expect((await app.request("/api/v1/front_skills", {}, env)).status).toBe(
       503,
