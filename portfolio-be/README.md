@@ -18,20 +18,20 @@ flowchart LR
   I --> D[(D1)]
 ```
 
-GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等保存と制作実績・プロフィール読取を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/operations/cloudflare-network-resilience-plan.md)
+GatewayはDB Bindingを持ちません。内部Workerは問い合わせ保存、公開・管理コンテンツ処理、管理者認証を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/operations/cloudflare-network-resilience-plan.md) / [管理認証のER図](../docs/backend/auth-admin-erd.md)
 
 ## 使用ライブラリ
 
-| ライブラリ・ツール                    | 用途                                   |
-| ------------------------------------- | -------------------------------------- |
-| Hono                                  | HTTPルーティング・CORS・本文サイズ制限 |
-| Valibot、@hono/standard-validator     | リクエスト検証                         |
-| Drizzle ORM                           | 公開データ読取・スキーマ定義           |
-| Cloudflare D1                         | 問い合わせの永続保存                   |
-| Cloudflare Turnstile                  | サーバー側トークン検証                 |
-| cf、@cloudflare/vite-plugin、Vite     | ローカル実行・ビルド・公開             |
-| TypeScript、@cloudflare/workers-types | 型チェック                             |
-| Biome、Vitest                         | Lint・整形・単体テスト                 |
+| ライブラリ・ツール                    | 用途                                       |
+| ------------------------------------- | ------------------------------------------ |
+| Hono                                  | HTTPルーティング・CORS・本文サイズ制限     |
+| Valibot、@hono/standard-validator     | リクエスト検証                             |
+| Drizzle ORM                           | 公開データ読取・スキーマ定義               |
+| Cloudflare D1                         | 問い合わせ・コンテンツ・認証情報の永続保存 |
+| Cloudflare Turnstile                  | サーバー側トークン検証                     |
+| cf、@cloudflare/vite-plugin、Vite     | ローカル実行・ビルド・公開                 |
+| TypeScript、@cloudflare/workers-types | 型チェック                                 |
+| Biome、Vitest                         | Lint・整形・単体テスト                     |
 
 解決バージョンは [pnpm-lock.yaml](pnpm-lock.yaml) を参照してください。
 
@@ -69,19 +69,31 @@ pnpm dev
 
 ### 環境設定
 
-| 設定                 | ローカル                   | 本番               |
-| -------------------- | -------------------------- | ------------------ |
-| DB Binding           | ローカルD1                 | portfolio-contacts |
-| FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン     |
-| TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret  |
+| 設定                 | ローカル                   | 本番                                      |
+| -------------------- | -------------------------- | ----------------------------------------- |
+| DB Binding           | ローカルD1                 | portfolio-contacts                        |
+| FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン                            |
+| ADMIN_API_ENABLED    | `true`                     | `false`。本番D1適用・管理者登録後に有効化 |
+| TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret                         |
 
 [vite.config.ts](vite.config.ts) の内部Workerはserve時にローカルDB ID、build時に本番DB IDを選択します。公開Gatewayの設定は [cloudflare.config.ts](cloudflare.config.ts) です。`D1_DATABASE_ID` をシェルで設定している場合は優先されるため、意図しない値が残っていないことを確認してください。
 
 ## API契約
 
-制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1を追加しました。[API v1設計書](../docs/backend/api-v1-design.md) と [OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。管理用HTTPルートと認証は未実装です。以下は既存の基本APIです。
+制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1、管理GET・POST・PATCH、管理者ログイン・トークン検証を追加しました。[API v1設計書](../docs/backend/api-v1-design.md)、[ER図と認証設計](../docs/backend/auth-admin-erd.md)、[OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。以下は既存の基本APIです。
 
-管理用の一覧・詳細・作成・部分更新については、9リソース分のD1操作とValibot入力検証を `src/services/content-admin.ts` に用意しました。**認証が未実装のため、HTTPルートへは接続していません。** 公開Gatewayから呼び出せる管理APIはなく、本番D1への書き込みも行っていません。
+管理用の一覧・詳細・作成・部分更新は9リソース分を用意し、非公開WorkerがBearerトークンと管理者の有効状態を確認してからD1を操作します。認証用D1テーブルは`0008_admin_auth.sql`で追加します。`ADMIN_API_ENABLED`は開発時に`true`、本番では`false`が初期値です。mainから自動デプロイされても、本番D1へ0008を適用して管理者登録を終えるまでは管理APIと認証情報の日次整理が動きません。
+
+### 管理者のローカル初期登録
+
+先にローカルD1へマイグレーションを適用します。その後、対話入力で12文字以上のパスワードを設定します。スクリプトはパスワードを画面へ表示せず、ハッシュを一時SQLファイル経由で**ローカルD1だけ**に登録します。メールアドレスは小文字へ正規化されます。
+
+```sh
+pnpm exec cf d1 migrations apply 1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+pnpm admin:create:local admin@example.com
+```
+
+管理者を登録しない状態ではログインは401です。ログインは`POST /api/v1/auth/login`に`{"email":"...","password":"..."}`を送り、`token`と`expiresAt`を受け取ります。以後は`Authorization: Bearer <token>`で`GET /api/v1/auth/validate`と`/api/v1/admin/{resource}`を呼びます。トークンは1時間有効で、管理者を無効化すると即時に拒否されます。管理者パスワードやトークンをGit・ログへ記録しないでください。本番D1への初期登録とデプロイは別作業です。
 
 | メソッド・パス    | 成功時                                                |
 | ----------------- | ----------------------------------------------------- |
@@ -127,7 +139,7 @@ pnpm test:api
 pnpm build
 ```
 
-`pnpm test:api` は公開GET v1、制作実績、プロフィール、問い合わせのAPIテストを実行します。公開GET v1のテストはインメモリSQLiteにマイグレーションとサンプルSQLを適用して検証します。PRとmainのCIでも専用ステップとして実行します。`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。テスト用SQLite・モックと、CloudflareローカルD1への保存確認は別々に実施します。
+`pnpm test:api` は公開GET、管理者認証、9リソースの管理操作、問い合わせのAPIテストを実行します。認証・管理テストはインメモリSQLiteにマイグレーションを適用して検証します。PRとmainのCIでも専用ステップとして実行します。`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。テスト用SQLite・モックと、CloudflareローカルD1への保存確認は別々に実施します。
 
 ## 本番への再公開
 

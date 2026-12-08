@@ -3,12 +3,14 @@ import { bodyLimit } from "hono/body-limit";
 import * as v from "valibot";
 import { portfolioRoutes } from "./routes/portfolios";
 import { profileRoutes } from "./routes/profile";
+import { adminV1Routes } from "./routes/v1-admin";
 import { publicV1Routes } from "./routes/v1-public";
 import { storedContactSchema } from "./schema";
+import { purgeAdminAuth } from "./services/admin-auth";
 
 export type InternalBindings = { DB: D1Database };
 export const internalApp = new Hono<{ Bindings: InternalBindings }>();
-internalApp.use("*", bodyLimit({ maxSize: 24000 }));
+internalApp.use("/internal/contact", bodyLimit({ maxSize: 24000 }));
 internalApp.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   await next();
@@ -66,9 +68,17 @@ internalApp.post("/internal/contacts/expire", async (c) => {
     return c.json({ error: "期限切れデータを削除できません。" }, 503);
   }
 });
+internalApp.post("/internal/admin-auth/expire", async (c) => {
+  try {
+    return c.json(await purgeAdminAuth(c.env.DB));
+  } catch {
+    return c.json({ error: "認証情報を整理できません。" }, 503);
+  }
+});
 internalApp.route("/api/portfolios", portfolioRoutes);
 internalApp.route("/api", profileRoutes);
 internalApp.route("/api/v1", publicV1Routes);
+internalApp.route("/api/v1", adminV1Routes);
 internalApp.notFound((c) => c.json({ error: "Not found" }, 404));
 internalApp.onError((_error, c) =>
   c.json({ error: "処理に失敗しました。" }, 500),

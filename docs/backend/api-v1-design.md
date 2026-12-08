@@ -1,16 +1,16 @@
 # Hono コンテンツ API v1 設計書
 
-状態: **公開GETは実装済み、管理操作は非公開サービスまで実装済み**。2026-12-07 時点の実装と、提供された「To You Design API」一覧、[旧Rails APIリポジトリ](https://github.com/takoyan33/next-portfolio-backend-posgre)を照合したもの。管理用のHTTPルートと認証は未実装。本番D1の変更とデプロイは行っていない。
+状態: **公開GET・認証・管理HTTPルートをローカル実装済み**。2026-12-08 時点。提供された「To You Design API」一覧と[旧Rails APIリポジトリ](https://github.com/takoyan33/next-portfolio-backend-posgre)を参考にした。本番D1の変更とデプロイは行っていない。管理APIは本番初期設定で無効。[管理認証・ER図](auth-admin-erd.md)も参照。
 
-各操作のリクエスト・レスポンス・認証条件は [OpenAPI 3.0.1 定義](openapi-v1.json) に記載する。公開GETの18操作はHTTPとして実装済み。管理用のGET・POST・PATCHはD1操作を [`content-admin.ts`](../../portfolio-be/src/services/content-admin.ts) に実装済みだが、HTTPルートは認証後に追加する。
+各操作のリクエスト・レスポンス・認証条件は [OpenAPI 3.0.1 定義](openapi-v1.json) に記載する。公開GETの18操作と管理GET・POST・PATCHの36操作、認証2操作をHTTPとして実装済み。管理D1処理は [`content-admin.ts`](../../portfolio-be/src/services/content-admin.ts) を使用する。
 
-### 認証前の安全境界
+### 管理APIの安全境界
 
-管理用サービスは、公開Gatewayにも非公開WorkerのHTTPルートにも接続しない。したがって現時点で外部から下書き取得・作成・更新はできない。サービスはD1を受け取る関数としてテストし、ログイン・認可を実装した段階でのみ管理ルートから呼び出す。公開GETで下書きが見えないことと、`/api/v1/admin/*` が404であることをテストする。CORSやOrigin判定だけで管理ルートを開かない。
+管理用ルートは非公開Workerでセッションと管理者の状態をD1検証してから呼び出す。公開GatewayはService Binding経由でのみ転送する。未認証は401で拒否し、CORSやOrigin判定だけで管理ルートを開かない。
 
 ## 旧Rails APIからの移行範囲
 
-旧リポジトリの [`config/routes.rb`](https://github.com/takoyan33/next-portfolio-backend-posgre/blob/main/config/routes.rb) は、histories、jobs、licenses、portfolios、front/back/infra/other skills、profiles の一覧・詳細・作成・更新を `/api/v1` に定義している。今回、そのうち**9リソース×一覧・詳細の18 GET**をHonoへ移す。既存D1の契約を優先し、旧Railsの `{status,data}`、数値ID、HTML本文、4つのスキルテーブルはそのまま再現しない。旧 `posts` は、現行のブログがZenn記事を表示するため対象外。認証・書き込みは次の段階で扱う。
+旧リポジトリの [`config/routes.rb`](https://github.com/takoyan33/next-portfolio-backend-posgre/blob/main/config/routes.rb) は、histories、jobs、licenses、portfolios、front/back/infra/other skills、profiles の一覧・詳細・作成・更新を `/api/v1` に定義している。今回、9リソースの公開GETと認証付き管理GET・POST・PATCHをHonoへ移した。既存D1の契約を優先し、旧Railsの `{status,data}`、数値ID、HTML本文、4つのスキルテーブルはそのまま再現しない。旧 `posts` は、現行のブログがZenn記事を表示するため対象外。
 
 | 旧Rails | 今回のHono/D1 |
 | --- | --- |
@@ -32,12 +32,12 @@
 
 | 領域 | 現在 | v1 の設計 |
 | --- | --- | --- |
-| URL | `/api/portfolios`, `/api/histories`, `/api/job`, `/api/licenses` | `/api/v1/...` を追加。既存URLはFE移行完了まで残す |
-| 制作実績 | D1 `portfolios`、公開GET一覧・詳細 | 文字列IDのまま、管理用の作成・更新・下書き取得をサービスまで追加 |
-| 経歴・職歴・資格 | D1 `profile_entries`、公開GET一覧 | 同じテーブルの `kind` で区別し、詳細・作成・更新をサービスまで追加。`jobs` は `career` に対応 |
-| プロフィール本文 | FEに静的な自己紹介文 | D1 `profiles` と公開GET、管理用の下書き取得・作成・更新サービスを追加済み |
-| スキル | FE `SkillGrid` に静的データ | D1 `skills` と4分類の公開GET、管理用の下書き取得・作成・更新サービスを追加済み。FEのAPI利用は未実装 |
-| 認証 | なし | 管理者ログイン・トークン検証。管理者アカウントは運用手順で初期登録 |
+| URL | 旧 `/api/...` も一部残る | FEは `/api/v1/...` を使用。管理用は `/api/v1/admin/...` |
+| 制作実績 | D1 `portfolios` | 文字列IDで公開・管理の取得と作成・更新を実装 |
+| 経歴・職歴・資格 | D1 `profile_entries` | `kind` で区別し、管理の取得と作成・更新を実装。`jobs` は `career` |
+| プロフィール本文 | D1 `profiles` | FEの公開GET表示と管理の取得・作成・更新を実装 |
+| スキル | D1 `skills` | FEの公開GET表示と4分類の管理操作を実装 |
+| 認証 | 未導入 | 管理者ログイン・トークン検証を実装。管理者は運用手順で初期登録 |
 
 既存の `docs/frontend/画面仕様書/admin.md` は過去の Next.js / Server Action 案で、現行 Void + React の実装仕様ではない。管理画面の着手時に別途改訂する。
 
@@ -46,12 +46,12 @@
 ```mermaid
 flowchart LR
   FE[公開FE / 将来の管理画面] --> G[公開Hono Gateway]
-  G -->|認証・入力検証・Service Binding| I[非公開Hono Worker]
+  G -->|Origin・本文サイズ・Service Binding| I[非公開Hono Worker]
   I --> D[(Cloudflare D1)]
   G -->|問い合わせ時のみ| T[Turnstile]
 ```
 
-Gateway に D1 Binding を付けない。Gateway で認証、権限、本文サイズ、CORS、入力を検証する。非公開 Worker は自分で受け取ったデータも検証し、パラメータ化したクエリで D1 を読み書きする。内部 Worker の公開ルートは作らない。公開 GET は `published = 1` のみを返し、管理 GET は下書きも返す。管理用の取得・書き込みは公開 GET と明確にルートを分ける。
+Gateway に D1 Binding を付けない。Gateway でOrigin、本文サイズ、CORSとログインのContent-Typeを確認する。非公開Workerで認証・認可、管理リクエストのContent-Type、入力値を確認し、パラメータ化したクエリでD1を読み書きする。内部Workerの公開URLは作らない。公開GETは `published = 1` のみを返し、管理GETは下書きも返す。
 
 ## API 契約
 
@@ -75,9 +75,9 @@ Gateway に D1 Binding を付けない。Gateway で認証、権限、本文サ�
 | 操作 | パス | 要件 |
 | --- | --- | --- |
 | ログイン | `POST /auth/login` | メール・パスワードを照合し、短命の Bearer token と有効期限・管理者情報を返す |
-| 検証 | `GET /auth/validate` | Bearer token の署名・有効期限・管理者の有効状態を確認する |
+| 検証 | `GET /auth/validate` | 不透明なBearer tokenのダイジェスト・有効期限・管理者の有効状態をD1で確認する |
 
-一般公開の `POST /auth/register` は設けない。初期管理者は、秘密情報をコミットしない手順で D1 に一度だけ登録する。パスワードは平文で保存せず、Workers で使用可能な強いパスワードハッシュを使う。トークン署名鍵は Cloudflare Secret に置き、D1 やログに保存しない。ログインは試行回数制限を設け、失敗理由でアカウントの存在を推測できない文言にする。管理画面のトークン保持方法は FE 設計時に決め、ブラウザの永続ストレージへ平文保存しない。公開 GET にはトークンを要求しない。
+一般公開の `POST /auth/register` は設けない。初期管理者は、秘密情報をコミットしない手順でD1に一度だけ登録する。パスワードはPBKDF2-SHA-256でハッシュ化し、不透明なトークンはダイジェストだけをD1に保存する。トークンの有効期限は1時間。ログイン試行はメール単位と接続元単位の両方で15分間に5回までとし、失敗理由でアカウントの存在を推測できない文言にする。管理画面のトークン保持方法はFE設計時に決め、ブラウザの永続ストレージへ平文保存しない。公開GETにはトークンを要求しない。
 
 ### フィールド
 
@@ -91,15 +91,17 @@ Gateway に D1 Binding を付けない。Gateway で認証、権限、本文サ�
 
 `profiles` は当面1件を公開する想定だが、ID付きの操作を維持する。複数公開時の選択規則を実装前に決める。URLに使う文字列IDは既存の制作実績 `id=6` のような数値文字列も許容する。公開GETで存在しないIDと非公開IDは同じ404を返す。
 
-## D1 変更案
+## D1 変更
 
-既存の `portfolios` と `profile_entries` は維持する。`0007_content_read.sql` で `profiles` と `skills` を追加した。`admin_users` は認証実装時の別マイグレーションとする。`skills` は4テーブルではなく、`category` 列で管理する。既存の制作実績と経歴は移し替えない。更新時刻 `updated_at` は管理APIの実装時に検討し、現時点の公開API契約には含めない。
+既存の `portfolios` と `profile_entries` は維持する。`0007_content_read.sql` で `profiles` と `skills`、`0008_admin_auth.sql` で認証用3テーブルを追加した。`skills` は4テーブルではなく、`category` 列で管理する。既存の制作実績と経歴は移し替えない。更新時刻 `updated_at` は現時点の公開API契約には含めない。
 
 | テーブル | カラム案 | 制約・索引案 |
 | --- | --- | --- |
 | `profiles` | `id TEXT`, `content TEXT`, `hobbies TEXT`, `favorite_foods TEXT`, `published INTEGER` | `id` 主キー。配列は JSON として保存し、読取時に検証。公開行の索引を追加 |
 | `skills` | `id TEXT`, `category TEXT`, `name TEXT`, `rating INTEGER`, `description TEXT`, `icon TEXT`, `sort_order INTEGER`, `published INTEGER` | `id` 主キー。分類は4値、評価は0〜4、公開順は `(published, category, sort_order, id)` で索引 |
-| `admin_users`（未実装） | `id TEXT`, `email TEXT`, `password_hash TEXT`, `disabled INTEGER`, `created_at TEXT` | `id` 主キー、正規化したメールを一意にする。トークンやパスワードの平文は保存しない |
+| `admin_users` | `id TEXT`, `email TEXT`, `password_hash TEXT`, `disabled INTEGER`, `created_at INTEGER` | `id` 主キー、正規化したメールを一意にする。平文パスワードは保存しない |
+| `admin_sessions` | `token_hash TEXT`, `user_id TEXT`, `expires_at INTEGER`, `created_at INTEGER` | ダイジェストを主キーとし、管理者に外部キーで紐づける |
+| `admin_login_attempts` | `key_hash TEXT`, `attempts INTEGER`, `window_start INTEGER` | メール・接続元のハッシュをキーに試行制限を記録 |
 
 プロフィール本文とスキルの説明文は、D1に保存する原文とFEで描画したHTMLを分離する。Markdownを許す項目は描画時に危険なHTMLを無効化し、旧サイトのHTML文字列をそのまま表示しない。IDの変更は参照URLに影響するため、管理APIの `PATCH` では許可しない。
 
@@ -115,10 +117,10 @@ Gateway に D1 Binding を付けない。Gateway で認証、権限、本文サ�
 
 ## 導入順と完了条件
 
-1. 公開GETの `/api/v1` を既存D1に接続し、既存URLとレスポンスの移行期間を設ける。**API実装済み。FEの移行は未実施**。
-2. `profiles`・`skills` のマイグレーションと公開GETを追加し、サンプルと本番データを明確に分けて投入する。**ローカル実装・投入済み。本番未適用**。
-3. 管理者の初期登録手順、ログイン・検証、試行回数制限、Secret運用を実装する。**未実装**。
-4. 管理GET・POST・PATCHのD1操作はサービスとして実装済み。認可付きHTTPルートと管理画面仕様書のVoid + React向け改訂は認証実装後に行う。
-5. FEを新契約へ移行し、公開・下書き・更新後反映・障害時表示を確認してから旧URLの廃止を検討する。
+1. 公開GETの `/api/v1` とFEの参照先移行。**ローカル実装済み**。
+2. `profiles`・`skills` のマイグレーションとローカル専用サンプルを追加。**本番未適用**。
+3. `0008_admin_auth.sql`、初期管理者のローカル登録手順、ログイン・検証・試行制限を追加。**ローカル実装済み**。
+4. 管理GET・POST・PATCHを認証付きHTTPルートへ接続。**ローカル実装済み**。管理画面は対象外。
+5. mainのCIデプロイでは`ADMIN_API_ENABLED=false`のままにする。本番適用は0007・0008マイグレーション、BEデプロイ、管理者初期登録、管理API有効化の順に別途実施する。公開停止・復旧手順を確認してから旧URL廃止を検討する。
 
 各段階で日本語名のテストを追加する。公開GETは未公開行を返さないこと、管理GETは認証なしで拒否すること、作成・部分更新・競合・不正入力・D1障害・権限境界を確認する。FEは画面幅を変えて表示崩れと操作を確認する。公開前に本番D1へマイグレーションを適用する順序を確認し、実行結果を記録する。

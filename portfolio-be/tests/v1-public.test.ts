@@ -46,6 +46,7 @@ beforeEach(() => {
         }),
     } as Fetcher,
     FE_ORIGIN: "https://portfolio.example",
+    ADMIN_API_ENABLED: "true",
     TURNSTILE_SECRET_KEY: "",
   };
 });
@@ -127,12 +128,12 @@ describe("公開API v1", () => {
     ).toBe(404);
   });
 
-  it("書き込みルートを公開せず、D1障害を503で返す", async () => {
+  it("公開書き込みを拒否し、管理ルートは認証を要求する", async () => {
     expect(
       (await app.request("/api/v1/profiles", { method: "POST" }, env)).status,
     ).toBe(404);
     expect((await app.request("/api/v1/admin/profiles", {}, env)).status).toBe(
-      404,
+      401,
     );
     expect(
       (
@@ -142,7 +143,7 @@ describe("公開API v1", () => {
           env,
         )
       ).status,
-    ).toBe(404);
+    ).toBe(401);
     db.exec("DROP TABLE skills");
     expect((await app.request("/api/v1/front_skills", {}, env)).status).toBe(
       503,
