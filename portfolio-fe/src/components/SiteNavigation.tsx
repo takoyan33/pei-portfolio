@@ -39,7 +39,6 @@ export default function SiteNavigation() {
         onClick={() => setMenuOpen((open) => !open)}
       >
         <span className="menu-icon" aria-hidden="true" />
-        メニュー
       </button>
       <nav
         id="navigation"

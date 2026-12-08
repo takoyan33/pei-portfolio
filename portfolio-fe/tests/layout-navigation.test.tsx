@@ -8,6 +8,7 @@ describe("共通ヘッダーのSPメニュー", () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('aria-controls="navigation"');
     expect(html).toContain('aria-label="メニューを開く"');
+    expect(html).not.toContain(">メニュー</button>");
     expect(html).toContain('id="navigation"');
     expect(html).toContain('href="/about/"');
     expect(html).toContain('href="/portfolio/"');

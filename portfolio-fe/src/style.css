@@ -115,14 +115,15 @@ nav .nav-contact {
 .menu-button {
   display: none;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  font-size: var(--font-size-sm);
 }
 .menu-icon {
   position: relative;
