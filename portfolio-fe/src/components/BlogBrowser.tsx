@@ -82,10 +82,10 @@ export default function BlogBrowser({
             ? "読み込み中…"
             : error
               ? "取得に失敗しました"
-              : `Zenn / 取得済み${feed.items.length}件${compact || !feed.items.length ? "" : ` / ${page}ページ目`}`}
+              : `全${feed.items.length}件`}
         </p>
-        {feed.syncedAt && (
-          <span className="muted">最終同期 {dateLabel(feed.syncedAt)}</span>
+        {!compact && feed.syncedAt && (
+          <span className="muted">最終更新日 {dateLabel(feed.syncedAt)}</span>
         )}
       </div>
       {error && <LoadError retry={() => setAttempt((n) => n + 1)} />}
@@ -104,18 +104,19 @@ export default function BlogBrowser({
                   {item.emoji || "Z"}
                 </span>
                 <div>
-                  <time dateTime={item.publishedAt}>
-                    {dateLabel(item.publishedAt)}
-                  </time>
+                  <div className="blog-card-meta">
+                    <time dateTime={item.publishedAt}>
+                      {dateLabel(item.publishedAt)}
+                    </time>
+                    <span className="blog-source-tag">Zenn</span>
+                  </div>
                   <div className={compact ? "blog-title-row" : undefined}>
                     {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
                     {item.likes !== undefined && (
                       <span className="blog-likes">♡ {item.likes}</span>
                     )}
                   </div>
-                  <span className={compact ? "sr-only" : "muted"}>
-                    Zennで読む（新しいタブ）
-                  </span>
+                  <span className="sr-only">別タブで開きます</span>
                 </div>
               </a>
             ))}
@@ -155,8 +156,7 @@ export default function BlogBrowser({
         </div>
         {!compact && recommended.length > 0 && (
           <aside className="blog-aside">
-            <h2>こちらの記事も</h2>
-            <p className="muted">一覧とは別の、最近の記事</p>
+            <h2>おすすめ記事</h2>
             {recommended.map((item) => (
               <a
                 href={item.url}
@@ -171,7 +171,8 @@ export default function BlogBrowser({
                 {item.likes !== undefined && (
                   <span className="blog-likes">♡ {item.likes}</span>
                 )}
-                <span className="muted">Zennで読む（新しいタブ）</span>
+                <span className="blog-source-tag">Zenn</span>
+                <span className="sr-only">別タブで開きます</span>
               </a>
             ))}
           </aside>

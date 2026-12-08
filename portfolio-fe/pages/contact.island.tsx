@@ -1,5 +1,4 @@
 import ContactForm from "../src/components/ContactForm" with { island: "load" };
-import { site } from "../src/lib/site";
 export default function Contact() {
   return (
     <section className="shell section contact-page collection-page">
@@ -18,12 +17,6 @@ export default function Contact() {
         送信する情報の取り扱いは
         <a href="/privacy-policy/">プライバシーポリシー</a>をご確認ください。
       </p>
-      {site.github && (
-        <p className="form-note">
-          送信できない場合は、<a href={site.github}>GitHubプロフィール</a>
-          もご利用ください。
-        </p>
-      )}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 # portfolio-be
 
-公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。今回の構成変更は本番未反映です。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md)
+公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。2026-12-08に本番反映し、公開GETを確認しました。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md) / [反映記録](../docs/operations/deployment-2026-12-08.md)
 
 ## 本番URL
 
@@ -18,22 +18,37 @@ flowchart LR
   I --> D[(D1)]
 ```
 
-GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等保存と制作実績・プロフィール読取を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/operations/cloudflare-network-resilience-plan.md)
+GatewayはDB Bindingを持ちません。内部Workerは問い合わせ保存、公開・管理コンテンツ処理、管理者認証を担当します。Queue・受信一覧API・管理画面・メール送信はありません。[無料枠での設計と移行・復旧手順](../docs/operations/cloudflare-network-resilience-plan.md) / [管理認証のER図](../docs/backend/auth-admin-erd.md)
 
 ## 使用ライブラリ
 
-| ライブラリ・ツール                    | 用途                                   |
-| ------------------------------------- | -------------------------------------- |
-| Hono                                  | HTTPルーティング・CORS・本文サイズ制限 |
-| Valibot、@hono/standard-validator     | リクエスト検証                         |
-| Drizzle ORM                           | 公開データ読取・スキーマ定義           |
-| Cloudflare D1                         | 問い合わせの永続保存                   |
-| Cloudflare Turnstile                  | サーバー側トークン検証                 |
-| cf、@cloudflare/vite-plugin、Vite     | ローカル実行・ビルド・公開             |
-| TypeScript、@cloudflare/workers-types | 型チェック                             |
-| Biome、Vitest                         | Lint・整形・単体テスト                 |
+| ライブラリ・ツール                    | 用途                                       |
+| ------------------------------------- | ------------------------------------------ |
+| Hono                                  | HTTPルーティング・CORS・本文サイズ制限     |
+| Valibot、@hono/standard-validator     | リクエスト検証                             |
+| Drizzle ORM                           | 公開データ読取・スキーマ定義               |
+| Cloudflare D1                         | 問い合わせ・コンテンツ・認証情報の永続保存 |
+| Cloudflare Turnstile                  | サーバー側トークン検証                     |
+| cf、@cloudflare/vite-plugin、Vite     | ローカル実行・ビルド・公開                 |
+| TypeScript、@cloudflare/workers-types | 型チェック                                 |
+| Biome、Vitest                         | Lint・整形・単体テスト                     |
 
 解決バージョンは [pnpm-lock.yaml](pnpm-lock.yaml) を参照してください。
+
+## 公開GET v1のローカル確認
+
+旧[Rails API](https://github.com/takoyan33/next-portfolio-backend-posgre)の9リソースについて、一覧・詳細のGETをHonoへ移しました。URLは `/api/v1/portfolios`、`/api/v1/histories`、`/api/v1/jobs`、`/api/v1/licenses`、`/api/v1/profiles`、`/api/v1/front_skills`、`/api/v1/back_skills`、`/api/v1/infra_skills`、`/api/v1/other_skills` と、各 `/:id` です。公開済みの行だけを返し、一覧は `{items,total}` です。旧Railsの数値ID・`{status,data}`形式は現行D1に合わせて変更しています。FEは `/api/v1` を参照します。ブログはZenn連携のままです。
+
+ローカルD1へ `0007_content_read.sql` を適用し、架空の表示確認データを投入します。サンプルSQLは本番用マイグレーションに含まれません。`portfolio-be/` 内から実行してください。
+
+```sh
+pnpm exec cf d1 migrations apply \
+  1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+bash scripts/seed-local-v1.sh
+pnpm dev
+```
+
+`seed-local-v1.sh` はローカルD1ファイルを1件だけ検出して投入します。`sqlite3` コマンドが必要で、同じIDへの再投入はスキップします。本番D1には接続しません。例: `http://localhost:8787/api/v1/front_skills`、`http://localhost:8787/api/v1/portfolios/sample-v1-portfolio`。プロフィールとスキルもFEから公開GETで表示します。本番D1マイグレーション・デプロイは未実施です。
 
 ## セットアップ手順
 
@@ -54,15 +69,31 @@ pnpm dev
 
 ### 環境設定
 
-| 設定                 | ローカル                   | 本番               |
-| -------------------- | -------------------------- | ------------------ |
-| DB Binding           | ローカルD1                 | portfolio-contacts |
-| FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン     |
-| TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret  |
+| 設定                 | ローカル                   | 本番                                      |
+| -------------------- | -------------------------- | ----------------------------------------- |
+| DB Binding           | ローカルD1                 | portfolio-contacts                        |
+| FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン                            |
+| ADMIN_API_ENABLED    | `true`                     | `false`。本番D1適用・管理者登録後に有効化 |
+| TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret                         |
 
 [vite.config.ts](vite.config.ts) の内部Workerはserve時にローカルDB ID、build時に本番DB IDを選択します。公開Gatewayの設定は [cloudflare.config.ts](cloudflare.config.ts) です。`D1_DATABASE_ID` をシェルで設定している場合は優先されるため、意図しない値が残っていないことを確認してください。
 
 ## API契約
+
+制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1、管理GET・POST・PATCH、管理者ログイン・トークン検証を追加しました。[API v1設計書](../docs/backend/api-v1-design.md)、[ER図と認証設計](../docs/backend/auth-admin-erd.md)、[OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。以下は既存の基本APIです。
+
+管理用の一覧・詳細・作成・部分更新は9リソース分を用意し、非公開WorkerがBearerトークンと管理者の有効状態を確認してからD1を操作します。認証用D1テーブルは`0008_admin_auth.sql`で追加済みです。`ADMIN_API_ENABLED`は開発時に`true`、本番では`false`です。本番D1への0008適用後も、管理者は未登録で管理APIと認証情報の日次整理は無効のままです。
+
+### 管理者のローカル初期登録
+
+先にローカルD1へマイグレーションを適用します。その後、対話入力で12文字以上のパスワードを設定します。スクリプトはパスワードを画面へ表示せず、ハッシュを一時SQLファイル経由で**ローカルD1だけ**に登録します。メールアドレスは小文字へ正規化されます。
+
+```sh
+pnpm exec cf d1 migrations apply 1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./migrations --local
+pnpm admin:create:local admin@example.com
+```
+
+管理者を登録しない状態ではログインは401です。ログインは`POST /api/v1/auth/login`に`{"email":"...","password":"..."}`を送り、`token`と`expiresAt`を受け取ります。以後は`Authorization: Bearer <token>`で`GET /api/v1/auth/validate`と`/api/v1/admin/{resource}`を呼びます。トークンは1時間有効で、管理者を無効化すると即時に拒否されます。管理者パスワードやトークンをGit・ログへ記録しないでください。本番D1への初期登録とデプロイは別作業です。
 
 | メソッド・パス    | 成功時                                                |
 | ----------------- | ----------------------------------------------------- |
@@ -104,10 +135,11 @@ pnpm format
 pnpm typecheck
 pnpm check
 pnpm test
+pnpm test:api
 pnpm build
 ```
 
-`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。モックを使った単体テストと、ローカルD1への保存確認は別々に実施します。
+`pnpm test:api` は公開GET、管理者認証、9リソースの管理操作、問い合わせのAPIテストを実行します。認証・管理テストはインメモリSQLiteにマイグレーションを適用して検証します。PRとmainのCIでも専用ステップとして実行します。`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。テスト用SQLite・モックと、CloudflareローカルD1への保存確認は別々に実施します。
 
 ## 本番への再公開
 
@@ -142,7 +174,7 @@ pnpm exec cf deploy --secrets-file .env.secrets.production
 
 ブログはZenn RSSを同期して一覧表示、制作実績はD1の公開データをGET APIから取得します。自由な本文はMarkdown／テキスト対応です。
 
-[MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。新画面・APIはローカル実装済みで、本番反映は未実施です。
+[MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。公開GETと画面の本番確認結果は[反映記録](../docs/operations/deployment-2026-12-08.md)に記載しています。
 
 ## About・Contactの追加（2026-11-30）
 

@@ -31,3 +31,47 @@ export const profileEntries = sqliteTable("profile_entries", {
   description: text("description").notNull().default(""),
   published: integer("published", { mode: "boolean" }).notNull().default(false),
 });
+
+export const profiles = sqliteTable("profiles", {
+  id: text("id").primaryKey(),
+  content: text("content").notNull(),
+  hobbies: text("hobbies").notNull().default("[]"),
+  favoriteFoods: text("favorite_foods").notNull().default("[]"),
+  published: integer("published", { mode: "boolean" }).notNull().default(false),
+});
+
+export const skills = sqliteTable("skills", {
+  id: text("id").primaryKey(),
+  category: text("category", {
+    enum: ["front", "back", "infra", "other"],
+  }).notNull(),
+  name: text("name").notNull(),
+  rating: integer("rating").notNull(),
+  description: text("description").notNull().default(""),
+  icon: text("icon").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  published: integer("published", { mode: "boolean" }).notNull().default(false),
+});
+
+export const adminUsers = sqliteTable("admin_users", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  disabled: integer("disabled", { mode: "boolean" }).notNull().default(false),
+  createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
+});
+
+export const adminSessions = sqliteTable("admin_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => adminUsers.id, { onDelete: "cascade" }),
+  expiresAt: integer("expires_at").notNull(),
+  createdAt: integer("created_at").notNull().default(sql`(unixepoch())`),
+});
+
+export const adminLoginAttempts = sqliteTable("admin_login_attempts", {
+  keyHash: text("key_hash").primaryKey(),
+  attempts: integer("attempts").notNull().default(0),
+  windowStart: integer("window_start").notNull(),
+});

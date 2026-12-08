@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import SiteNavigation from "../src/components/SiteNavigation" with {
+  island: "load",
+};
 import { site } from "../src/lib/site";
 import "../src/style.css";
 import "../src/collections.css";
@@ -12,17 +15,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </a>
       <header className="site-header">
         <div className="site-header-inner">
-          <a className="wordmark" href="/">
-            pei<span>.</span>
-          </a>
-          <nav aria-label="メインナビゲーション">
-            <a href="/about/">About</a>
-            <a href="/portfolio/">制作実績</a>
-            <a href="/blog">記事</a>
-            <a className="nav-contact" href="/contact/">
-              お問い合わせ
-            </a>
-          </nav>
+          <SiteNavigation />
         </div>
       </header>
       <main id="main">{children}</main>
@@ -31,7 +24,6 @@ export default function Layout({ children }: { children: ReactNode }) {
           <a className="wordmark" href="/">
             pei<span>.</span>
           </a>
-          <p>つくる。その理由も、残す。</p>
           <div>
             {site.github && <a href={site.github}>GitHub</a>}
             <a href="/contact/">お問い合わせ</a>

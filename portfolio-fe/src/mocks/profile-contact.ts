@@ -7,8 +7,63 @@ const scenario = () =>
     ? null
     : new URLSearchParams(window.location.search).get("mock");
 export const profileContactHandlers = [
-  ...["histories", "job", "licenses"].map((resource) =>
-    http.get(`*/api/${resource}`, async () => {
+  http.get("*/api/v1/profiles", async () => {
+    const mode = scenario();
+    await delay(mode === "slow" ? 3000 : 300);
+    if (mode === "error")
+      return HttpResponse.json(
+        { error: { code: "UNAVAILABLE" } },
+        { status: 503 },
+      );
+    const items =
+      mode === "empty"
+        ? []
+        : [
+            {
+              id: "sample-profile",
+              content:
+                "サンプルのプロフィールです。実際の本人情報ではありません。\n\nD1 APIの表示確認に使用します。",
+              hobbies: ["読書"],
+              favoriteFoods: ["ラーメン"],
+              published: true,
+            },
+          ];
+    return HttpResponse.json({ items, total: items.length });
+  }),
+  ...[
+    ["front_skills", "front", "HTML", "front/html5.svg"],
+    ["back_skills", "back", "Hono", "back/hono.svg"],
+    ["infra_skills", "infra", "Cloudflare", "infra/cloudflare.svg"],
+    ["other_skills", "other", "Figma", "other/figma.svg"],
+  ].map(([resource, category, name, icon]) =>
+    http.get(`*/api/v1/${resource}`, async () => {
+      const mode = scenario();
+      await delay(mode === "slow" ? 3000 : 300);
+      if (mode === "error" || (mode === "partial" && category === "infra"))
+        return HttpResponse.json(
+          { error: { code: "UNAVAILABLE" } },
+          { status: 503 },
+        );
+      const items =
+        mode === "empty"
+          ? []
+          : [
+              {
+                id: `sample-${category}`,
+                category,
+                name: `サンプル：${name}`,
+                icon,
+                rating: 2,
+                description: "表示確認用の架空の説明です。",
+                sortOrder: 1,
+                published: true,
+              },
+            ];
+      return HttpResponse.json({ items, total: items.length });
+    }),
+  ),
+  ...["histories", "jobs", "licenses"].map((resource) =>
+    http.get(`*/api/v1/${resource}`, async () => {
       const mode = scenario();
       await delay(mode === "slow" ? 3000 : 300);
       if (mode === "error" || (mode === "partial" && resource === "licenses"))
@@ -16,8 +71,9 @@ export const profileContactHandlers = [
           { error: { code: "UNAVAILABLE", message: "サンプルエラー" } },
           { status: 503 },
         );
-      if (mode === "empty") return HttpResponse.json({ items: [] });
+      if (mode === "empty") return HttpResponse.json({ items: [], total: 0 });
       return HttpResponse.json({
+        total: 1,
         items:
           resource === "licenses"
             ? [
@@ -32,7 +88,7 @@ export const profileContactHandlers = [
                   id: `sample-${resource}`,
                   startDate: "2026-11",
                   title:
-                    resource === "job"
+                    resource === "jobs"
                       ? "サンプルの職歴"
                       : "サンプルの活動記録",
                   description:

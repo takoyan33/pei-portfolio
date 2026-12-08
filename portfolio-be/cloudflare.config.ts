@@ -16,6 +16,9 @@ export default defineConfig(({ mode }) => ({
     env: {
       INTERNAL: bindings.worker({ worker: "pei-portfolio-internal" }),
       CONTACT_ENABLED: bindings.text("true"),
+      ADMIN_API_ENABLED: bindings.text(
+        mode === "development" ? "true" : "false",
+      ),
       FE_ORIGIN: bindings.text(
         mode === "development"
           ? "http://localhost:5173"

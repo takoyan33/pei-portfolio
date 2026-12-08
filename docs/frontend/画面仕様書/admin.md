@@ -1,5 +1,7 @@
 # Adminページ（ログイン） 詳細設計書
 
+> 過去のNext.js構成の画面仕様です。現行のVoid + Reactでは未実装です。Hono APIとD1の管理機能は [API v1設計書](../../backend/api-v1-design.md) を参照し、管理画面実装時に本書を改訂します。
+
 ## 1. ページ概要
 
 - ページ: `/admin`

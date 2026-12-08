@@ -1,5 +1,5 @@
 import { sValidator } from "@hono/standard-validator";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
@@ -8,6 +8,7 @@ import { contactSchema } from "./schema";
 export type Bindings = {
   INTERNAL: Fetcher;
   CONTACT_ENABLED?: string;
+  ADMIN_API_ENABLED?: string;
   FE_ORIGIN: string;
   TURNSTILE_SECRET_KEY: string;
 };
@@ -32,8 +33,8 @@ app.use("*", async (c, next) => {
 app.use("/api/*", (c, next) =>
   cors({
     origin: c.env.FE_ORIGIN,
-    allowMethods: ["GET", "POST", "OPTIONS"],
-    allowHeaders: ["Content-Type"],
+    allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["X-Request-Id"],
     maxAge: 600,
   })(c, next),
@@ -161,6 +162,129 @@ for (const path of [
     }
   });
 }
+for (const resource of [
+  "portfolios",
+  "histories",
+  "jobs",
+  "licenses",
+  "profiles",
+  "front_skills",
+  "back_skills",
+  "infra_skills",
+  "other_skills",
+]) {
+  for (const path of [`/api/v1/${resource}`, `/api/v1/${resource}/:id`]) {
+    app.get(path, async (c) => {
+      try {
+        const url = new URL(c.req.url);
+        return await c.env.INTERNAL.fetch(
+          `https://internal${url.pathname}${url.search}`,
+          { signal: AbortSignal.timeout(5000) },
+        );
+      } catch {
+        return c.json(
+          { error: { code: "UNAVAILABLE", message: "情報を取得できません。" } },
+          503,
+        );
+      }
+    });
+  }
+}
+
+async function forwardAdminRequest(c: Context<{ Bindings: Bindings }>) {
+  if (c.env.ADMIN_API_ENABLED !== "true")
+    return c.json(
+      { error: { code: "UNAVAILABLE", message: "管理APIは準備中です。" } },
+      503,
+    );
+  const origin = c.req.header("origin");
+  if (origin && origin !== c.env.FE_ORIGIN)
+    return c.json(
+      { error: { code: "FORBIDDEN", message: "許可されていない送信元です。" } },
+      403,
+    );
+  const method = c.req.method;
+  const hasBody = method === "POST" || method === "PATCH";
+  if (
+    hasBody &&
+    c.req.path === "/api/v1/auth/login" &&
+    !c.req.header("content-type")?.startsWith("application/json")
+  )
+    return c.json(
+      {
+        error: {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "JSONを送信してください。",
+        },
+      },
+      415,
+    );
+  try {
+    const url = new URL(c.req.url);
+    const headers = new Headers();
+    if (c.req.header("authorization"))
+      headers.set("Authorization", c.req.header("authorization") ?? "");
+    if (hasBody && c.req.header("content-type"))
+      headers.set("Content-Type", c.req.header("content-type") ?? "");
+    if (url.pathname === "/api/v1/auth/login")
+      headers.set("X-Client-IP", c.req.header("CF-Connecting-IP") ?? "unknown");
+    return await c.env.INTERNAL.fetch(
+      `https://internal${url.pathname}${url.search}`,
+      {
+        method,
+        headers,
+        body: hasBody ? await c.req.text() : undefined,
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+  } catch {
+    return c.json(
+      { error: { code: "UNAVAILABLE", message: "情報を処理できません。" } },
+      503,
+    );
+  }
+}
+
+app.use(
+  "/api/v1/auth/login",
+  bodyLimit({
+    maxSize: 2_000,
+    onError: (c) =>
+      c.json(
+        { error: { code: "TOO_LARGE", message: "入力が長すぎます。" } },
+        413,
+      ),
+  }),
+);
+app.use(
+  "/api/v1/admin/*",
+  bodyLimit({
+    maxSize: 512_000,
+    onError: (c) =>
+      c.json(
+        { error: { code: "TOO_LARGE", message: "入力が長すぎます。" } },
+        413,
+      ),
+  }),
+);
+app.post("/api/v1/auth/login", forwardAdminRequest);
+app.get("/api/v1/auth/validate", forwardAdminRequest);
+for (const resource of [
+  "portfolios",
+  "histories",
+  "jobs",
+  "licenses",
+  "profiles",
+  "front_skills",
+  "back_skills",
+  "infra_skills",
+  "other_skills",
+]) {
+  app.get(`/api/v1/admin/${resource}`, forwardAdminRequest);
+  app.get(`/api/v1/admin/${resource}/:id`, forwardAdminRequest);
+  app.post(`/api/v1/admin/${resource}`, forwardAdminRequest);
+  app.patch(`/api/v1/admin/${resource}/:id`, forwardAdminRequest);
+}
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((_error, c) => c.json({ error: "処理に失敗しました。" }, 500));
 export const worker = {
@@ -186,6 +310,31 @@ export const worker = {
         JSON.stringify({ stage: "contact-retention", status: "failed" }),
       );
       throw new Error("Contact retention cleanup failed");
+    }
+    if (env.ADMIN_API_ENABLED !== "true") return;
+    try {
+      const response = await env.INTERNAL.fetch(
+        "https://internal/internal/admin-auth/expire",
+        { method: "POST" },
+      );
+      if (!response.ok) throw new Error("Admin auth cleanup failed");
+      const result = (await response.json()) as {
+        sessions: number;
+        attempts: number;
+      };
+      console.info(
+        JSON.stringify({
+          stage: "admin-auth-retention",
+          status: "ok",
+          sessions: result.sessions,
+          attempts: result.attempts,
+        }),
+      );
+    } catch {
+      console.error(
+        JSON.stringify({ stage: "admin-auth-retention", status: "failed" }),
+      );
+      throw new Error("Admin auth cleanup failed");
     }
   },
 };
