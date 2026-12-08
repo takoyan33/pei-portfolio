@@ -72,11 +72,6 @@ export default function Home() {
         </div>
         <div className="about-profile-copy">
           <p className="eyebrow">About</p>
-          <h2>
-            成果物と一緒に、
-            <br />
-            考えたことを。
-          </h2>
           <ProfileIntro variant="home" />
           <a className="text-link" href="/about/">
             詳しいプロフィール

@@ -18,6 +18,7 @@
   --space-4: 32px;
   --space-5: 48px;
   --space-6: 64px;
+  --layout-max-width: 1160px;
   --green: #4485ff;
   --line: #d2e3ff;
   --muted: #6f6f6f;
@@ -37,10 +38,6 @@ html {
 }
 body {
   margin: 0;
-}
-footer p {
-  font-size: 0.8rem;
-  color: var(--muted);
 }
 footer span {
   color: var(--muted);
@@ -79,7 +76,7 @@ a:hover {
   color: var(--green);
 }
 .shell {
-  max-width: 1160px;
+  max-width: var(--layout-max-width);
   margin-inline: auto;
   padding-inline: var(--space-4);
 }
@@ -87,9 +84,11 @@ a:hover {
   border-bottom: 1px solid var(--line);
 }
 .site-header-inner {
-  max-width: 1160px;
+  max-width: var(--layout-max-width);
   padding: 26px var(--space-4);
   margin-inline: auto;
+}
+.site-header-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -109,9 +108,37 @@ nav {
   font-size: 0.9rem;
 }
 nav .nav-contact {
-  border: 1px solid #aebfb3;
+  border: 1px solid var(--line);
   padding: 6px 20px;
   border-radius: 30px;
+}
+.menu-button {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 14px;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+.menu-icon::after {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 100%;
+  border-top: 2px solid currentColor;
+  content: "";
 }
 .hero {
   position: relative;
@@ -374,10 +401,6 @@ h3 {
   color: var(--muted);
   font-size: 0.8rem;
 }
-.about-profile-copy h3 {
-  margin: -8px 0 18px;
-  font-size: 1.35rem;
-}
 .social-links {
   display: flex;
   flex-wrap: wrap;
@@ -461,7 +484,7 @@ footer {
   border-top: 1px solid var(--line);
 }
 .site-footer-inner {
-  max-width: 1160px;
+  max-width: var(--layout-max-width);
   margin-inline: auto;
   padding: 32px;
   display: flex;
@@ -485,9 +508,6 @@ footer {
 }
 .skip-link:focus {
   top: 10px;
-}
-.contact-page {
-  max-width: 800px;
 }
 .contact-page h1,
 .prose h1,
@@ -573,7 +593,7 @@ label {
   font-size: 0.85rem;
 }
 .prose-wrap {
-  max-width: 1160px;
+  max-width: var(--layout-max-width);
   margin: auto;
 }
 .prose-wrap > h1,
@@ -795,13 +815,31 @@ label {
   }
 }
 /* 日本語ナビゲーションを狭い画面でも折り返して表示する */
-@media (max-width: 600px) {
-  .site-header-inner {
+@media (max-width: 767px) {
+  .site-header-content {
     flex-wrap: wrap;
-    gap: 12px;
   }
-  .site-header-inner nav {
-    flex-wrap: wrap;
-    gap: 12px;
+  .menu-button {
+    display: inline-flex;
+  }
+  .site-header-inner .site-nav {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .site-header-inner .site-nav.is-open {
+    display: flex;
+  }
+  .site-nav a,
+  .site-nav .nav-contact {
+    display: block;
+    padding: 10px 0;
+    border: 0;
+    border-radius: 0;
   }
 }

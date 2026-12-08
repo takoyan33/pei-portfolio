@@ -84,6 +84,9 @@ export default function BlogBrowser({
               ? "取得に失敗しました"
               : `全${feed.items.length}件`}
         </p>
+        {!compact && feed.syncedAt && (
+          <span className="muted">最終更新日 {dateLabel(feed.syncedAt)}</span>
+        )}
       </div>
       {error && <LoadError retry={() => setAttempt((n) => n + 1)} />}
       <div className={compact ? "" : "blog-layout"}>
@@ -101,9 +104,12 @@ export default function BlogBrowser({
                   {item.emoji || "Z"}
                 </span>
                 <div>
-                  <time dateTime={item.publishedAt}>
-                    {dateLabel(item.publishedAt)}
-                  </time>
+                  <div className="blog-card-meta">
+                    <time dateTime={item.publishedAt}>
+                      {dateLabel(item.publishedAt)}
+                    </time>
+                    <span className="blog-source-tag">Zenn</span>
+                  </div>
                   <div className={compact ? "blog-title-row" : undefined}>
                     {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
                     {item.likes !== undefined && (
@@ -165,6 +171,7 @@ export default function BlogBrowser({
                 {item.likes !== undefined && (
                   <span className="blog-likes">♡ {item.likes}</span>
                 )}
+                <span className="blog-source-tag">Zenn</span>
                 <span className="sr-only">別タブで開きます</span>
               </a>
             ))}

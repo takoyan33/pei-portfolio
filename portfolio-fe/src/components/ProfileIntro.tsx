@@ -30,7 +30,7 @@ export default function ProfileIntro({
 
   return (
     <div aria-busy={busy}>
-      {variant === "home" ? <h3>Pei</h3> : <h2>Pei（阿部 舜平）</h2>}
+      <h2>{variant === "home" ? "Pei" : "Pei（阿部 舜平）"}</h2>
       {busy && <p role="status">プロフィールを読み込み中…</p>}
       {error && <LoadError retry={() => setAttempt((n) => n + 1)} />}
       {!busy && !error && !profile && (
