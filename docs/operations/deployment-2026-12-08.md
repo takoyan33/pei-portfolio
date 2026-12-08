@@ -16,7 +16,7 @@
 | 制作実績 | 公開GET 1件。トップと詳細画面で三菱レンタカーの内容を確認 |
 | プロフィール | 公開GET 1件。トップで紹介文・趣味・好きな食べ物を確認 |
 | 経歴・職歴・資格 | 公開GET 3・6・8件。Aboutで経歴と資格の表示を確認 |
-| スキル | 公開GETはFrontend 7・Backend 6・Infra 4・Other 7件。トップのカード開閉、経験年数・説明文の改行表示、Enterキー操作を確認 |
+| スキル | 公開GETはFrontend 7・Backend 6・Infra 4・Other 7件。トップのカード開閉、経験年数・説明文の改行表示、Enterキー操作を確認。HTMLを開くとHTMLのみ182px、隣のCSSは閉じたまま76px。CSSを開くとHTMLは閉じ、CSSのみ159pxになった |
 | 管理API | 無効設定のためGETは503 `UNAVAILABLE` |
 | CORS | FEオリジンからの公開GETに許可Originを返す |
 
