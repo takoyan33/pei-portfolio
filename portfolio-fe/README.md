@@ -1,6 +1,6 @@
 # portfolio-fe
 
-VoidとReactで作品・技術記事を静的生成するフロントエンドです。問い合わせフォームだけをReact Islandとして動かします。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md)
+VoidとReactでページ枠を静的配信するフロントエンドです。制作実績・プロフィール・スキルはReact IslandからHonoの公開GET APIを取得し、技術記事はZennの同期データを表示します。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md)
 
 共通UIは[Storybook](../docs/development/storybook.md)で状態を確認できます。ルートから`./pnpm-local --dir portfolio-fe storybook`で起動します。
 
@@ -18,12 +18,13 @@ flowchart LR
   R[Reactページ・CSS] --> V
   V --> S[Cloudflare Static Assets]
   S --> B[ブラウザ]
+  B -->|公開GET /api/v1| A[別オリジンのHono API]
   B --> F[フォームIsland]
   F <-->|トークン取得| T[Turnstile]
-  F -->|JSON送信| A[別オリジンのBE]
+  F -->|JSON送信| A
 ```
 
-本文の閲覧は静的ファイルだけで成立します。フォームは入力エラー、送信中、成功、失敗を表示します。失敗時は入力を保持し、トークンを再取得します。現在の作品URLは固定Markdownルートです。
+ページ枠・記事は静的ファイルで配信し、制作実績・プロフィール・スキルはAPIの取得状態を表示します。フォームは入力エラー、送信中、成功、失敗を表示します。失敗時は入力を保持し、トークンを再取得します。[公開データの取得設計](../docs/frontend/設計書/api-v1-data.md)
 
 ## 使用ライブラリ
 
@@ -54,6 +55,8 @@ pnpm dev
 [http://localhost:5173](http://localhost:5173) を開きます。問い合わせを試すには [BEのセットアップ](../portfolio-be/README.md#セットアップ手順) と起動も必要です。
 
 このMacの専用環境では、リポジトリルートから `./pnpm-local --dir portfolio-fe dev` でも起動できます。
+
+公開GET v1をローカルで見る場合は、先に [BEのローカルD1マイグレーションとサンプル投入](../portfolio-be/README.md#公開get-v1のローカル確認) を行い、BEを起動します。MSWモードは同じ `/api/v1` パスに架空データを返します。本番D1とBEに新APIを反映するまでは、このFE変更を本番へデプロイしません。
 
 ### 本番データ参照モード
 

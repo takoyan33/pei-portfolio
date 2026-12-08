@@ -98,15 +98,15 @@ export default function AboutProfile() {
   const [careerLoaded, setCareerLoaded] = useState(false);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const history = useProfileData<TimelineItem[]>(
-    "/api/histories",
+    "/api/v1/histories",
     parseTimeline,
   );
   const career = useProfileData<TimelineItem[]>(
-    "/api/job",
+    "/api/v1/jobs",
     parseTimeline,
     careerLoaded,
   );
-  const licenses = useProfileData<License[]>("/api/licenses", parseLicenses);
+  const licenses = useProfileData<License[]>("/api/v1/licenses", parseLicenses);
   const panels = [history, career];
   return (
     <>

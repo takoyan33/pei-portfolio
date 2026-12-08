@@ -36,7 +36,7 @@ function scenario() {
 }
 export const handlers = [
   ...profileContactHandlers,
-  http.get("*/api/portfolios", async ({ request }) => {
+  http.get("*/api/v1/portfolios", async ({ request }) => {
     await delay(350);
     if (scenario() === "error")
       return HttpResponse.json(
@@ -59,7 +59,7 @@ export const handlers = [
       total: data.length,
     });
   }),
-  http.get("*/api/portfolios/:id", async ({ params }) => {
+  http.get("*/api/v1/portfolios/:id", async ({ params }) => {
     await delay(200);
     const item = examples.find((item) => item.id === params.id);
     return item

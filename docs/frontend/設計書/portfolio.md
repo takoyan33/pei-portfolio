@@ -1,5 +1,7 @@
 # 制作実績一覧画面 設計書
 
+> 現行実装の取得先は `/api/v1/portfolios` と `/api/v1/portfolios/:id` です。[D1 API移行設計](api-v1-data.md) を参照してください。以下の旧 `/api/portfolios` 記述は初期設計時の契約です。
+
 更新日: 2026-11-28 / 状態: ローカル実装済み・本番未反映
 
 参照: [画面仕様書/portfolio.md](../画面仕様書/portfolio.md)、[詳細画面仕様](../画面仕様書/portfolio-article.md)、[Home設計](home.md)、[FE開発規約](../../../portfolio-fe/CONTRIBUTING.md)

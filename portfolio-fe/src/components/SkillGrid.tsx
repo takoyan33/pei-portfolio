@@ -1,117 +1,108 @@
-type Skill = {
-  name: string;
-  icon: string;
-  rating: number;
-};
+import { useEffect, useState } from "react";
+import {
+  getSkills,
+  type PublicSkill,
+  type SkillResource,
+  skillResources,
+} from "../lib/skills";
 
 type SkillGroup = {
-  label: string;
-  skills: Skill[];
+  resource: SkillResource;
+  skills: PublicSkill[];
+  error: boolean;
 };
-
-const skillGroups: SkillGroup[] = [
-  {
-    label: "Frontend",
-    skills: [
-      { name: "HTML", icon: "front/html5.svg", rating: 4 },
-      { name: "CSS(SCSS)", icon: "front/css3.svg", rating: 4 },
-      { name: "JavaScript", icon: "front/javascript.svg", rating: 3 },
-      { name: "TypeScript", icon: "front/typescript.svg", rating: 4 },
-      { name: "React/Next.js", icon: "front/react.svg", rating: 4 },
-      { name: "Vue.js/Nuxt.js", icon: "front/vuejs.svg", rating: 2 },
-      { name: "WordPress", icon: "front/wordpress.svg", rating: 3 },
-    ],
-  },
-  {
-    label: "Backend",
-    skills: [
-      { name: "Firebase", icon: "back/firebase.svg", rating: 4 },
-      { name: "Ruby", icon: "back/ruby.svg", rating: 3 },
-      { name: "PHP", icon: "back/php.svg", rating: 2 },
-      { name: "Prisma", icon: "back/prisma.svg", rating: 3 },
-      { name: "Hono", icon: "back/hono.svg", rating: 2 },
-      { name: "Neon", icon: "back/neon.svg", rating: 3 },
-    ],
-  },
-  {
-    label: "Infra",
-    skills: [
-      { name: "AWS", icon: "infra/aws.svg", rating: 4 },
-      { name: "Vercel", icon: "infra/vercel.svg", rating: 4 },
-      { name: "Render", icon: "infra/server.svg", rating: 4 },
-      { name: "Cloudflare", icon: "infra/cloudflare.svg", rating: 2 },
-    ],
-  },
-  {
-    label: "Other",
-    skills: [
-      { name: "Figma", icon: "other/figma.svg", rating: 3 },
-      { name: "Github", icon: "other/github.svg", rating: 3 },
-      { name: "Adobe", icon: "other/adobe.svg", rating: 3 },
-      { name: "Bitbucket", icon: "other/bitbucket.svg", rating: 2 },
-      { name: "Docker", icon: "other/docker.svg", rating: 2 },
-      { name: "Cursor", icon: "other/cursor.svg", rating: 3 },
-      { name: "Claude Code", icon: "other/claude.svg", rating: 2 },
-    ],
-  },
-];
 
 const iconBase = "https://to-you-design.vercel.app/images/skill/";
 
 export default function SkillGrid() {
+  const [groups, setGroups] = useState<SkillGroup[] | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [openSkill, setOpenSkill] = useState<string | null>(null);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    setBusy(true);
+    Promise.allSettled(
+      skillResources.map((resource) => getSkills(resource, controller.signal)),
+    ).then((results) => {
+      if (controller.signal.aborted) return;
+      setGroups(
+        skillResources.map((resource, index) => ({
+          resource,
+          skills:
+            results[index].status === "fulfilled" ? results[index].value : [],
+          error: results[index].status === "rejected",
+        })),
+      );
+      setBusy(false);
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
   return (
-    <div className="skill-groups">
-      {skillGroups.map((group) => (
-        <section className="skill-group" key={group.label}>
-          <h3>{group.label}</h3>
-          <div className="skill-grid">
-            {group.skills.map((skill) => (
-              <article className="skill-card" key={skill.name}>
-                <button
-                  className="skill-card-toggle"
-                  type="button"
-                  aria-expanded={openSkill === skill.name}
-                  onClick={() =>
-                    setOpenSkill(openSkill === skill.name ? null : skill.name)
-                  }
-                >
-                  <img
-                    className="skill-icon"
-                    src={`${iconBase}${skill.icon}`}
-                    alt=""
-                    width="40"
-                    height="40"
-                    loading="lazy"
-                  />
-                  <span>
-                    <strong>{skill.name}</strong>
-                    <span
-                      className="skill-rating"
-                      role="img"
-                      aria-label={`${skill.rating} / 4`}
-                    >
-                      {"★".repeat(skill.rating)}
-                      <span>{"★".repeat(4 - skill.rating)}</span>
+    <div className="skill-groups" aria-busy={busy}>
+      {busy && <p role="status">スキルを読み込み中…</p>}
+      {(groups ?? []).map((group) => (
+        <section className="skill-group" key={group.resource.path}>
+          <h3>{group.resource.label}</h3>
+          {group.error ? (
+            <div className="content-state" role="alert">
+              <p>読み込めませんでした。</p>
+              <button
+                className="button button-outline"
+                type="button"
+                onClick={() => setAttempt((value) => value + 1)}
+              >
+                再試行
+              </button>
+            </div>
+          ) : group.skills.length === 0 ? (
+            <p className="content-state">公開中のスキルはありません。</p>
+          ) : (
+            <div className="skill-grid">
+              {group.skills.map((skill) => (
+                <article className="skill-card" key={skill.id}>
+                  <button
+                    className="skill-card-toggle"
+                    type="button"
+                    aria-expanded={openSkill === skill.id}
+                    onClick={() =>
+                      setOpenSkill(openSkill === skill.id ? null : skill.id)
+                    }
+                  >
+                    <img
+                      className="skill-icon"
+                      src={`${iconBase}${skill.icon}`}
+                      alt=""
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                    />
+                    <span>
+                      <strong>{skill.name}</strong>
+                      <span
+                        className="skill-rating"
+                        role="img"
+                        aria-label={`${skill.rating} / 4`}
+                      >
+                        {"★".repeat(skill.rating)}
+                        <span>{"★".repeat(4 - skill.rating)}</span>
+                      </span>
                     </span>
-                  </span>
-                  <span className="skill-expand-icon" aria-hidden="true">
-                    {openSkill === skill.name ? "−" : "+"}
-                  </span>
-                </button>
-                {openSkill === skill.name && (
-                  <p className="skill-detail">
-                    {skill.name} / 評価 {skill.rating} / 4
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
+                    <span className="skill-expand-icon" aria-hidden="true">
+                      {openSkill === skill.id ? "−" : "+"}
+                    </span>
+                  </button>
+                  {openSkill === skill.id && (
+                    <p className="skill-detail">{skill.description}</p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </div>
   );
 }
-
-import { useState } from "react";

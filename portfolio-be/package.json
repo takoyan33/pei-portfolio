@@ -10,6 +10,7 @@
     "check": "biome check --error-on-warnings .",
     "format": "biome check --write .",
     "test": "vitest run",
+    "test:api": "vitest run tests/v1-public.test.ts tests/portfolios.test.ts tests/profile.test.ts tests/contact.test.ts",
     "build": "cf deploy --dry-run && cf deploy --prebuilt --dry-run --worker pei-portfolio-internal && node scripts/check-network.mjs",
     "deploy": "pnpm run build && cf deploy --prebuilt --worker pei-portfolio-internal && cf deploy --prebuilt && cf workers triggers deploy --prebuilt"
   },

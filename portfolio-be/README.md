@@ -37,7 +37,7 @@ GatewayはDB Bindingを持ちません。内部Workerは問い合わせの冪等
 
 ## 公開GET v1のローカル確認
 
-旧[Rails API](https://github.com/takoyan33/next-portfolio-backend-posgre)の9リソースについて、一覧・詳細のGETをHonoへ移しました。URLは `/api/v1/portfolios`、`/api/v1/histories`、`/api/v1/jobs`、`/api/v1/licenses`、`/api/v1/profiles`、`/api/v1/front_skills`、`/api/v1/back_skills`、`/api/v1/infra_skills`、`/api/v1/other_skills` と、各 `/:id` です。公開済みの行だけを返し、一覧は `{items,total}` です。旧Railsの数値ID・`{status,data}`形式は現行D1に合わせて変更しています。既存の `/api/...` はFE移行まで使用できます。ブログはZenn連携のままです。
+旧[Rails API](https://github.com/takoyan33/next-portfolio-backend-posgre)の9リソースについて、一覧・詳細のGETをHonoへ移しました。URLは `/api/v1/portfolios`、`/api/v1/histories`、`/api/v1/jobs`、`/api/v1/licenses`、`/api/v1/profiles`、`/api/v1/front_skills`、`/api/v1/back_skills`、`/api/v1/infra_skills`、`/api/v1/other_skills` と、各 `/:id` です。公開済みの行だけを返し、一覧は `{items,total}` です。旧Railsの数値ID・`{status,data}`形式は現行D1に合わせて変更しています。FEは `/api/v1` を参照します。ブログはZenn連携のままです。
 
 ローカルD1へ `0007_content_read.sql` を適用し、架空の表示確認データを投入します。サンプルSQLは本番用マイグレーションに含まれません。`portfolio-be/` 内から実行してください。
 
@@ -48,7 +48,7 @@ bash scripts/seed-local-v1.sh
 pnpm dev
 ```
 
-`seed-local-v1.sh` はローカルD1ファイルを1件だけ検出して投入します。`sqlite3` コマンドが必要で、同じIDへの再投入はスキップします。本番D1には接続しません。例: `http://localhost:8787/api/v1/front_skills`、`http://localhost:8787/api/v1/portfolios/sample-v1-portfolio`。プロフィールとスキルのFE表示はまだ静的データで、今回のGETはAPI確認用です。本番D1マイグレーション・デプロイは未実施です。
+`seed-local-v1.sh` はローカルD1ファイルを1件だけ検出して投入します。`sqlite3` コマンドが必要で、同じIDへの再投入はスキップします。本番D1には接続しません。例: `http://localhost:8787/api/v1/front_skills`、`http://localhost:8787/api/v1/portfolios/sample-v1-portfolio`。プロフィールとスキルもFEから公開GETで表示します。本番D1マイグレーション・デプロイは未実施です。
 
 ## セットアップ手順
 
@@ -123,10 +123,11 @@ pnpm format
 pnpm typecheck
 pnpm check
 pnpm test
+pnpm test:api
 pnpm build
 ```
 
-`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。モックを使った単体テストと、ローカルD1への保存確認は別々に実施します。
+`pnpm test:api` は公開GET v1、制作実績、プロフィール、問い合わせのAPIテストを実行します。公開GET v1のテストはインメモリSQLiteにマイグレーションとサンプルSQLを適用して検証します。PRとmainのCIでも専用ステップとして実行します。`pnpm build` は両Workerのdry-runとビルド出力のネットワーク設定検査です。公開は行いません。テスト用SQLite・モックと、CloudflareローカルD1への保存確認は別々に実施します。
 
 ## 本番への再公開
 

@@ -1,15 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("void/env", () => ({
+  env: { VITE_API_BASE_URL: "https://api.example", VITE_ENABLE_MSW: "false" },
+}));
+
 import SkillGrid from "../src/components/SkillGrid";
 
 describe("SkillGrid", () => {
-  it("renders individual skills as expandable controls", () => {
+  it("API取得前は読み込み状態を示す", () => {
     const html = renderToStaticMarkup(<SkillGrid />);
-    expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain(">HTML</strong>");
-    expect(html).toContain(">CSS(SCSS)</strong>");
-    expect(html).toContain('class="skill-expand-icon"');
-    expect(html).toContain(">+</span>");
-    expect((html.match(/class="skill-card-toggle"/g) ?? []).length).toBe(24);
+    expect(html).toContain("スキルを読み込み中");
+    expect(html).toContain('aria-busy="true"');
   });
 });

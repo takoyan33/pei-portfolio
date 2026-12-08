@@ -1,5 +1,7 @@
 # Home画面 設計書
 
+> 現行実装のAPI取得先と状態設計は [公開コンテンツのD1 API移行設計](api-v1-data.md) を優先します。以下には初期構築時の設計判断も残しています。
+
 作成日: 2026-11-27 / 状態: 実装前の設計
 
 参照: [画面仕様書/home.md](../画面仕様書/home.md)、[画面構成図](../画面仕様書/drawio/home.drawio)、[既存データフロー](../画面仕様書/mermaid/home.mmd)、[FE開発規約](../../../portfolio-fe/CONTRIBUTING.md)

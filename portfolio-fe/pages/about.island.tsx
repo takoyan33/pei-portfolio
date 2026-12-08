@@ -1,8 +1,9 @@
 import AboutProfile from "../src/components/AboutProfile" with {
   island: "load",
 };
-import { profile } from "../src/lib/profile";
-import { site } from "../src/lib/site";
+import ProfileIntro from "../src/components/ProfileIntro" with {
+  island: "load",
+};
 export default function About() {
   return (
     <section className="shell section collection-page">
@@ -16,28 +17,7 @@ export default function About() {
       <p className="eyebrow">つくる。その理由も、残す。</p>
       <h1>プロフィール</h1>
       <div className="profile-introduction">
-        <h2>{profile.name}</h2>
-        <p>{profile.introduction}</p>
-        <p className="muted">{profile.description}</p>
-        <dl className="profile-facts">
-          <div>
-            <dt>好きな食べ物</dt>
-            <dd>豚丼、山岡家のラーメン🍜</dd>
-          </div>
-          <div>
-            <dt>趣味</dt>
-            <dd>{profile.hobby}</dd>
-          </div>
-          <div>
-            <dt>資格</dt>
-            <dd>{profile.license}</dd>
-          </div>
-        </dl>
-        {site.github && (
-          <a className="text-link" href={site.github}>
-            GitHubでコードを見る
-          </a>
-        )}
+        <ProfileIntro variant="about" />
       </div>
       <AboutProfile />
       <div className="profile-cta">

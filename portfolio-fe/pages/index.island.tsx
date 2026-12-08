@@ -2,9 +2,11 @@ import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
+import ProfileIntro from "../src/components/ProfileIntro" with {
+  island: "load",
+};
 import SkillGrid from "../src/components/SkillGrid" with { island: "load" };
 import initial from "../src/data/zenn.json";
-import { profile } from "../src/lib/profile";
 import { site } from "../src/lib/site";
 export default function Home() {
   return (
@@ -75,21 +77,10 @@ export default function Home() {
             <br />
             考えたことを。
           </h2>
-          <h3>{profile.name.replace("（阿部 舜平）", "")}</h3>
-          <p>{profile.introduction}</p>
-          <p className="muted">{profile.description}</p>
-          <p className="muted">{profile.philosophy}</p>
-          <p className="muted">
-            趣味: {profile.hobby} / 資格: {profile.license}
-          </p>
+          <ProfileIntro variant="home" />
           <a className="text-link" href="/about/">
             詳しいプロフィール
           </a>
-          <div className="tags">
-            <span>TypeScript</span>
-            <span>React</span>
-            <span>Cloudflare</span>
-          </div>
           <nav className="social-links" aria-label="SNSリンク">
             {site.github && (
               <a href={site.github}>
