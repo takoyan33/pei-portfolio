@@ -1,6 +1,6 @@
 # Hono コンテンツ API v1 設計書
 
-状態: **公開GET・認証・管理HTTPルートをローカル実装済み**。2026-12-08 時点。提供された「To You Design API」一覧と[旧Rails APIリポジトリ](https://github.com/takoyan33/next-portfolio-backend-posgre)を参考にした。本番D1の変更とデプロイは行っていない。管理APIは本番初期設定で無効。[管理認証・ER図](auth-admin-erd.md)も参照。
+状態: **公開GETを本番反映済み。認証・管理HTTPルートは本番で無効**。2026-12-08 時点。提供された「To You Design API」一覧と[旧Rails APIリポジトリ](https://github.com/takoyan33/next-portfolio-backend-posgre)を参考にした。本番D1に0007～0009を適用し、FE・BEをデプロイした。[本番反映記録](../operations/deployment-2026-12-08.md)と[管理認証・ER図](auth-admin-erd.md)も参照。
 
 各操作のリクエスト・レスポンス・認証条件は [OpenAPI 3.0.1 定義](openapi-v1.json) に記載する。公開GETの18操作と管理GET・POST・PATCHの36操作、認証2操作をHTTPとして実装済み。管理D1処理は [`content-admin.ts`](../../portfolio-be/src/services/content-admin.ts) を使用する。
 

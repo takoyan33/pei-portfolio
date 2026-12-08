@@ -1,6 +1,6 @@
 # portfolio-be
 
-公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。今回の構成変更は本番未反映です。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md)
+公開Hono Gatewayで問い合わせを検証し、Service Binding経由の非公開WorkerからD1に保存するバックエンドです。2026-12-08に本番反映し、公開GETを確認しました。[開発規約](CONTRIBUTING.md) / [全体構成](../docs/operations/cloudflare.md) / [反映記録](../docs/operations/deployment-2026-12-08.md)
 
 ## 本番URL
 
@@ -82,7 +82,7 @@ pnpm dev
 
 制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1、管理GET・POST・PATCH、管理者ログイン・トークン検証を追加しました。[API v1設計書](../docs/backend/api-v1-design.md)、[ER図と認証設計](../docs/backend/auth-admin-erd.md)、[OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。以下は既存の基本APIです。
 
-管理用の一覧・詳細・作成・部分更新は9リソース分を用意し、非公開WorkerがBearerトークンと管理者の有効状態を確認してからD1を操作します。認証用D1テーブルは`0008_admin_auth.sql`で追加します。`ADMIN_API_ENABLED`は開発時に`true`、本番では`false`が初期値です。mainから自動デプロイされても、本番D1へ0008を適用して管理者登録を終えるまでは管理APIと認証情報の日次整理が動きません。
+管理用の一覧・詳細・作成・部分更新は9リソース分を用意し、非公開WorkerがBearerトークンと管理者の有効状態を確認してからD1を操作します。認証用D1テーブルは`0008_admin_auth.sql`で追加済みです。`ADMIN_API_ENABLED`は開発時に`true`、本番では`false`です。本番D1への0008適用後も、管理者は未登録で管理APIと認証情報の日次整理は無効のままです。
 
 ### 管理者のローカル初期登録
 
@@ -174,7 +174,7 @@ pnpm exec cf deploy --secrets-file .env.secrets.production
 
 ブログはZenn RSSを同期して一覧表示、制作実績はD1の公開データをGET APIから取得します。自由な本文はMarkdown／テキスト対応です。
 
-[MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。新画面・APIはローカル実装済みで、本番反映は未実施です。
+[MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。公開GETと画面の本番確認結果は[反映記録](../docs/operations/deployment-2026-12-08.md)に記載しています。
 
 ## About・Contactの追加（2026-11-30）
 

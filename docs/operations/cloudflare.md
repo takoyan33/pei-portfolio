@@ -1,6 +1,6 @@
 # Cloudflare構成とFE・BEの役割
 
-> 2026-12-02: 公開Gateway→Service Binding→非公開D1 Workerの構成をローカル実装しました。本番は未反映です。今回のコード・移行手順は [ネットワーク設計](cloudflare-network-resilience-plan.md) を参照してください。以下の従来構成と区別してください。
+> 2026-12-08: 公開Gateway→Service Binding→非公開D1 Workerの構成を本番反映しました。[本番反映記録](deployment-2026-12-08.md)と[ネットワーク設計](cloudflare-network-resilience-plan.md)を参照してください。以下の従来構成と区別してください。
 
 このドキュメントは、2026年11月27日にセットアップした本リポジトリの実装と公開環境を説明します。
 

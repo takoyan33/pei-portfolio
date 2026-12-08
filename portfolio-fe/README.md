@@ -56,7 +56,7 @@ pnpm dev
 
 このMacの専用環境では、リポジトリルートから `./pnpm-local --dir portfolio-fe dev` でも起動できます。
 
-公開GET v1をローカルで見る場合は、先に [BEのローカルD1マイグレーションとサンプル投入](../portfolio-be/README.md#公開get-v1のローカル確認) を行い、BEを起動します。MSWモードは同じ `/api/v1` パスに架空データを返します。本番D1とBEに新APIを反映するまでは、このFE変更を本番へデプロイしません。
+公開GET v1をローカルで見る場合は、先に [BEのローカルD1マイグレーションとサンプル投入](../portfolio-be/README.md#公開get-v1のローカル確認) を行い、BEを起動します。MSWモードは同じ `/api/v1` パスに架空データを返します。本番は2026-12-08に反映しました。[読取確認](../docs/operations/deployment-2026-12-08.md)を参照してください。
 
 ### 本番データ参照モード
 
@@ -125,7 +125,7 @@ GitHub Actionsはmainの検証成功後にBE・FEを公開します（Cloudflare
 
 ブログはZenn RSSを同期して一覧表示、制作実績はD1の公開データをGET APIから取得します。自由な本文はMarkdown／テキスト対応です。
 
-[MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。新画面・APIはローカル実装済みで、本番反映は未実施です。
+[MSWの起動・Zenn同期・ローカルD1登録手順](../docs/frontend/content-development.md)を参照してください。公開GETの本番反映と確認結果は[本番反映記録](../docs/operations/deployment-2026-12-08.md)に記載しています。
 
 ## About・Contactの追加（2026-11-30）
 
@@ -133,4 +133,4 @@ GitHub Actionsはmainの検証成功後にBE・FEを公開します（Cloudflare
 
 ## 問い合わせの再送（2026-12-02）
 
-確認時にUUIDの `submissionId` を生成します。同じ内容の手動再送はIDを維持し、Turnstileのみ取り直します。入力・IDは画面内メモリで保持し、再読込すると消えます。POSTは自動再送しません。本番反映は未実施です。[無料枠構成・移行手順](../docs/operations/cloudflare-network-resilience-plan.md)
+確認時にUUIDの `submissionId` を生成します。同じ内容の手動再送はIDを維持し、Turnstileのみ取り直します。入力・IDは画面内メモリで保持し、再読込すると消えます。POSTは自動再送しません。コードは本番反映済みですが、今回の確認では本番送信を行っていません。[反映記録](../docs/operations/deployment-2026-12-08.md)

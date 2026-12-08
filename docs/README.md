@@ -7,6 +7,6 @@
 | [design](design/design-concept.md) | デザインコンセプトと[デザインハーネス](design/design-harness.md) |
 | [development](development/development-flow.md) | 要件からPRまでの開発フロー、[PRの脆弱性検知](development/security-ci.md)、[Storybook](development/storybook.md) |
 | [frontend](frontend/設計書/home.md) | 画面仕様書・設計書・コンテンツ開発手順 |
-| [operations](operations/cloudflare.md) | Cloudflare構成・耐障害性・ログ |
+| [operations](operations/cloudflare.md) | Cloudflare構成・耐障害性・ログ・[本番反映記録](operations/deployment-2026-12-08.md) |
 
 画面別の詳細は `frontend/画面仕様書/` と `frontend/設計書/` を参照してください。Codexの実行ルールは [`.codex`](../.codex/README.md) にあります。

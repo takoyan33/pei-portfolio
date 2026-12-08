@@ -3,7 +3,7 @@
   "info": {
     "title": "Pei Portfolio Hono Content API",
     "version": "1.0.0",
-    "description": "公開GET、管理GET・POST・PATCH、管理者ログイン・トークン検証をローカル実装済み。本番D1への適用とデプロイは未実施。現行D1の文字列IDを基準とする。"
+    "description": "公開GETを本番反映済み。管理GET・POST・PATCH、管理者ログイン・トークン検証はローカル実装済みで、本番では無効。現行D1の文字列IDを基準とする。"
   },
   "paths": {
     "/api/v1/auth/login": {
