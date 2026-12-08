@@ -20,17 +20,6 @@ export default function About() {
         <ProfileIntro variant="about" />
       </div>
       <AboutProfile />
-      <div className="profile-cta">
-        <h2>制作の背景も、覗いてみてください。</h2>
-        <div className="form-actions">
-          <a className="button button-primary" href="/portfolio/">
-            制作実績を見る
-          </a>
-          <a className="button button-outline" href="/contact/">
-            お問い合わせ
-          </a>
-        </div>
-      </div>
     </section>
   );
 }
