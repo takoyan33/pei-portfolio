@@ -23,7 +23,7 @@
 | ユーザー操作への配慮 | 問い合わせは入力→確認→完了の3段階。送信失敗時は画面内に入力を保持 | [問い合わせ仕様](docs/frontend/画面仕様書/contact.md) / [ContactForm](portfolio-fe/src/components/ContactForm.tsx) |
 | API・データ整合性 | FE・BE双方で入力を検証。同じ受付IDの再送で二重保存を防止 | [公開API](portfolio-be/src/index.ts) / [内部Worker](portfolio-be/src/internal.ts) |
 | 公開範囲と権限 | 公開GatewayからDB権限を分離し、管理操作はD1のセッションで認証 | [ネットワーク設計・耐障害性](docs/operations/cloudflare-network-resilience-plan.md) / [管理認証・ER図](docs/backend/auth-admin-erd.md) |
-| テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCI | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) |
+| テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCIとPRの脆弱性検知 | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) / [脆弱性検知CI](docs/development/security-ci.md) |
 | 開発ハーネス | 要件カード、仕様書、評価チェック、PRテンプレートで変更を追跡 | [ハーネス開発フロー](docs/development/development-flow.md) / [.codex](.codex/README.md) |
 | 運用への配慮 | 個人情報をアプリログへ出さず、受付停止・移行・復旧手順を文書化 | [運用・復旧手順](docs/operations/cloudflare-network-resilience-plan.md#4-ログと運用) |
 

@@ -5,7 +5,7 @@
 | [architecture](architecture/technology-decisions.md) | 技術選定と構成上の判断 |
 | [backend](backend/api-v1-design.md) | D1保存を前提としたHonoコンテンツAPI v1の設計案 |
 | [design](design/design-concept.md) | デザインコンセプトと[デザインハーネス](design/design-harness.md) |
-| [development](development/development-flow.md) | 要件からPRまでの開発フローと[Storybook](development/storybook.md) |
+| [development](development/development-flow.md) | 要件からPRまでの開発フロー、[PRの脆弱性検知](development/security-ci.md)、[Storybook](development/storybook.md) |
 | [frontend](frontend/設計書/home.md) | 画面仕様書・設計書・コンテンツ開発手順 |
 | [operations](operations/cloudflare.md) | Cloudflare構成・耐障害性・ログ |
 
