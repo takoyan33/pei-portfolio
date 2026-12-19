@@ -8,6 +8,10 @@
 
 参照元の [作品ページ](https://to-you-design.vercel.app/portfolios/7) を基に、ID `7`、公開日 `2025-01-11` の作品をD1へ登録する。一覧にはタイトル、概要、技術タグ、代表画像を表示し、詳細本文はMarkdownで概要・機能・制作のポイント・制作期間・技術・リンク・参照元の画像を掲載する。既存のID `6` は維持する。画像URLは参照元の公開パスを使用し、取得失敗時は既存の画像フォールバックに従う。本番D1への適用はデプロイ作業として別途確認する。
 
+## 旧作品 ID 1〜6 の移行
+
+[旧ポートフォリオ](https://to-you-design.vercel.app/portfolios)と[旧バックエンドの公開シード](https://github.com/takoyan33/next-portfolio-backend-posgre/blob/main/db/seeds.rb)の確認済み情報から、ID `1`〜`5` をD1に登録する。ID `6` は既存の公開行を維持する。各作品にはタイトル、日付、タグ、代表画像、概要、機能、制作のポイント、期間、技術、公開リンクをMarkdown本文で用意する。ID `2` の旧詳細URLは404のため、本文は公開シードを根拠とし、旧シードの不正日付 `2024-02-31` は旧一覧の表示日 `2024/03/02` に正規化する。元ページの情報を超える担当範囲や成果は加えない。
+
 参照: [画面仕様書/portfolio.md](../画面仕様書/portfolio.md)、[詳細画面仕様](../画面仕様書/portfolio-article.md)、[Home設計](home.md)、[FE開発規約](../../../portfolio-fe/CONTRIBUTING.md)
 
 ## 1. 目的・URL方針
