@@ -135,7 +135,7 @@ nav .nav-contact {
 }
 .menu-icon::after {
   position: absolute;
-  top: 5px;
+  top: 6px;
   left: 0;
   width: 100%;
   border-top: 2px solid currentColor;
