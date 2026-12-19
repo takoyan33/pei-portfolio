@@ -120,7 +120,6 @@ export default function PortfolioBrowser({
                   担当：{item.responsibilities.join(" / ")}
                 </p>
               )}
-              {!compact && <span className="text-link">制作の背景を読む</span>}
             </div>
           </a>
         ))}
