@@ -1,8 +1,11 @@
+import content from "virtual:work-content";
+import Markdown from "react-markdown";
 import entries from "../data/work-seo.json";
-import PortfolioArticle from "./PortfolioArticle" with { island: "load" };
+import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
 
 export default function WorkPage({ id }: { id: string }) {
   const entry = entries[id as keyof typeof entries];
+  const work = content[id];
   return (
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
@@ -23,7 +26,25 @@ export default function WorkPage({ id }: { id: string }) {
           <p>{entry.description}</p>
         </header>
       )}
-      <PortfolioArticle id={id} />
+      {work ? (
+        <article className="prose portfolio-article">
+          <time dateTime={work.date}>{dateLabel(work.date)}</time>
+          <div className="tags">
+            {work.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+          {work.content.format === "markdown" ? (
+            <Markdown skipHtml urlTransform={safeUrl}>
+              {withoutLeadingTitle(work.content.body)}
+            </Markdown>
+          ) : (
+            <div className="plain-content">{work.content.body}</div>
+          )}
+        </article>
+      ) : (
+        <p className="content-state">制作実績が見つかりません。</p>
+      )}
     </section>
   );
 }

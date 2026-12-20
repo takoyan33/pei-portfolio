@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { PortfolioDetail } from "../lib/content";
 import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
 import { getPortfolio } from "../lib/content-api";
+import { workUrl } from "../lib/work-seo";
 import { MockNotice } from "./ContentState";
 
 const Markdown = lazy(() => import("react-markdown"));
@@ -18,6 +19,10 @@ export default function PortfolioArticle({ id }: { id?: string }) {
     setError("");
     if (ids.length !== 1 || !/^[a-z0-9-]{1,100}$/.test(ids[0])) {
       setError("制作実績が見つかりません。");
+      return;
+    }
+    if (!id && workUrl(ids[0]).startsWith("/portfolio/works/")) {
+      window.location.replace(workUrl(ids[0]));
       return;
     }
     getPortfolio(ids[0], controller.signal)

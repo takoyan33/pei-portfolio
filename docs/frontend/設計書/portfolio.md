@@ -204,3 +204,9 @@ JS無効時はAPI記事を表示できない旨を案内する。SEO上は本文
 - `0017_portfolio_presentation.sql` で既存8件の本文と技術タグを整理し、画像URLを `/images/portfolio/` に変更する。
 - `/portfolio/works/{id}/` は作品ごとのタイトル、説明、canonical、OGP画像を静的生成する。既存の `/portfolio/detail/?id=...` も利用できる。
 - OGP画像は `public/images/og/` の1200×630 PNGを配信する。新規作品を静的ページに追加する際は `work-seo.json`、ページ、OGP画像を更新して再ビルドする。
+
+## 作品本文の静的生成
+
+- ビルド時に公開APIから作品一覧と本文を取得し、作品ページのHTMLにMarkdownを描画する。閲覧時に本文APIを呼ばない。
+- API取得に失敗した場合は `src/data/work-content.json` の公開スナップショットを使用する。更新内容の公開には再ビルドとデプロイが必要。
+- 既存のクエリ形式の詳細URLは、静的ページがある作品を対応する作品URLへ転送する。
