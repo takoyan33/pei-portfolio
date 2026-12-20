@@ -38,5 +38,10 @@
     "title": "ECサイトのAPI",
     "description": "HonoとBunを使った小規模ECサイト向けREST API。Cloudflare WorkersとD1で運用しています。",
     "image": "/images/portfolio/portfolio_top8.png"
+  },
+  "9": {
+    "title": "新ポートフォリオサイト",
+    "description": "制作実績、プロフィール、技術記事を紹介するポートフォリオサイトです。",
+    "image": "/images/portfolio/new-portfolio.svg"
   }
 }
