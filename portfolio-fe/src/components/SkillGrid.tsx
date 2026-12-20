@@ -13,6 +13,7 @@ type SkillGroup = {
 };
 
 const iconBase = "https://to-you-design.vercel.app/images/skill/";
+const localIcons = new Set(["front/void.svg", "other/codex.svg"]);
 
 export default function SkillGrid() {
   const [groups, setGroups] = useState<SkillGroup[] | null>(null);
@@ -73,7 +74,11 @@ export default function SkillGrid() {
                   >
                     <img
                       className="skill-icon"
-                      src={`${iconBase}${skill.icon}`}
+                      src={
+                        localIcons.has(skill.icon)
+                          ? `/images/skill/${skill.icon}`
+                          : `${iconBase}${skill.icon}`
+                      }
                       alt=""
                       width="40"
                       height="40"

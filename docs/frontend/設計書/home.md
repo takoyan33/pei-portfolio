@@ -119,6 +119,8 @@ PC（768px以上）                   SP（768px未満）
 
 ### Skill
 
+- VoidはFrontend、CodexはOtherに表示する。両方のアイコンはFEの `public/images/skill/` から配信する。評価と説明文はD1の登録値を使用する。
+
 - Frontend / Backend / Infra / Otherの4分類。
 - 実装ではFrontend / Backend / Infra / Otherを常時表示し、カテゴリ自体は開閉しない。
 - 各スキルカード（HTML、CSS(SCSS)など）は個別に開閉し、閉じた状態は「＋」、開いた状態は「−」で示す。
