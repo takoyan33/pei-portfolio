@@ -139,6 +139,15 @@ nav .nav-contact {
   flex: none;
   background: currentColor;
 }
+.menu-button[aria-expanded="true"] .menu-icon-line:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+.menu-button[aria-expanded="true"] .menu-icon-line:nth-child(2) {
+  visibility: hidden;
+}
+.menu-button[aria-expanded="true"] .menu-icon-line:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
 .hero {
   position: relative;
   padding-top: 92px;
