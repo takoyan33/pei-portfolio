@@ -126,20 +126,18 @@ nav .nav-contact {
   cursor: pointer;
 }
 .menu-icon {
-  position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   width: 20px;
-  height: 14px;
-  border-top: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
+  height: 16px;
 }
-.menu-icon::after {
-  position: absolute;
-  top: 6px;
-  left: 0;
+.menu-icon-line {
+  display: block;
   width: 100%;
-  border-top: 2px solid currentColor;
-  content: "";
+  height: 2px;
+  flex: none;
+  background: currentColor;
 }
 .hero {
   position: relative;

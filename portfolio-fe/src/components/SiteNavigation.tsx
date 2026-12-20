@@ -38,7 +38,11 @@ export default function SiteNavigation() {
         aria-controls="navigation"
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <span className="menu-icon" aria-hidden="true" />
+        <span className="menu-icon" aria-hidden="true">
+          <span className="menu-icon-line" />
+          <span className="menu-icon-line" />
+          <span className="menu-icon-line" />
+        </span>
       </button>
       <nav
         id="navigation"
