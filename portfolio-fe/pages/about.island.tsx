@@ -1,9 +1,8 @@
 import AboutProfile from "../src/components/AboutProfile" with {
   island: "load",
 };
-import ProfileIntro from "../src/components/ProfileIntro" with {
-  island: "load",
-};
+import ProfileIntro from "../src/components/ProfileIntro";
+import publicContent from "virtual:public-content";
 export default function About() {
   return (
     <section className="shell section collection-page">
@@ -17,9 +16,16 @@ export default function About() {
       <p className="eyebrow">つくる。その理由も、残す。</p>
       <h1>プロフィール</h1>
       <div className="profile-introduction">
-        <ProfileIntro variant="about" />
+        <ProfileIntro
+          variant="about"
+          profile={publicContent.profiles.items[0]}
+        />
       </div>
-      <AboutProfile />
+      <AboutProfile
+        history={publicContent.histories.items}
+        career={publicContent.jobs.items}
+        licenses={publicContent.licenses.items}
+      />
     </section>
   );
 }

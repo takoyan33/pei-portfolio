@@ -1,19 +1,15 @@
 import { useEffect, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
-import { getPortfolios } from "../lib/content-api";
 import { workUrl } from "../lib/work-seo";
-import { LoadError, MockNotice } from "./ContentState";
 export default function PortfolioBrowser({
   compact = false,
+  items,
 }: {
   compact?: boolean;
+  items: Portfolio[];
 }) {
   const [order, setOrder] = useState("new");
-  const [items, setItems] = useState<Portfolio[] | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (compact) return;
     const sync = () => {
@@ -28,22 +24,11 @@ export default function PortfolioBrowser({
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, [compact]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setBusy(true);
-    setError(false);
-    getPortfolios(order, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setItems(data.items);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setBusy(false);
-      });
-    return () => controller.abort();
-  }, [order, attempt]);
+  const sorted = [...items].sort((a, b) =>
+    order === "old"
+      ? a.date.localeCompare(b.date)
+      : b.date.localeCompare(a.date),
+  );
   function change(value: string) {
     const url = new URL(window.location.href);
     if (value === "new") url.searchParams.delete("order");
@@ -53,15 +38,8 @@ export default function PortfolioBrowser({
   }
   return (
     <div className={compact ? "home-preview" : undefined}>
-      <MockNotice compact={compact} />
       <div className={compact ? "sr-only" : "collection-toolbar"}>
-        <p aria-live="polite">
-          {busy
-            ? "読み込み中…"
-            : error
-              ? "取得に失敗しました"
-              : `全${items?.length ?? 0}件`}
-        </p>
+        <p aria-live="polite">{`全${items.length}件`}</p>
         {!compact && (items?.length ?? 0) > 1 && (
           <label>
             並び順
@@ -72,17 +50,11 @@ export default function PortfolioBrowser({
           </label>
         )}
       </div>
-      {error && (
-        <>
-          <LoadError retry={() => setAttempt((n) => n + 1)} />
-          {items && <p>前回取得した内容を表示しています。</p>}
-        </>
-      )}
-      {!busy && !error && items?.length === 0 && (
+      {items.length === 0 && (
         <p className="content-state">制作物は準備中です。</p>
       )}
-      <div className="portfolio-grid" aria-busy={busy}>
-        {(compact ? items?.slice(0, 3) : items)?.map((item) => (
+      <div className="portfolio-grid">
+        {(compact ? sorted.slice(0, 3) : sorted).map((item) => (
           <a className="portfolio-card" href={workUrl(item.id)} key={item.id}>
             {!compact && (
               <div className="portfolio-image">
@@ -121,7 +93,6 @@ export default function PortfolioBrowser({
           </a>
         ))}
       </div>
-      <noscript>制作実績の取得にはJavaScriptを有効にしてください。</noscript>
     </div>
   );
 }

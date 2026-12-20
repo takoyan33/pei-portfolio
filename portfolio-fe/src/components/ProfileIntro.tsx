@@ -1,42 +1,17 @@
-import { useEffect, useState } from "react";
-import { getPublicProfile, type PublicProfile } from "../lib/public-profile";
-import { LoadError } from "./ContentState";
+import type { PublicProfile } from "../lib/public-profile";
 
 export default function ProfileIntro({
   variant,
+  profile,
 }: {
   variant: "home" | "about";
+  profile: PublicProfile | undefined;
 }) {
-  const [profile, setProfile] = useState<PublicProfile | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    setBusy(true);
-    setError(false);
-    getPublicProfile(controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setProfile(data);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setBusy(false);
-      });
-    return () => controller.abort();
-  }, [attempt]);
-
   return (
-    <div aria-busy={busy}>
+    <div>
       <h2>{variant === "home" ? "Pei" : "Pei（阿部 舜平）"}</h2>
-      {busy && <p role="status">プロフィールを読み込み中…</p>}
-      {error && <LoadError retry={() => setAttempt((n) => n + 1)} />}
-      {!busy && !error && !profile && (
-        <p className="content-state">プロフィールは準備中です。</p>
-      )}
-      {profile && !error && !busy && (
+      {!profile && <p className="content-state">プロフィールは準備中です。</p>}
+      {profile && (
         <>
           {profile.content
             .split(/\n{2,}/)

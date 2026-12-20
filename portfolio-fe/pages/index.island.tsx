@@ -2,12 +2,11 @@ import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
-import ProfileIntro from "../src/components/ProfileIntro" with {
-  island: "load",
-};
+import ProfileIntro from "../src/components/ProfileIntro";
 import SkillGrid from "../src/components/SkillGrid" with { island: "load" };
 import initial from "../src/data/zenn.json";
 import { site } from "../src/lib/site";
+import publicContent from "virtual:public-content";
 export default function Home() {
   return (
     <>
@@ -46,7 +45,10 @@ export default function Home() {
         </div>
         <div className="about-profile-copy">
           <p className="eyebrow">About</p>
-          <ProfileIntro variant="home" />
+          <ProfileIntro
+            variant="home"
+            profile={publicContent.profiles.items[0]}
+          />
           <a className="text-link" href="/about/">
             詳しいプロフィール
           </a>
@@ -96,7 +98,7 @@ export default function Home() {
             制作実績一覧を見る
           </a>
         </div>
-        <PortfolioBrowser compact />
+        <PortfolioBrowser compact items={publicContent.portfolios.items} />
       </section>
       <section className="notes-section">
         <div className="shell section home-content-section">
@@ -119,7 +121,7 @@ export default function Home() {
             <h2>Skill</h2>
           </div>
         </div>
-        <SkillGrid />
+        <SkillGrid skills={publicContent.skills.items} />
       </section>
       <section className="contact-banner shell">
         <p className="eyebrow">お問い合わせ</p>

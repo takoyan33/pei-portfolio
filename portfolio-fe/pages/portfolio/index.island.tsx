@@ -1,6 +1,7 @@
 import PortfolioBrowser from "../../src/components/PortfolioBrowser" with {
   island: "load",
 };
+import publicContent from "virtual:public-content";
 export default function Portfolio() {
   return (
     <section className="shell section collection-page">
@@ -16,7 +17,7 @@ export default function Portfolio() {
       <p className="lead">
         課題と設計、実装の記録。つくったものと、その背景にある考えをまとめています。
       </p>
-      <PortfolioBrowser />
+      <PortfolioBrowser items={publicContent.portfolios.items} />
     </section>
   );
 }

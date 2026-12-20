@@ -1,0 +1,634 @@
+{
+  "profiles": {
+    "items": [
+      {
+        "id": "pei",
+        "content": "神奈川在住の社会人3年目のエンジニア。\n\n大学在学中にプログラミングに興味を持ち、HTML/CSSから学習を始めました。文系大学を卒業後、フロントエンドエンジニアとしてWebサイトやWebシステムの構築をしています。\n\n現在はReactやVueを中心に、フロントエンド技術の向上を目指しています。",
+        "hobbies": [
+          "ボードゲーム",
+          "ギター"
+        ],
+        "favoriteFoods": [
+          "豚丼",
+          "山岡家のラーメン🍜"
+        ],
+        "published": true
+      }
+    ],
+    "total": 1
+  },
+  "skills": {
+    "items": [
+      {
+        "id": "back-1",
+        "category": "back",
+        "name": "Firebase",
+        "rating": 4,
+        "description": "経験年数：3年\nNoSQLデータベースの設計・実装、認証(firebase authentication)やHostingでのデプロイの経験も有り",
+        "icon": "back/firebase.svg",
+        "sortOrder": 1,
+        "published": true
+      },
+      {
+        "id": "front-1",
+        "category": "front",
+        "name": "HTML",
+        "rating": 4,
+        "description": "経験年数：4年\nホームページ制作などで長年利用。セマンティックなマークアップを意識している。",
+        "icon": "front/html5.svg",
+        "sortOrder": 1,
+        "published": true
+      },
+      {
+        "id": "infra-1",
+        "category": "infra",
+        "name": "AWS",
+        "rating": 4,
+        "description": "経験年数：3年\nS3、CloudFrontを用いて、フロント側の公開やCognitoでの認証実装や\nECS, ECRでシステム環境構築を使用",
+        "icon": "infra/aws.svg",
+        "sortOrder": 1,
+        "published": true
+      },
+      {
+        "id": "other-1",
+        "category": "other",
+        "name": "Figma",
+        "rating": 3,
+        "description": "経験年数：2年\nデザイン設計やコーディングなどで個人開発や業務でも使用",
+        "icon": "other/figma.svg",
+        "sortOrder": 1,
+        "published": true
+      },
+      {
+        "id": "back-2",
+        "category": "back",
+        "name": "Ruby",
+        "rating": 3,
+        "description": "経験年数：2年\nRuby on Railsを用いたRESTful API開発やRSpecでのテスト実装などを個人開発で利用",
+        "icon": "back/ruby.svg",
+        "sortOrder": 2,
+        "published": true
+      },
+      {
+        "id": "front-2",
+        "category": "front",
+        "name": "CSS(SCSS)",
+        "rating": 4,
+        "description": "経験年数：4年\nホームページ制作などで長年利用。BEMなどを意識して実装",
+        "icon": "front/css3.svg",
+        "sortOrder": 2,
+        "published": true
+      },
+      {
+        "id": "infra-2",
+        "category": "infra",
+        "name": "Vercel",
+        "rating": 4,
+        "description": "経験年数：3年\nReactやVue.jsのデプロイで利用",
+        "icon": "infra/vercel.svg",
+        "sortOrder": 2,
+        "published": true
+      },
+      {
+        "id": "other-2",
+        "category": "other",
+        "name": "Github",
+        "rating": 3,
+        "description": "経験年数：3年\n個人開発や仕事でのソース管理で利用",
+        "icon": "other/github.svg",
+        "sortOrder": 2,
+        "published": true
+      },
+      {
+        "id": "back-3",
+        "category": "back",
+        "name": "PHP",
+        "rating": 2,
+        "description": "経験年数：半年\nLaravelを用いてRESTful API開発で利用",
+        "icon": "back/php.svg",
+        "sortOrder": 3,
+        "published": true
+      },
+      {
+        "id": "front-3",
+        "category": "front",
+        "name": "JavaScript",
+        "rating": 3,
+        "description": "経験年数：4年\nホームページでのアニメーション(jQuery)利用やReactなどで使用",
+        "icon": "front/javascript.svg",
+        "sortOrder": 3,
+        "published": true
+      },
+      {
+        "id": "infra-3",
+        "category": "infra",
+        "name": "Render",
+        "rating": 4,
+        "description": "経験年数：3年\nRuby on Railsのデプロイで利用",
+        "icon": "infra/server.svg",
+        "sortOrder": 3,
+        "published": true
+      },
+      {
+        "id": "other-3",
+        "category": "other",
+        "name": "Adobe",
+        "rating": 3,
+        "description": "経験年数：1年半\nPhotoShop/Illustratorなどをデザイン制作などで使用",
+        "icon": "other/adobe.svg",
+        "sortOrder": 3,
+        "published": true
+      },
+      {
+        "id": "back-5",
+        "category": "back",
+        "name": "Prisma",
+        "rating": 3,
+        "description": "経験年数：半年\n個人開発のDBとして利用",
+        "icon": "back/prisma.svg",
+        "sortOrder": 4,
+        "published": true
+      },
+      {
+        "id": "front-4",
+        "category": "front",
+        "name": "TypeScript",
+        "rating": 4,
+        "description": "経験年数：3年\n主にシステム開発でReactやVue.jsなどで使用",
+        "icon": "front/typescript.svg",
+        "sortOrder": 4,
+        "published": true
+      },
+      {
+        "id": "infra-4",
+        "category": "infra",
+        "name": "Cloudflare",
+        "rating": 2,
+        "description": "経験年数：1ヶ月\nNext.js環境のデプロイで利用",
+        "icon": "infra/cloudflare.svg",
+        "sortOrder": 4,
+        "published": true
+      },
+      {
+        "id": "other-4",
+        "category": "other",
+        "name": "Bitbucket",
+        "rating": 2,
+        "description": "経験年数：1年半\n仕事でのGitを用いたバージョン管理で利用",
+        "icon": "other/bitbucket.svg",
+        "sortOrder": 4,
+        "published": true
+      },
+      {
+        "id": "back-4",
+        "category": "back",
+        "name": "Hono",
+        "rating": 2,
+        "description": "経験年数: 3ヶ月\n個人開発で利用し、APIを作成",
+        "icon": "back/hono.svg",
+        "sortOrder": 5,
+        "published": true
+      },
+      {
+        "id": "front-5",
+        "category": "front",
+        "name": "React/Next.js",
+        "rating": 4,
+        "description": "経験年数：3年\nシステム開発のフロント実装で利用。一番好きな技術で、App Routerで利用 v13~v16まで利用",
+        "icon": "front/react.svg",
+        "sortOrder": 5,
+        "published": true
+      },
+      {
+        "id": "other-5",
+        "category": "other",
+        "name": "Docker",
+        "rating": 2,
+        "description": "経験年数：2年\nコンテナ技術を活用した開発環境の構築を個人開発や業務などで経験有り",
+        "icon": "other/docker.svg",
+        "sortOrder": 5,
+        "published": true
+      },
+      {
+        "id": "back-6",
+        "category": "back",
+        "name": "Neon",
+        "rating": 3,
+        "description": "経験年数：半年\n個人開発のPostgreSQLのDBとして活用",
+        "icon": "back/neon.svg",
+        "sortOrder": 6,
+        "published": true
+      },
+      {
+        "id": "front-6",
+        "category": "front",
+        "name": "Vue.js/Nuxt.js",
+        "rating": 2,
+        "description": "経験年数：2年\nシステム開発のフロント実装で利用。Nuxt3を用いたwebサイトの実務経験有り",
+        "icon": "front/vuejs.svg",
+        "sortOrder": 6,
+        "published": true
+      },
+      {
+        "id": "other-7",
+        "category": "other",
+        "name": "Cursor",
+        "rating": 3,
+        "description": "経験年数：1年半\n個人開発のエディタとして利用",
+        "icon": "other/cursor.svg",
+        "sortOrder": 6,
+        "published": true
+      },
+      {
+        "id": "front-7",
+        "category": "front",
+        "name": "WordPress",
+        "rating": 3,
+        "description": "経験年数：3年\nホームページ制作などで使用。ブログ機能やACFやカスタムフィールドなども実装可能。WordPressAPIの実装経験有り",
+        "icon": "front/wordpress.svg",
+        "sortOrder": 7,
+        "published": true
+      },
+      {
+        "id": "other-6",
+        "category": "other",
+        "name": "Claude Code",
+        "rating": 2,
+        "description": "経験年数：2年\n業務で利用し、実装やレビューで活用している。",
+        "icon": "other/claude.svg",
+        "sortOrder": 7,
+        "published": true
+      },
+      {
+        "id": "front-void",
+        "category": "front",
+        "name": "Void",
+        "rating": 2,
+        "description": "ポートフォリオサイトで利用。",
+        "icon": "front/void.svg",
+        "sortOrder": 8,
+        "published": true
+      },
+      {
+        "id": "other-codex",
+        "category": "other",
+        "name": "Codex",
+        "rating": 2,
+        "description": "個人開発で利用し、AIの実験や開発などを行う。",
+        "icon": "other/codex.svg",
+        "sortOrder": 8,
+        "published": true
+      }
+    ],
+    "total": 26
+  },
+  "histories": {
+    "items": [
+      {
+        "id": "history-3",
+        "startDate": "2024-04",
+        "title": "株式会社ノースディテール 入社",
+        "description": "フロントエンドの開発に関わる。Nuxt 3を用いたWebサイト制作や、BtoB・BtoC向けSaaSのフロントエンド実装（Next.js）を行う。",
+        "published": true
+      },
+      {
+        "id": "history-2",
+        "startDate": "2020-04",
+        "title": "北星学園大学 経済学部 経営情報学科 入学",
+        "description": "大学では主にマーケティングや経営学を学び、2024年3月に卒業。",
+        "published": true
+      },
+      {
+        "id": "history-1",
+        "startDate": "2020-03",
+        "title": "市立札幌大通高等学校 卒業",
+        "description": "",
+        "published": true
+      }
+    ],
+    "total": 3
+  },
+  "jobs": {
+    "items": [
+      {
+        "id": "career-6",
+        "startDate": "2024-04",
+        "title": "株式会社ノースディテール 正社員",
+        "description": "フロントエンドの開発に関わる。Nuxt 3を用いたWebサイト制作や、BtoB向けSaaSのフロントエンド実装（Next.js）を行う。",
+        "published": true
+      },
+      {
+        "id": "career-5",
+        "startDate": "2023-09",
+        "endDate": "2023-12",
+        "title": "株式会社GACCI 長期インターン",
+        "description": "フロントエンドはReact・Next.js、バックエンドはPHPのSaaSでフロントエンド開発を行う。",
+        "published": true
+      },
+      {
+        "id": "career-4",
+        "startDate": "2023-02",
+        "endDate": "2023-09",
+        "title": "株式会社Poteto 長期インターン",
+        "description": "フロントエンドはReact、バックエンドはPythonのSaaSでフロントエンド開発に関わる。AWSなど未経験の技術にも取り組んだ。",
+        "published": true
+      },
+      {
+        "id": "career-3",
+        "startDate": "2022-09",
+        "endDate": "2023-03",
+        "title": "株式会社メディアライツ 長期インターン",
+        "description": "Unityなどを用いたスマートフォンゲーム開発を行う。",
+        "published": true
+      },
+      {
+        "id": "career-2",
+        "startDate": "2022-04",
+        "endDate": "2022-10",
+        "title": "株式会社Conexio 長期インターン",
+        "description": "Ruby on Railsの自社サービス開発を行う。",
+        "published": true
+      },
+      {
+        "id": "career-1",
+        "startDate": "2020-03",
+        "endDate": "2020-08",
+        "title": "JBA日本ビジネスアート株式会社 長期インターン",
+        "description": "コーダーとしてWordPressの修正やHTML・CSSの新規ページ制作に関わる。PhotoShopなどを使ったWebデザインも行う。",
+        "published": true
+      }
+    ],
+    "total": 6
+  },
+  "licenses": {
+    "items": [
+      {
+        "id": "license-8",
+        "name": "AWS SAA（Solutions Architect – Associate）",
+        "acquiredAt": "2026-11",
+        "published": true
+      },
+      {
+        "id": "license-7",
+        "name": "AWS CLF（Cloud Practitioner）",
+        "acquiredAt": "2026-10",
+        "published": true
+      },
+      {
+        "id": "license-6",
+        "name": "AWS AIF（AI Practitioner）",
+        "acquiredAt": "2026-09",
+        "published": true
+      },
+      {
+        "id": "license-5",
+        "name": "TOEIC 710点",
+        "acquiredAt": "2025-09",
+        "published": true
+      },
+      {
+        "id": "license-4",
+        "name": "基本情報技術者試験",
+        "acquiredAt": "2024-06",
+        "published": true
+      },
+      {
+        "id": "license-3",
+        "name": "普通自動車免許",
+        "acquiredAt": "2024-01",
+        "published": true
+      },
+      {
+        "id": "license-2",
+        "name": "日本漢字能力検定2級",
+        "acquiredAt": "2020-06",
+        "published": true
+      },
+      {
+        "id": "license-1",
+        "name": "実用英語技能検定2級",
+        "acquiredAt": "2020-03",
+        "published": true
+      }
+    ],
+    "total": 8
+  },
+  "portfolios": {
+    "items": [
+      {
+        "id": "9",
+        "title": "新ポートフォリオサイト",
+        "date": "2026-11-26",
+        "summary": "制作実績、プロフィール、技術記事を紹介するポートフォリオサイトです。",
+        "tags": [
+          "Void",
+          "React",
+          "TypeScript",
+          "Hono",
+          "Cloudflare Workers",
+          "D1"
+        ],
+        "responsibilities": [
+          "設計",
+          "フロントエンド",
+          "バックエンド",
+          "運用"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/new-portfolio.svg",
+          "alt": "新ポートフォリオサイトの画面イメージ",
+          "width": 1200,
+          "height": 630
+        },
+        "published": true
+      },
+      {
+        "id": "8",
+        "title": "ECサイトのAPI",
+        "date": "2026-08-08",
+        "summary": "HonoとBunを使った小規模ECサイト向けREST API。Cloudflare WorkersとD1で運用しています。",
+        "tags": [
+          "Hono",
+          "Bun",
+          "Cloudflare Workers",
+          "D1"
+        ],
+        "responsibilities": [
+          "EC向けREST APIの実装"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_top8.png",
+          "alt": "ECサイトのAPIの紹介画面",
+          "width": 387,
+          "height": 299
+        },
+        "published": true
+      },
+      {
+        "id": "7",
+        "title": "Next + Prisma",
+        "date": "2025-01-11",
+        "summary": "Next.js、Prisma、Neonを使ったサイト。認証、記事の管理、ダークモード切り替えを実装しました。",
+        "tags": [
+          "Next.js",
+          "TypeScript",
+          "Prisma",
+          "Neon",
+          "Clerk",
+          "Biome",
+          "shadcn/ui",
+          "Vercel"
+        ],
+        "responsibilities": [
+          "サイトの画面・認証・記事管理の実装"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_10.png",
+          "alt": "Next + Prismaのトップ画面",
+          "width": 640,
+          "height": 353
+        },
+        "published": true
+      },
+      {
+        "id": "1",
+        "title": "Easy To Do",
+        "date": "2024-04-12",
+        "summary": "Vue.jsとNuxtを学ぶために制作した、Todoを投稿・閲覧できるサイトです。",
+        "tags": [
+          "Vue.js",
+          "Nuxt",
+          "Pinia",
+          "TypeScript",
+          "Firestore",
+          "Firebase Hosting"
+        ],
+        "responsibilities": [
+          "Todo管理画面の設計・実装"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_top1.png",
+          "alt": "Easy To Doのトップ画面",
+          "width": 2594,
+          "height": 1446
+        },
+        "published": true
+      },
+      {
+        "id": "2",
+        "title": "Manga Study",
+        "date": "2024-03-02",
+        "summary": "漫画の最終回やキャラクターについて考察記事を投稿し、議論できるサイトです。",
+        "tags": [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "Firestore",
+          "Tailwind CSS"
+        ],
+        "responsibilities": [
+          "考察記事サイトの画面・機能の実装"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_top2.png",
+          "alt": "Manga Studyのトップ画面",
+          "width": 2298,
+          "height": 1374
+        },
+        "published": true
+      },
+      {
+        "id": "3",
+        "title": "To You Design(ポートフォリオサイト)",
+        "date": "2023-11-30",
+        "summary": "Next.jsとRuby on Railsで制作した以前のポートフォリオサイトです。",
+        "tags": [
+          "React",
+          "Next.js",
+          "SCSS",
+          "Ruby on Rails",
+          "Neon",
+          "Vercel",
+          "Render"
+        ],
+        "responsibilities": [
+          "ポートフォリオの画面・API実装"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_top3.png",
+          "alt": "To You Designのトップ画面",
+          "width": 2936,
+          "height": 1598
+        },
+        "published": true
+      },
+      {
+        "id": "4",
+        "title": "サークル管理App",
+        "date": "2022-11-30",
+        "summary": "サークルのメンバー情報やニュースを管理するアプリです。",
+        "tags": [
+          "React",
+          "Ruby on Rails",
+          "Vercel",
+          "Render"
+        ],
+        "responsibilities": [
+          "サークル管理画面・API実装"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_7.png",
+          "alt": "サークル管理Appのトップ画面",
+          "width": 1770,
+          "height": 665
+        },
+        "published": true
+      },
+      {
+        "id": "5",
+        "title": "株式会社セルフ・ヒーリング実践研究会サイト構築",
+        "date": "2022-09-01",
+        "summary": "ヒアリングから設計、デザイン、実装まで担当した約20ページのWebサイトです。",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "WordPress"
+        ],
+        "responsibilities": [
+          "ヒアリング、設計、デザイン、実装、納品"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_9.png",
+          "alt": "セルフ・ヒーリング実践研究会サイトのトップ画面",
+          "width": 2278,
+          "height": 1416
+        },
+        "published": true
+      },
+      {
+        "id": "6",
+        "title": "三菱レンタカー下層ページコーディング",
+        "date": "2021-09-01",
+        "summary": "三菱レンタカー公式サイトの下層ページをチームでコーディングしました。",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "WordPress"
+        ],
+        "responsibilities": [
+          "チームで下層ページのコーディング"
+        ],
+        "thumbnail": {
+          "src": "/images/portfolio/portfolio_1.png",
+          "alt": "三菱レンタカー下層ページの画面",
+          "width": 1259,
+          "height": 651
+        },
+        "published": true
+      }
+    ],
+    "total": 9
+  }
+}

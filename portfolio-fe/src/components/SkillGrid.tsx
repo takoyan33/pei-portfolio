@@ -1,74 +1,23 @@
-import { useEffect, useState } from "react";
-import {
-  getAllSkills,
-  type PublicSkill,
-  type SkillResource,
-  skillResources,
-} from "../lib/skills";
-
-type SkillGroup = {
-  resource: SkillResource;
-  skills: PublicSkill[];
-  error: boolean;
-};
+import { useState } from "react";
+import { type PublicSkill, skillResources } from "../lib/skills";
 
 const iconBase = "/images/skill/";
 
-export default function SkillGrid() {
-  const [groups, setGroups] = useState<SkillGroup[] | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [attempt, setAttempt] = useState(0);
+export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
   const [openSkill, setOpenSkill] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setBusy(true);
-    getAllSkills(controller.signal)
-      .then((skills) => {
-        if (controller.signal.aborted) return;
-        setGroups(
-          skillResources.map((resource) => ({
-            resource,
-            skills: skills.filter(
-              (skill) => skill.category === resource.category,
-            ),
-            error: false,
-          })),
-        );
-        setBusy(false);
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
-        setGroups(
-          skillResources.map((resource) => ({
-            resource,
-            skills: [],
-            error: true,
-          })),
-        );
-        setBusy(false);
-      });
-    return () => controller.abort();
-  }, [attempt]);
+  const groups = skillResources.map((resource) => ({
+    resource,
+    skills: skills
+      .filter((skill) => skill.category === resource.category)
+      .sort((a, b) => a.sortOrder - b.sortOrder),
+  }));
 
   return (
-    <div className="skill-groups" aria-busy={busy}>
-      {busy && <p role="status">スキルを読み込み中…</p>}
-      {(groups ?? []).map((group) => (
+    <div className="skill-groups">
+      {groups.map((group) => (
         <section className="skill-group" key={group.resource.path}>
           <h3>{group.resource.label}</h3>
-          {group.error ? (
-            <div className="content-state" role="alert">
-              <p>読み込めませんでした。</p>
-              <button
-                className="button button-outline"
-                type="button"
-                onClick={() => setAttempt((value) => value + 1)}
-              >
-                再試行
-              </button>
-            </div>
-          ) : group.skills.length === 0 ? (
+          {group.skills.length === 0 ? (
             <p className="content-state">公開中のスキルはありません。</p>
           ) : (
             <div className="skill-grid">
