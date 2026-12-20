@@ -36,32 +36,6 @@ export default function Home() {
           <span className="art-caption">画面・仕組み・使い心地</span>
         </div>
       </section>
-      <section id="work" className="section shell home-content-section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">制作実績</p>
-            <h2>制作したもの</h2>
-          </div>
-          <a className="text-link" href="/portfolio/">
-            制作実績一覧を見る
-          </a>
-        </div>
-        <PortfolioBrowser compact />
-      </section>
-      <section className="notes-section">
-        <div className="shell section home-content-section">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">技術記事</p>
-              <h2>Zennの記事</h2>
-            </div>
-            <a className="text-link" href="/blog">
-              記事一覧
-            </a>
-          </div>
-          <BlogBrowser initial={initial} compact />
-        </div>
-      </section>
       <section id="about" className="section shell about">
         <div className="about-profile-image">
           <img
@@ -110,6 +84,32 @@ export default function Home() {
               Zenn
             </a>
           </nav>
+        </div>
+      </section>
+      <section id="work" className="section shell home-content-section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">制作実績</p>
+            <h2>制作したもの</h2>
+          </div>
+          <a className="text-link" href="/portfolio/">
+            制作実績一覧を見る
+          </a>
+        </div>
+        <PortfolioBrowser compact />
+      </section>
+      <section className="notes-section">
+        <div className="shell section home-content-section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">技術記事</p>
+              <h2>Zennの記事</h2>
+            </div>
+            <a className="text-link" href="/blog">
+              記事一覧
+            </a>
+          </div>
+          <BlogBrowser initial={initial} compact />
         </div>
       </section>
       <section className="section shell skill-section">

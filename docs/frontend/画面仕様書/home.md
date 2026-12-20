@@ -46,6 +46,8 @@
 
 | 項目 | 内容 |
 |------|------|
+| 表示順 | FVの直下、制作実績と記事より前に配置する |
+| 見出しと冒頭文 | `About` → `Pei` → `神奈川在住の社会人3年目のエンジニア。` の順に読めるようにする |
 | コンポーネント | `HomeAboutSection`（Server Component） |
 | セクション見出し | `About`（`data-ja="To You Designについて"`） |
 | データ取得 | `fetchProfile()` → `/api/profiles` |
