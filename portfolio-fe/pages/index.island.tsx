@@ -39,7 +39,7 @@ export default function Home() {
       <section id="about" className="section shell about">
         <div className="about-profile-image">
           <img
-            src="https://to-you-design.vercel.app/images/myphoto.png"
+            src="/images/myphoto.png"
             alt="Peiのプロフィール画像"
             loading="lazy"
           />
@@ -54,7 +54,7 @@ export default function Home() {
             {site.github && (
               <a href={site.github}>
                 <img
-                  src="https://to-you-design.vercel.app/images/github-logo.png"
+                  src="/images/github-logo.png"
                   alt=""
                   width="20"
                   height="20"
@@ -65,7 +65,7 @@ export default function Home() {
             )}
             <a href={site.qiita}>
               <img
-                src="https://to-you-design.vercel.app/images/qiita-logo.png"
+                src="/images/qiita-logo.png"
                 alt=""
                 width="20"
                 height="20"
@@ -75,7 +75,7 @@ export default function Home() {
             </a>
             <a href={site.zenn}>
               <img
-                src="https://to-you-design.vercel.app/images/logo-only.svg"
+                src="/images/logo-only.svg"
                 alt=""
                 width="20"
                 height="20"

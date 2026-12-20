@@ -53,6 +53,19 @@ beforeEach(() => {
 afterEach(() => db.close());
 
 describe("公開API v1", () => {
+  it("全分類の公開スキルをまとめて取得し非公開を除外する", async () => {
+    const response = await app.request("/api/v1/skills", {}, env);
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as {
+      items: { id: string; category: string }[];
+      total: number;
+    };
+    expect(data.total).toBe(data.items.length);
+    expect(data.items.map((item) => item.category)).toEqual(
+      expect.arrayContaining(["front", "back", "infra", "other"]),
+    );
+    expect(data.items.some((item) => item.id === "draft-skill")).toBe(false);
+  });
   const resources = [
     ["portfolios", "sample-v1-portfolio", "draft-portfolio"],
     ["histories", "sample-v1-history", "draft-history"],

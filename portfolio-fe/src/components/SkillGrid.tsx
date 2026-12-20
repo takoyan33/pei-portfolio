@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  getSkills,
+  getAllSkills,
   type PublicSkill,
   type SkillResource,
   skillResources,
@@ -12,8 +12,7 @@ type SkillGroup = {
   error: boolean;
 };
 
-const iconBase = "https://to-you-design.vercel.app/images/skill/";
-const localIcons = new Set(["front/void.svg", "other/codex.svg"]);
+const iconBase = "/images/skill/";
 
 export default function SkillGrid() {
   const [groups, setGroups] = useState<SkillGroup[] | null>(null);
@@ -24,20 +23,31 @@ export default function SkillGrid() {
   useEffect(() => {
     const controller = new AbortController();
     setBusy(true);
-    Promise.allSettled(
-      skillResources.map((resource) => getSkills(resource, controller.signal)),
-    ).then((results) => {
-      if (controller.signal.aborted) return;
-      setGroups(
-        skillResources.map((resource, index) => ({
-          resource,
-          skills:
-            results[index].status === "fulfilled" ? results[index].value : [],
-          error: results[index].status === "rejected",
-        })),
-      );
-      setBusy(false);
-    });
+    getAllSkills(controller.signal)
+      .then((skills) => {
+        if (controller.signal.aborted) return;
+        setGroups(
+          skillResources.map((resource) => ({
+            resource,
+            skills: skills.filter(
+              (skill) => skill.category === resource.category,
+            ),
+            error: false,
+          })),
+        );
+        setBusy(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setGroups(
+          skillResources.map((resource) => ({
+            resource,
+            skills: [],
+            error: true,
+          })),
+        );
+        setBusy(false);
+      });
     return () => controller.abort();
   }, [attempt]);
 
@@ -74,11 +84,7 @@ export default function SkillGrid() {
                   >
                     <img
                       className="skill-icon"
-                      src={
-                        localIcons.has(skill.icon)
-                          ? `/images/skill/${skill.icon}`
-                          : `${iconBase}${skill.icon}`
-                      }
+                      src={`${iconBase}${skill.icon}`}
                       alt=""
                       width="40"
                       height="40"
@@ -99,9 +105,14 @@ export default function SkillGrid() {
                       {openSkill === skill.id ? "−" : "+"}
                     </span>
                   </button>
-                  {openSkill === skill.id && (
-                    <p className="skill-detail">{skill.description}</p>
-                  )}
+                  <div
+                    className="skill-detail-panel"
+                    aria-hidden={openSkill !== skill.id}
+                  >
+                    <div className="skill-detail-clip">
+                      <p className="skill-detail">{skill.description}</p>
+                    </div>
+                  </div>
                 </article>
               ))}
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
 import { getPortfolios } from "../lib/content-api";
+import { workUrl } from "../lib/work-seo";
 import { LoadError, MockNotice } from "./ContentState";
 export default function PortfolioBrowser({
   compact = false,
@@ -82,11 +83,7 @@ export default function PortfolioBrowser({
       )}
       <div className="portfolio-grid" aria-busy={busy}>
         {(compact ? items?.slice(0, 3) : items)?.map((item) => (
-          <a
-            className="portfolio-card"
-            href={`/portfolio/detail/?id=${encodeURIComponent(item.id)}`}
-            key={item.id}
-          >
+          <a className="portfolio-card" href={workUrl(item.id)} key={item.id}>
             {!compact && (
               <div className="portfolio-image">
                 <span aria-hidden="true">{item.title}</span>

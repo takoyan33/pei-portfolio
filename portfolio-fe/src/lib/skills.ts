@@ -25,6 +25,10 @@ const skillsSchema = v.object({
 
 export type PublicSkill = v.InferOutput<typeof skillSchema>;
 
+export async function getAllSkills(signal: AbortSignal) {
+  return v.parse(skillsSchema, await getJson("/api/v1/skills", signal)).items;
+}
+
 export async function getSkills(resource: SkillResource, signal: AbortSignal) {
   const response = v.parse(
     skillsSchema,

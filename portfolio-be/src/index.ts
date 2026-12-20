@@ -164,6 +164,7 @@ for (const path of [
 }
 for (const resource of [
   "portfolios",
+  "skills",
   "histories",
   "jobs",
   "licenses",

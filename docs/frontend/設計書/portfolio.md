@@ -197,3 +197,10 @@ JS無効時はAPI記事を表示できない旨を案内する。SEO上は本文
 ## 実装状況
 
 2026-11-28: 画面・MSWを実装。制作実績はD1の読み取りAPI、ブログはZenn RSS同期処理を追加。動作確認と残作業は[開発手順](../content-development.md)を参照。Zennアカウントは未設定で、本番公開は未実施。
+
+## 作品情報と共有ページ
+
+- 作品詳細の冒頭に使用技術、担当範囲、設計判断、成果を表示する。既存記録に基づき、成果は実装した機能や制作範囲で示す。
+- `0017_portfolio_presentation.sql` で既存8件の本文と技術タグを整理し、画像URLを `/images/portfolio/` に変更する。
+- `/portfolio/works/{id}/` は作品ごとのタイトル、説明、canonical、OGP画像を静的生成する。既存の `/portfolio/detail/?id=...` も利用できる。
+- OGP画像は `public/images/og/` の1200×630 PNGを配信する。新規作品を静的ページに追加する際は `work-seo.json`、ページ、OGP画像を更新して再ビルドする。

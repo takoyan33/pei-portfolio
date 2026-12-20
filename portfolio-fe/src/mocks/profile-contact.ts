@@ -7,6 +7,33 @@ const scenario = () =>
     ? null
     : new URLSearchParams(window.location.search).get("mock");
 export const profileContactHandlers = [
+  http.get("*/api/v1/skills", async () => {
+    await delay(300);
+    const mode = scenario();
+    if (mode === "error" || mode === "partial")
+      return HttpResponse.json(
+        { error: { code: "UNAVAILABLE" } },
+        { status: 503 },
+      );
+    const items =
+      mode === "empty"
+        ? []
+        : [
+            ["front", "HTML", "front/html5.svg"],
+            ["back", "Hono", "back/hono.svg"],
+            ["infra", "Cloudflare", "infra/cloudflare.svg"],
+            ["other", "Figma", "other/figma.svg"],
+          ].map(([category, name, icon]) => ({
+            id: `sample-${category}`,
+            category,
+            name: `サンプル：${name}`,
+            icon,
+            rating: 2,
+            description: "表示確認用の架空の説明です。",
+            sortOrder: 1,
+          }));
+    return HttpResponse.json({ items, total: items.length });
+  }),
   http.get("*/api/v1/profiles", async () => {
     const mode = scenario();
     await delay(mode === "slow" ? 3000 : 300);

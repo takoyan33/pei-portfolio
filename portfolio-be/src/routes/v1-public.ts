@@ -221,6 +221,19 @@ publicV1Routes.get("/profiles/:id", async (c) => {
   }
 });
 
+publicV1Routes.get("/skills", async (c) => {
+  try {
+    const rows = await drizzle(c.env.DB)
+      .select()
+      .from(skills)
+      .where(eq(skills.published, true))
+      .orderBy(asc(skills.sortOrder), asc(skills.id));
+    return c.json({ items: rows, total: rows.length });
+  } catch {
+    return c.json(unavailable, 503);
+  }
+});
+
 for (const [path, category] of [
   ["front_skills", "front"],
   ["back_skills", "back"],
