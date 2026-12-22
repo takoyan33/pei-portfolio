@@ -102,7 +102,7 @@ export default function PortfolioBrowser({
       {(() => {
         const cards = sorted.map((item) => (
           <a className="portfolio-card" href={workUrl(item.id)} key={item.id}>
-            {!compact && (
+            {(!compact || item.thumbnail) && (
               <div className="portfolio-image">
                 <span aria-hidden="true">{item.title}</span>
                 {item.thumbnail && safeUrl(item.thumbnail.src) && (
@@ -122,14 +122,12 @@ export default function PortfolioBrowser({
             <div className="portfolio-card-body">
               <time dateTime={item.date}>{dateLabel(item.date)}</time>
               {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
-              {item.summary && <p>{item.summary}</p>}
-              {!compact && (
-                <div className="tags">
-                  {item.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-              )}
+              {!compact && item.summary && <p>{item.summary}</p>}
+              <div className="tags">
+                {item.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
               {!compact && item.responsibilities.length > 0 && (
                 <p className="muted">
                   担当：{item.responsibilities.join(" / ")}

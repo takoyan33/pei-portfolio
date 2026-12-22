@@ -86,18 +86,43 @@ select:focus-visible {
   margin-bottom: 40px;
 }
 .work-slider .work-slider-track {
-  --visible-works: 3;
+  --work-slide-width: 28%;
   grid-template-columns: none;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - (var(--visible-works) - 1) * 24px) / var(--visible-works));
+  grid-auto-columns: var(--work-slide-width);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   margin-bottom: 16px;
   padding-bottom: 4px;
 }
+.work-slider {
+  position: relative;
+}
 .work-slider-track .portfolio-card {
   scroll-snap-align: start;
   max-width: none;
+  border: 0;
+  background: transparent;
+}
+.work-slider-track .portfolio-card:hover {
+  box-shadow: none;
+}
+.work-slider-track .portfolio-image {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.work-slider-track .portfolio-card-body {
+  padding: 10px 0 0;
+}
+.work-slider-track .portfolio-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.work-slider-track .tags {
+  margin: 0;
 }
 .work-slider-controls {
   display: flex;
@@ -120,12 +145,12 @@ select:focus-visible {
 }
 @media (max-width: 1023px) {
   .work-slider .work-slider-track {
-    --visible-works: 2;
+    --work-slide-width: 43%;
   }
 }
 @media (max-width: 767px) {
   .work-slider .work-slider-track {
-    --visible-works: 1;
+    --work-slide-width: 78%;
   }
 }
 .portfolio-card {
