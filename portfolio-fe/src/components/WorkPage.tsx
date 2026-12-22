@@ -1,11 +1,17 @@
 import content from "virtual:work-content";
-import Markdown from "react-markdown";
 import entries from "../data/work-seo.json";
-import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
+import { workUrl } from "../lib/work-seo";
+import WorkArticle from "./WorkArticle";
 
 export default function WorkPage({ id }: { id: string }) {
   const entry = entries[id as keyof typeof entries];
   const work = content[id];
+  const ordered = Object.values(content).sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  const position = ordered.findIndex((item) => item.id === id);
+  const previous = position > 0 ? ordered[position - 1] : undefined;
+  const next = position >= 0 ? ordered[position + 1] : undefined;
   return (
     <section className="shell section collection-page">
       <nav className="breadcrumb" aria-label="パンくず">
@@ -27,21 +33,26 @@ export default function WorkPage({ id }: { id: string }) {
         </header>
       )}
       {work ? (
-        <article className="prose portfolio-article">
-          <time dateTime={work.date}>{dateLabel(work.date)}</time>
-          <div className="tags">
-            {work.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-          {work.content.format === "markdown" ? (
-            <Markdown skipHtml urlTransform={safeUrl}>
-              {withoutLeadingTitle(work.content.body)}
-            </Markdown>
-          ) : (
-            <div className="plain-content">{work.content.body}</div>
-          )}
-        </article>
+        <>
+          <WorkArticle work={work} />
+          <nav className="work-detail-navigation" aria-label="制作実績の前後">
+            {previous && (
+              <a href={workUrl(previous.id)}>
+                <span>← 前の作品</span>
+                <strong>{previous.title}</strong>
+              </a>
+            )}
+            {next && (
+              <a href={workUrl(next.id)}>
+                <span>次の作品 →</span>
+                <strong>{next.title}</strong>
+              </a>
+            )}
+            <a href="/portfolio/">
+              <span>制作実績一覧へ</span>
+            </a>
+          </nav>
+        </>
       ) : (
         <p className="content-state">制作実績が見つかりません。</p>
       )}
