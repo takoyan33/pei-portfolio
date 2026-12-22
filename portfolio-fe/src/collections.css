@@ -85,6 +85,49 @@ select:focus-visible {
   gap: 24px;
   margin-bottom: 40px;
 }
+.work-slider .work-slider-track {
+  --visible-works: 3;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--visible-works) - 1) * 24px) / var(--visible-works));
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-bottom: 16px;
+  padding-bottom: 4px;
+}
+.work-slider-track .portfolio-card {
+  scroll-snap-align: start;
+  max-width: none;
+}
+.work-slider-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 40px;
+}
+.work-slider-controls button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--green);
+  cursor: pointer;
+}
+.work-slider-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 1023px) {
+  .work-slider .work-slider-track {
+    --visible-works: 2;
+  }
+}
+@media (max-width: 767px) {
+  .work-slider .work-slider-track {
+    --visible-works: 1;
+  }
+}
 .portfolio-card {
   border: 1px solid var(--line);
   border-radius: 12px;

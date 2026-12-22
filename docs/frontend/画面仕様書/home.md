@@ -192,3 +192,8 @@ mermaid/home.mmd
 - OGP画像: `/images/ogp.png`
 - 画像: プロフィール画像 `/images/myphoto.png`、Three.js モデル `/models/scene.gltf`
 - 計測: production 環境では Google Analytics、Google Tag Manager、Clarity、Vercel Speed Insights を読み込む。
+
+## 制作実績のスライダー
+
+トップの制作実績は新しい順に横並びで表示する。前後ボタンで移動でき、狭い画面では横スワイプにも対応する。自動再生は行わない。各カードから詳細へ移動でき、一覧へのリンクを維持する。
+

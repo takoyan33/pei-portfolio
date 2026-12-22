@@ -1,7 +1,53 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
 import { workUrl } from "../lib/work-seo";
+
+function WorkSlider({ children }: { children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const update = () => {
+      setEdges({
+        start: element.scrollLeft <= 1,
+        end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    element.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      element.removeEventListener("scroll", update);
+    };
+  }, []);
+  function move(direction: number) {
+    const element = track.current;
+    const first = element?.firstElementChild;
+    if (!element || !first) return;
+    const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
+    element.scrollBy({
+      left: direction * (first.getBoundingClientRect().width + gap),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  return (
+    <div className="work-slider">
+      <div className="portfolio-grid work-slider-track" ref={track}>
+        {children}
+      </div>
+      <div className="work-slider-controls">
+        <button type="button" aria-label="前の制作実績" disabled={edges.start} onClick={() => move(-1)}>←</button>
+        <button type="button" aria-label="次の制作実績" disabled={edges.end} onClick={() => move(1)}>→</button>
+      </div>
+    </div>
+  );
+}
 export default function PortfolioBrowser({
   compact = false,
   items,
@@ -53,8 +99,8 @@ export default function PortfolioBrowser({
       {items.length === 0 && (
         <p className="content-state">制作物は準備中です。</p>
       )}
-      <div className="portfolio-grid">
-        {(compact ? sorted.slice(0, 3) : sorted).map((item) => (
+      {(() => {
+        const cards = sorted.map((item) => (
           <a className="portfolio-card" href={workUrl(item.id)} key={item.id}>
             {!compact && (
               <div className="portfolio-image">
@@ -91,8 +137,13 @@ export default function PortfolioBrowser({
               )}
             </div>
           </a>
-        ))}
-      </div>
+        ));
+        return compact ? (
+          <WorkSlider>{cards}</WorkSlider>
+        ) : (
+          <div className="portfolio-grid">{cards}</div>
+        );
+      })()}
     </div>
   );
 }
