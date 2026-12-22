@@ -255,6 +255,10 @@ select:focus-visible {
   margin: auto;
   overflow-wrap: anywhere;
 }
+.prose.portfolio-article {
+  max-width: 100%;
+  width: 100%;
+}
 .portfolio-article img {
   max-width: 100%;
   height: auto;
