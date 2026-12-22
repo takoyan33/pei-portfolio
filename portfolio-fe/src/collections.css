@@ -97,6 +97,8 @@ select:focus-visible {
 }
 .work-slider {
   position: relative;
+  container-type: inline-size;
+  --slide-image-center: 7.875cqw;
 }
 .work-slider-track .portfolio-card {
   scroll-snap-align: start;
@@ -126,9 +128,12 @@ select:focus-visible {
 }
 .work-slider-controls {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 40px;
+  justify-content: space-between;
+  position: absolute;
+  top: var(--slide-image-center);
+  inset-inline: -16px;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .work-slider-controls button {
   width: 40px;
@@ -138,6 +143,8 @@ select:focus-visible {
   background: var(--surface);
   color: var(--green);
   cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px #00000020;
 }
 .work-slider-controls button:disabled {
   opacity: 0.45;
@@ -147,10 +154,19 @@ select:focus-visible {
   .work-slider .work-slider-track {
     --work-slide-width: 43%;
   }
+  .work-slider {
+    --slide-image-center: 12.09375cqw;
+  }
 }
 @media (max-width: 767px) {
   .work-slider .work-slider-track {
     --work-slide-width: 78%;
+  }
+  .work-slider {
+    --slide-image-center: 21.9375cqw;
+  }
+  .work-slider-controls {
+    inset-inline: 0;
   }
 }
 .portfolio-card {
