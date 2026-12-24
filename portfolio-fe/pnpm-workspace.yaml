@@ -3,4 +3,5 @@ onlyBuiltDependencies:
   - workerd
   - sharp
 overrides:
+  mysql2: 3.27.0
   ws: 8.23.0
