@@ -93,6 +93,10 @@ select:focus-visible {
   margin-bottom: 16px;
   padding-bottom: 4px;
 }
+.work-slider .work-slider-track.is-moving {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
 .work-slider {
   position: relative;
   container-type: inline-size;

@@ -5,6 +5,8 @@ import { workUrl } from "../lib/work-seo";
 
 function WorkSlider({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
+  const frame = useRef<number | null>(null);
+  const destination = useRef<number | null>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   useEffect(() => {
     const element = track.current;
@@ -19,28 +21,60 @@ function WorkSlider({ children }: { children: ReactNode }) {
     const observer = new ResizeObserver(update);
     observer.observe(element);
     element.addEventListener("scroll", update, { passive: true });
+    const cancel = () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+      destination.current = null;
+      element.classList.remove("is-moving");
+    };
+    element.addEventListener("pointerdown", cancel);
+    element.addEventListener("wheel", cancel, { passive: true });
     return () => {
       observer.disconnect();
+      cancel();
       element.removeEventListener("scroll", update);
+      element.removeEventListener("pointerdown", cancel);
+      element.removeEventListener("wheel", cancel);
     };
   }, []);
   function move(direction: number) {
     const element = track.current;
     if (!element) return;
     const left = element.getBoundingClientRect().left;
+    const start = element.scrollLeft;
+    const reference = destination.current ?? start;
     const positions = Array.from(element.querySelectorAll(".portfolio-card"), (card) =>
-      card.getBoundingClientRect().left - left,
+      card.getBoundingClientRect().left - left + start,
     );
-    const distance = direction > 0
-      ? positions.find((position) => position > 2)
-      : positions.reverse().find((position) => position < -2);
-    if (distance === undefined) return;
-    element.scrollBy({
-      left: distance,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
+    const position = direction > 0
+      ? positions.find((value) => value > reference + 2)
+      : positions.reverse().find((value) => value < reference - 2);
+    if (position === undefined) return;
+    const target = Math.max(0, Math.min(position, element.scrollWidth - element.clientWidth));
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    destination.current = target;
+    element.classList.add("is-moving");
+    const finish = () => {
+      element.scrollLeft = target;
+      element.classList.remove("is-moving");
+      frame.current = null;
+      destination.current = null;
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    const started = performance.now();
+    const animate = (now: number) => {
+      const progress = Math.min((now - started) / 480, 1);
+      const eased = progress < 0.5
+        ? 4 * progress ** 3
+        : 1 - (-2 * progress + 2) ** 3 / 2;
+      element.scrollLeft = start + (target - start) * eased;
+      if (progress < 1) frame.current = requestAnimationFrame(animate);
+      else finish();
+    };
+    frame.current = requestAnimationFrame(animate);
   }
   return (
     <div className="work-slider">
