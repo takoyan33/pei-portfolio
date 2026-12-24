@@ -85,6 +85,7 @@ select:focus-visible {
   gap: 24px;
   margin-bottom: 40px;
 }
+
 .portfolio-card {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -165,6 +166,22 @@ select:focus-visible {
   margin: 8px 0 12px;
   overflow-wrap: anywhere;
 }
+.blog-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.blog-source-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--accent-hover);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  white-space: nowrap;
+}
 .blog-mark {
   display: grid;
   place-items: center;
@@ -239,6 +256,10 @@ select:focus-visible {
   margin: auto;
   overflow-wrap: anywhere;
 }
+.prose.portfolio-article {
+  max-width: 100%;
+  width: 100%;
+}
 .portfolio-article img {
   max-width: 100%;
   height: auto;
@@ -247,6 +268,73 @@ select:focus-visible {
 .portfolio-article pre {
   white-space: pre;
   overflow: auto;
+}
+.work-image-link {
+  display: block;
+  cursor: zoom-in;
+}
+.work-architecture {
+  margin: 24px 0 40px;
+}
+.work-architecture figcaption {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.work-architecture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.work-image-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(92vw, var(--layout-max-width));
+  max-height: 92dvh;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.work-image-dialog::backdrop {
+  background: #000000b3;
+}
+.work-image-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 75dvh;
+  object-fit: contain;
+}
+.work-image-close {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--green);
+  cursor: pointer;
+}
+.work-detail-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 48px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.work-detail-navigation a {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.work-detail-label {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 .plain-content {
   white-space: pre-wrap;
@@ -285,5 +373,93 @@ select:focus-visible {
   }
   .collection-toolbar label {
     flex-wrap: wrap;
+  }
+}
+
+.work-slider .work-slider-track {
+  --work-slide-width: 28%;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-bottom: 16px;
+  padding-bottom: 4px;
+}
+.work-slider .work-slider-track.is-moving {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+.work-slider {
+  position: relative;
+  container-type: inline-size;
+  --slide-image-center: 7.875cqw;
+}
+.work-slider-track .portfolio-card {
+  flex: 0 0 var(--work-slide-width);
+  scroll-snap-align: start;
+  max-width: none;
+  border: 0;
+  background: transparent;
+}
+.work-slider-track .portfolio-card:hover {
+  box-shadow: none;
+}
+.work-slider-track .portfolio-image {
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.work-slider-track .portfolio-card-body {
+  padding: 10px 0 0;
+}
+.work-slider-track .portfolio-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.work-slider-track .tags {
+  margin: 0;
+}
+.work-slider-controls {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  top: var(--slide-image-center);
+  inset-inline: -16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.work-slider .work-slider-controls button.work-slider-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--green);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px #00000020;
+}
+.work-slider .work-slider-controls button.work-slider-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 1023px) {
+  .work-slider .work-slider-track {
+    --work-slide-width: 43%;
+  }
+  .work-slider {
+    --slide-image-center: 12.09375cqw;
+  }
+}
+@media (max-width: 767px) {
+  .work-slider .work-slider-track {
+    --work-slide-width: 78%;
+  }
+  .work-slider {
+    --slide-image-center: 21.9375cqw;
+  }
+  .work-slider-controls {
+    inset-inline: 0;
   }
 }

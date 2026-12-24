@@ -44,7 +44,8 @@ export default function PrivacyPolicy() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Cloudflareのプライバシーに関する説明（新しいタブ）
+              Cloudflareのプライバシーに関する説明
+              <span className="sr-only">別タブで開きます</span>
             </a>
             をご確認ください。
           </p>

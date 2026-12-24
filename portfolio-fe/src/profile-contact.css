@@ -91,10 +91,6 @@
 .license-table th:first-child {
   width: 35%;
 }
-.profile-cta {
-  border-top: 1px solid var(--line);
-  padding-top: 48px;
-}
 .form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -147,9 +143,6 @@
 @media (max-width: 600px) {
   .form-actions .button {
     width: 100%;
-  }
-  .profile-cta h2 {
-    font-size: 1.5rem;
   }
   .profile-introduction {
     padding-top: 12px;

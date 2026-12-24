@@ -39,7 +39,7 @@ describe("content API with MSW", () => {
     ).rejects.toThrow("見つかりません");
     server.use(
       http.get(
-        "*/api/portfolios",
+        "*/api/v1/portfolios",
         () => new HttpResponse(null, { status: 503 }),
       ),
     );
@@ -49,7 +49,7 @@ describe("content API with MSW", () => {
   });
   it("rejects malformed API data", async () => {
     server.use(
-      http.get("*/api/portfolios", () =>
+      http.get("*/api/v1/portfolios", () =>
         HttpResponse.json({ items: [{ title: "invalid" }], total: 1 }),
       ),
     );
@@ -59,7 +59,7 @@ describe("content API with MSW", () => {
   });
   it("allows an empty response", async () => {
     server.use(
-      http.get("*/api/portfolios", () =>
+      http.get("*/api/v1/portfolios", () =>
         HttpResponse.json({ items: [], total: 0 }),
       ),
     );

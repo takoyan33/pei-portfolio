@@ -1,0 +1,47 @@
+{
+  "1": {
+    "title": "Easy To Do",
+    "description": "Vue.jsとNuxtを学ぶために制作した、Todoを投稿・閲覧できるサイトです。",
+    "image": "/images/portfolio/portfolio_top1.png"
+  },
+  "2": {
+    "title": "Manga Study",
+    "description": "漫画の最終回やキャラクターについて考察記事を投稿し、議論できるサイトです。",
+    "image": "/images/portfolio/portfolio_top2.png"
+  },
+  "3": {
+    "title": "To You Design(ポートフォリオサイト)",
+    "description": "Next.jsとRuby on Railsで制作した以前のポートフォリオサイトです。",
+    "image": "/images/portfolio/portfolio_top3.png"
+  },
+  "4": {
+    "title": "サークル管理App",
+    "description": "サークルのメンバー情報やニュースを管理するアプリです。",
+    "image": "/images/portfolio/portfolio_7.png"
+  },
+  "5": {
+    "title": "株式会社セルフ・ヒーリング実践研究会サイト構築",
+    "description": "ヒアリングから設計、デザイン、実装まで担当した約20ページのWebサイトです。",
+    "image": "/images/portfolio/portfolio_9.png"
+  },
+  "6": {
+    "title": "三菱レンタカー下層ページコーディング",
+    "description": "三菱レンタカー公式サイトの下層ページをチームでコーディングしました。",
+    "image": "/images/portfolio/portfolio_1.png"
+  },
+  "7": {
+    "title": "Next + Prisma",
+    "description": "Next.js、Prisma、Neonを使ったサイト。認証、記事の管理、ダークモード切り替えを実装しました。",
+    "image": "/images/portfolio/portfolio_10.png"
+  },
+  "8": {
+    "title": "ECサイトのAPI",
+    "description": "HonoとBunを使った小規模ECサイト向けREST API。Cloudflare WorkersとD1で運用しています。",
+    "image": "/images/portfolio/portfolio_top8.png"
+  },
+  "9": {
+    "title": "新ポートフォリオサイト",
+    "description": "制作実績、プロフィール、技術記事を紹介するポートフォリオサイトです。",
+    "image": "/images/portfolio/new-portfolio.svg"
+  }
+}

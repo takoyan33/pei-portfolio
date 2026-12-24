@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { env } from "void/env";
 import { detailSchema, listSchema } from "./content";
 export const mockEnabled =
-  import.meta.env.DEV && env.VITE_ENABLE_MSW === "true";
+  import.meta.env.DEV && import.meta.env.VITE_ENABLE_MSW === "true";
 let started: Promise<unknown> | undefined;
 export async function prepareMocks() {
   if (mockEnabled)
@@ -31,12 +31,12 @@ export async function getJson(path: string, signal: AbortSignal) {
 export async function getPortfolios(order: string, signal: AbortSignal) {
   return v.parse(
     listSchema,
-    await getJson(`/api/portfolios?order=${order}`, signal),
+    await getJson(`/api/v1/portfolios?order=${order}`, signal),
   );
 }
 export async function getPortfolio(id: string, signal: AbortSignal) {
   return v.parse(
     detailSchema,
-    await getJson(`/api/portfolios/${encodeURIComponent(id)}`, signal),
+    await getJson(`/api/v1/portfolios/${encodeURIComponent(id)}`, signal),
   );
 }

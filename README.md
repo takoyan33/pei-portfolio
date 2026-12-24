@@ -22,8 +22,8 @@
 | 画面とデータの役割分担 | ページ枠・記事一覧は静的生成し、制作実績・プロフィールはAPIから取得 | [ブログ設計](docs/frontend/設計書/blog.md) / [制作実績設計](docs/frontend/設計書/portfolio.md) |
 | ユーザー操作への配慮 | 問い合わせは入力→確認→完了の3段階。送信失敗時は画面内に入力を保持 | [問い合わせ仕様](docs/frontend/画面仕様書/contact.md) / [ContactForm](portfolio-fe/src/components/ContactForm.tsx) |
 | API・データ整合性 | FE・BE双方で入力を検証。同じ受付IDの再送で二重保存を防止 | [公開API](portfolio-be/src/index.ts) / [内部Worker](portfolio-be/src/internal.ts) |
-| 公開範囲と権限 | 公開GatewayからDB権限を分離し、Service Binding経由で内部Workerに接続 | [ネットワーク設計・耐障害性](docs/operations/cloudflare-network-resilience-plan.md) |
-| テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCI | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) |
+| 公開範囲と権限 | 公開GatewayからDB権限を分離し、管理操作はD1のセッションで認証 | [ネットワーク設計・耐障害性](docs/operations/cloudflare-network-resilience-plan.md) / [管理認証・ER図](docs/backend/auth-admin-erd.md) |
+| テスト・保守性 | MSWによる異常系の表示確認、Vitest、FE・BEそれぞれのCIとPRの脆弱性検知 | [開発手順](docs/frontend/content-development.md) / [CI設定](.github/workflows/ci.yml) / [脆弱性検知CI](docs/development/security-ci.md) |
 | 開発ハーネス | 要件カード、仕様書、評価チェック、PRテンプレートで変更を追跡 | [ハーネス開発フロー](docs/development/development-flow.md) / [.codex](.codex/README.md) |
 | 運用への配慮 | 個人情報をアプリログへ出さず、受付停止・移行・復旧手順を文書化 | [運用・復旧手順](docs/operations/cloudflare-network-resilience-plan.md#4-ログと運用) |
 
@@ -37,11 +37,11 @@
 | About | 紹介文、経歴・職歴・資格の表示 |
 | Contact | 入力確認、Turnstile認証、D1保存、同じ内容の再送時の重複保存防止 |
 
-**公開サイトと、このリポジトリの実装状態には差があります。** 制作実績・ブログ・About・Contactの追加実装、および内部Worker分離・再送対策はローカル検証済みで、本番反映は未実施です。各画面はMSWでも確認できます。
+2026-12-08にFE・BEとD1の公開GET構成を本番反映しました。[反映と読取確認の記録](docs/operations/deployment-2026-12-08.md)を参照してください。公開スキルは4分類で24件登録し、カードの開閉で経験年数と説明文を表示します。管理APIは本番設定で無効です。各画面はMSWでも確認できます。
 
 ## アーキテクチャ
 
-以下はリポジトリ内の実装構成です。内部Workerへの分離は本番未反映です。
+以下は本番に反映した構成です。管理APIは本番で無効のままです。
 
 ```mermaid
 flowchart LR
@@ -174,7 +174,7 @@ pnpm build
 
 2026-12-02の検証では、FE 37件・BE 29件のテスト、型チェック、ビルドが成功しています。同じ受付IDでの再送、異なる内容の拒否、既存DB行の保持、DB障害をテストしています。ローカル環境ではGateway→内部Worker→D1のGET疎通と、公開入口から内部パスが404になることを確認しました。FEのCSSには既存のLint警告が残っています。
 
-FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。自動デプロイは設定していません。移行順序・本番での確認事項は [ネットワーク設計書](docs/operations/cloudflare-network-resilience-plan.md#5-移行検証計画)、公開方法は [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開) にまとめています。
+FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。mainへのpush後はCI成功を条件にCloudflareへ自動デプロイします。認証・管理APIは本番で初期状態が無効です。本番D1への0008適用と管理者登録後に、別変更で有効化します。[管理認証・ER図](docs/backend/auth-admin-erd.md) / [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開)
 
 ## ディレクトリ構成
 

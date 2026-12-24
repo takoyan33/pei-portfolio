@@ -50,6 +50,9 @@ jobs:
       - name: Test
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test
+      - name: Test public API with D1 sample data
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.package == 'portfolio-be' }}
+        run: pnpm test:api
       - name: Build (no deployment)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm build

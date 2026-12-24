@@ -3,19 +3,26 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import type { PortfolioDetail } from "../lib/content";
 import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
 import { getPortfolio } from "../lib/content-api";
+import { workUrl } from "../lib/work-seo";
 import { MockNotice } from "./ContentState";
 
 const Markdown = lazy(() => import("react-markdown"));
-export default function PortfolioArticle() {
+export default function PortfolioArticle({ id }: { id?: string }) {
   const [item, setItem] = useState<PortfolioDetail | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    const ids = new URLSearchParams(window.location.search).getAll("id");
+    const ids = id
+      ? [id]
+      : new URLSearchParams(window.location.search).getAll("id");
     setError("");
     if (ids.length !== 1 || !/^[a-z0-9-]{1,100}$/.test(ids[0])) {
       setError("制作実績が見つかりません。");
+      return;
+    }
+    if (!id && /^\/portfolio\/\d+\/$/.test(workUrl(ids[0]))) {
+      window.location.replace(workUrl(ids[0]));
       return;
     }
     getPortfolio(ids[0], controller.signal)
@@ -32,7 +39,7 @@ export default function PortfolioArticle() {
           );
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, id]);
   return (
     <>
       <MockNotice />
@@ -50,8 +57,8 @@ export default function PortfolioArticle() {
         </div>
       ) : item ? (
         <article className="prose portfolio-article">
-          <p className="eyebrow">制作実績</p>
-          <h1>{item.title}</h1>
+          {!id && <p className="eyebrow">制作実績</p>}
+          {!id && <h1>{item.title}</h1>}
           <time dateTime={item.date}>{dateLabel(item.date)}</time>
           <div className="tags">
             {item.tags.map((tag) => (

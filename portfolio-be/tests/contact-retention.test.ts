@@ -61,18 +61,67 @@ describe("問い合わせ情報の保存期間", () => {
 
   it("日次実行は内部Workerだけを呼び、削除件数だけを記録する", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
-    const fetch = vi.fn().mockResolvedValue(Response.json({ deleted: 3 }));
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ deleted: 3 }))
+      .mockResolvedValueOnce(Response.json({ sessions: 2, attempts: 1 }));
     await worker.scheduled(
       {} as ScheduledController,
-      { INTERNAL: { fetch } } as unknown as Bindings,
+      { INTERNAL: { fetch }, ADMIN_API_ENABLED: "true" } as unknown as Bindings,
     );
     expect(fetch).toHaveBeenCalledWith(
       "https://internal/internal/contacts/expire",
       { method: "POST" },
     );
+    expect(fetch).toHaveBeenCalledWith(
+      "https://internal/internal/admin-auth/expire",
+      { method: "POST" },
+    );
     expect(info).toHaveBeenCalledWith(
       JSON.stringify({ stage: "contact-retention", status: "ok", deleted: 3 }),
     );
+    expect(info).toHaveBeenCalledWith(
+      JSON.stringify({
+        stage: "admin-auth-retention",
+        status: "ok",
+        sessions: 2,
+        attempts: 1,
+      }),
+    );
+  });
+
+  it("認証情報の整理に失敗したら日次実行を失敗にする", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ deleted: 0 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    await expect(
+      worker.scheduled(
+        {} as ScheduledController,
+        {
+          INTERNAL: { fetch },
+          ADMIN_API_ENABLED: "true",
+        } as unknown as Bindings,
+      ),
+    ).rejects.toThrow("Admin auth cleanup failed");
+    expect(error).toHaveBeenCalledWith(
+      JSON.stringify({ stage: "admin-auth-retention", status: "failed" }),
+    );
+  });
+
+  it("管理APIが無効なら認証用テーブルを参照しない", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const fetch = vi.fn().mockResolvedValue(Response.json({ deleted: 0 }));
+    await worker.scheduled(
+      {} as ScheduledController,
+      {
+        INTERNAL: { fetch },
+        ADMIN_API_ENABLED: "false",
+      } as unknown as Bindings,
+    );
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("内部Workerの失敗時は日次実行を失敗にする", async () => {

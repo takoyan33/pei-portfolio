@@ -11,6 +11,10 @@ import {
   vi,
 } from "vitest";
 
+vi.hoisted(() => {
+  process.env.VITE_ENABLE_MSW = "true";
+});
+
 vi.mock("void/env", () => ({
   env: {
     VITE_ENABLE_MSW: "true",

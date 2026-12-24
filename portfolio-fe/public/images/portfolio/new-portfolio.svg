@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <title>新ポートフォリオサイト</title>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <path d="M0 82h1200" stroke="#d2e3ff" stroke-width="2"/>
+  <g font-family="sans-serif" fill="#1d2630">
+    <text x="54" y="55" font-size="38" font-weight="bold">pei.</text>
+    <text x="64" y="175" font-size="22" fill="#4485ff">PEI / デザインと開発</text>
+    <text x="64" y="265" font-size="50" font-weight="bold">つくる、その先の</text>
+    <text x="64" y="334" font-size="50" font-weight="bold" fill="#4485ff">使いやすさまで。</text>
+    <text x="64" y="410" font-size="23">画面から、その裏側の仕組みまで。</text>
+  </g>
+  <circle cx="925" cy="320" r="205" fill="#f4f8ff" stroke="#d2e3ff" stroke-width="3"/>
+  <g transform="rotate(-22 925 320)" stroke="#4485ff" stroke-width="3">
+    <rect x="785" y="175" width="280" height="210" rx="20" fill="#f1f6ff"/>
+    <rect x="785" y="230" width="280" height="210" rx="20" fill="#d2e3ff"/>
+    <rect x="785" y="285" width="280" height="210" rx="20" fill="#4485ff"/>
+  </g>
+</svg>

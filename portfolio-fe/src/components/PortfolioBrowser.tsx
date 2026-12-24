@@ -1,18 +1,122 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
-import { getPortfolios } from "../lib/content-api";
-import { LoadError, MockNotice } from "./ContentState";
+import { workUrl } from "../lib/work-seo";
+
+function WorkSlider({ children }: { children: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const frame = useRef<number | null>(null);
+  const destination = useRef<number | null>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const update = () => {
+      setEdges({
+        start: element.scrollLeft <= 1,
+        end:
+          element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    element.addEventListener("scroll", update, { passive: true });
+    const cancel = () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+      destination.current = null;
+      element.classList.remove("is-moving");
+    };
+    element.addEventListener("pointerdown", cancel);
+    element.addEventListener("wheel", cancel, { passive: true });
+    return () => {
+      observer.disconnect();
+      cancel();
+      element.removeEventListener("scroll", update);
+      element.removeEventListener("pointerdown", cancel);
+      element.removeEventListener("wheel", cancel);
+    };
+  }, []);
+  function move(direction: number) {
+    const element = track.current;
+    if (!element) return;
+    const left = element.getBoundingClientRect().left;
+    const start = element.scrollLeft;
+    const reference = destination.current ?? start;
+    const positions = Array.from(
+      element.querySelectorAll(".portfolio-card"),
+      (card) => card.getBoundingClientRect().left - left + start,
+    );
+    const position =
+      direction > 0
+        ? positions.find((value) => value > reference + 2)
+        : positions.reverse().find((value) => value < reference - 2);
+    if (position === undefined) return;
+    const target = Math.max(
+      0,
+      Math.min(position, element.scrollWidth - element.clientWidth),
+    );
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    destination.current = target;
+    element.classList.add("is-moving");
+    const finish = () => {
+      element.scrollLeft = target;
+      element.classList.remove("is-moving");
+      frame.current = null;
+      destination.current = null;
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    const started = performance.now();
+    const animate = (now: number) => {
+      const progress = Math.min((now - started) / 480, 1);
+      const eased =
+        progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+      element.scrollLeft = start + (target - start) * eased;
+      if (progress < 1) frame.current = requestAnimationFrame(animate);
+      else finish();
+    };
+    frame.current = requestAnimationFrame(animate);
+  }
+  return (
+    <div className="work-slider">
+      <div className="portfolio-grid work-slider-track" ref={track}>
+        {children}
+      </div>
+      <div className="work-slider-controls">
+        <button
+          type="button"
+          className="work-slider-button"
+          aria-label="前の制作実績"
+          disabled={edges.start}
+          onClick={() => move(-1)}
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          className="work-slider-button"
+          aria-label="次の制作実績"
+          disabled={edges.end}
+          onClick={() => move(1)}
+        >
+          →
+        </button>
+      </div>
+    </div>
+  );
+}
 export default function PortfolioBrowser({
   compact = false,
+  items,
 }: {
   compact?: boolean;
+  items: Portfolio[];
 }) {
   const [order, setOrder] = useState("new");
-  const [items, setItems] = useState<Portfolio[] | null>(null);
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (compact) return;
     const sync = () => {
@@ -27,22 +131,11 @@ export default function PortfolioBrowser({
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, [compact]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setBusy(true);
-    setError(false);
-    getPortfolios(order, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setItems(data.items);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setBusy(false);
-      });
-    return () => controller.abort();
-  }, [order, attempt]);
+  const sorted = [...items].sort((a, b) =>
+    order === "old"
+      ? a.date.localeCompare(b.date)
+      : b.date.localeCompare(a.date),
+  );
   function change(value: string) {
     const url = new URL(window.location.href);
     if (value === "new") url.searchParams.delete("order");
@@ -52,15 +145,8 @@ export default function PortfolioBrowser({
   }
   return (
     <div className={compact ? "home-preview" : undefined}>
-      <MockNotice compact={compact} />
       <div className={compact ? "sr-only" : "collection-toolbar"}>
-        <p aria-live="polite">
-          {busy
-            ? "読み込み中…"
-            : error
-              ? "取得に失敗しました"
-              : `全${items?.length ?? 0}件`}
-        </p>
+        <p aria-live="polite">{`全${items.length}件`}</p>
         {!compact && (items?.length ?? 0) > 1 && (
           <label>
             並び順
@@ -71,23 +157,13 @@ export default function PortfolioBrowser({
           </label>
         )}
       </div>
-      {error && (
-        <>
-          <LoadError retry={() => setAttempt((n) => n + 1)} />
-          {items && <p>前回取得した内容を表示しています。</p>}
-        </>
-      )}
-      {!busy && !error && items?.length === 0 && (
+      {items.length === 0 && (
         <p className="content-state">制作物は準備中です。</p>
       )}
-      <div className="portfolio-grid" aria-busy={busy}>
-        {(compact ? items?.slice(0, 3) : items)?.map((item) => (
-          <a
-            className="portfolio-card"
-            href={`/portfolio/detail/?id=${encodeURIComponent(item.id)}`}
-            key={item.id}
-          >
-            {!compact && (
+      {(() => {
+        const cards = sorted.map((item) => (
+          <a className="portfolio-card" href={workUrl(item.id)} key={item.id}>
+            {(!compact || item.thumbnail) && (
               <div className="portfolio-image">
                 <span aria-hidden="true">{item.title}</span>
                 {item.thumbnail && safeUrl(item.thumbnail.src) && (
@@ -107,25 +183,26 @@ export default function PortfolioBrowser({
             <div className="portfolio-card-body">
               <time dateTime={item.date}>{dateLabel(item.date)}</time>
               {compact ? <h3>{item.title}</h3> : <h2>{item.title}</h2>}
-              {item.summary && <p>{item.summary}</p>}
-              {!compact && (
-                <div className="tags">
-                  {item.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-              )}
+              {!compact && item.summary && <p>{item.summary}</p>}
+              <div className="tags">
+                {item.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
               {!compact && item.responsibilities.length > 0 && (
                 <p className="muted">
                   担当：{item.responsibilities.join(" / ")}
                 </p>
               )}
-              {!compact && <span className="text-link">制作の背景を読む</span>}
             </div>
           </a>
-        ))}
-      </div>
-      <noscript>制作実績の取得にはJavaScriptを有効にしてください。</noscript>
+        ));
+        return compact ? (
+          <WorkSlider>{cards}</WorkSlider>
+        ) : (
+          <div className="portfolio-grid">{cards}</div>
+        );
+      })()}
     </div>
   );
 }

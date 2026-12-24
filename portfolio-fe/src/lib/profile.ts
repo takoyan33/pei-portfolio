@@ -1,16 +1,5 @@
 import * as v from "valibot";
-export const profile = {
-  name: "Pei（阿部 舜平）",
-  introduction:
-    "神奈川県在住の社会人3年目のエンジニアです。大学在学中にプログラミングに興味を持ち、HTML・CSSから学習を始めました。",
-  description:
-    "文系大学を卒業後、フロントエンドエンジニアとしてWebサイトやWebシステムの構築に携わっています。現在はReactやVueを中心に、フロントエンド技術の向上を目指しています。",
-  hobby: "ボードゲーム、ギター",
-  license: "基本情報技術者試験",
-  food: "豚丼と山岡家のラーメン🍜",
-  philosophy:
-    "UI/UX・設計からアーキテクチャ・実装まで、ものづくりのすべてをデザインし、ユーザーに届けます。",
-};
+
 const month = v.pipe(v.string(), v.regex(/^[0-9]{4}-(0[1-9]|1[0-2])$/));
 export const timelineSchema = v.pipe(
   v.object({

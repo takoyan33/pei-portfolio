@@ -1,10 +1,11 @@
+import publicContent from "virtual:public-content";
 import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
+import ProfileIntro from "../src/components/ProfileIntro";
 import SkillGrid from "../src/components/SkillGrid" with { island: "load" };
 import initial from "../src/data/zenn.json";
-import { profile } from "../src/lib/profile";
 import { site } from "../src/lib/site";
 export default function Home() {
   return (
@@ -34,6 +35,59 @@ export default function Home() {
           <span className="art-caption">画面・仕組み・使い心地</span>
         </div>
       </section>
+      <section id="about" className="section shell about">
+        <div className="about-profile-image">
+          <img
+            src="/images/myphoto.png"
+            alt="Peiのプロフィール画像"
+            loading="lazy"
+          />
+        </div>
+        <div className="about-profile-copy">
+          <p className="eyebrow">About</p>
+          <ProfileIntro
+            variant="home"
+            profile={publicContent.profiles.items[0]}
+          />
+          <a className="text-link" href="/about/">
+            詳しいプロフィール
+          </a>
+          <nav className="social-links" aria-label="SNSリンク">
+            {site.github && (
+              <a href={site.github}>
+                <img
+                  src="/images/github-logo.png"
+                  alt=""
+                  width="20"
+                  height="20"
+                  loading="lazy"
+                />
+                GitHub
+              </a>
+            )}
+            <a href={site.qiita}>
+              <img
+                src="/images/qiita-logo.png"
+                alt=""
+                width="20"
+                height="20"
+                loading="lazy"
+              />
+              Qiita
+            </a>
+            <a href={site.zenn}>
+              <img
+                src="/images/logo-only.svg"
+                alt=""
+                width="20"
+                height="20"
+                loading="lazy"
+              />
+              Zenn
+            </a>
+          </nav>
+        </div>
+      </section>
       <section id="work" className="section shell home-content-section">
         <div className="section-heading">
           <div>
@@ -44,7 +98,7 @@ export default function Home() {
             制作実績一覧を見る
           </a>
         </div>
-        <PortfolioBrowser compact />
+        <PortfolioBrowser compact items={publicContent.portfolios.items} />
       </section>
       <section className="notes-section">
         <div className="shell section home-content-section">
@@ -60,72 +114,6 @@ export default function Home() {
           <BlogBrowser initial={initial} compact />
         </div>
       </section>
-      <section id="about" className="section shell about">
-        <div className="about-profile-image">
-          <img
-            src="https://to-you-design.vercel.app/images/myphoto.png"
-            alt="Peiのプロフィール画像"
-            loading="lazy"
-          />
-        </div>
-        <div className="about-profile-copy">
-          <p className="eyebrow">About</p>
-          <h2>
-            成果物と一緒に、
-            <br />
-            考えたことを。
-          </h2>
-          <h3>{profile.name.replace("（阿部 舜平）", "")}</h3>
-          <p>{profile.introduction}</p>
-          <p className="muted">{profile.description}</p>
-          <p className="muted">{profile.philosophy}</p>
-          <p className="muted">
-            趣味: {profile.hobby} / 資格: {profile.license}
-          </p>
-          <a className="text-link" href="/about/">
-            詳しいプロフィール
-          </a>
-          <div className="tags">
-            <span>TypeScript</span>
-            <span>React</span>
-            <span>Cloudflare</span>
-          </div>
-          <nav className="social-links" aria-label="SNSリンク">
-            {site.github && (
-              <a href={site.github}>
-                <img
-                  src="https://to-you-design.vercel.app/images/github-logo.png"
-                  alt=""
-                  width="20"
-                  height="20"
-                  loading="lazy"
-                />
-                GitHub
-              </a>
-            )}
-            <a href={site.qiita}>
-              <img
-                src="https://to-you-design.vercel.app/images/qiita-logo.png"
-                alt=""
-                width="20"
-                height="20"
-                loading="lazy"
-              />
-              Qiita
-            </a>
-            <a href={site.zenn}>
-              <img
-                src="https://to-you-design.vercel.app/images/logo-only.svg"
-                alt=""
-                width="20"
-                height="20"
-                loading="lazy"
-              />
-              Zenn
-            </a>
-          </nav>
-        </div>
-      </section>
       <section className="section shell skill-section">
         <div className="section-heading">
           <div>
@@ -133,7 +121,7 @@ export default function Home() {
             <h2>Skill</h2>
           </div>
         </div>
-        <SkillGrid />
+        <SkillGrid skills={publicContent.skills.items} />
       </section>
       <section className="contact-banner shell">
         <p className="eyebrow">お問い合わせ</p>
