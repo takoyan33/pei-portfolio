@@ -359,6 +359,18 @@ select:focus-visible {
   display: block;
   cursor: zoom-in;
 }
+.work-architecture {
+  margin: 24px 0 40px;
+}
+.work-architecture figcaption {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.work-architecture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .work-image-dialog {
   position: fixed;
   inset: 0;

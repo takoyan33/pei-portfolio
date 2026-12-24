@@ -4,7 +4,7 @@ const origin = "https://pei-portflolio.harrier2070.workers.dev";
 export function workHead(id: string) {
   const entry = entries[id as keyof typeof entries];
   if (!entry) return { title: "制作実績" };
-  const url = `${origin}/portfolio/works/${id}/`;
+  const url = `${origin}/portfolio/${id}/`;
   return {
     title: entry.title,
     meta: [
@@ -24,6 +24,6 @@ export function workHead(id: string) {
 
 export function workUrl(id: string) {
   return Object.hasOwn(entries, id)
-    ? `/portfolio/works/${id}/`
+    ? `/portfolio/${id}/`
     : `/portfolio/detail/?id=${encodeURIComponent(id)}`;
 }

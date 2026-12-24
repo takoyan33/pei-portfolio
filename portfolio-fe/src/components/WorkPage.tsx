@@ -32,6 +32,23 @@ export default function WorkPage({ id }: { id: string }) {
           <p>{entry.description}</p>
         </header>
       )}
+      {id === "9" && (
+        <figure className="work-architecture">
+          <figcaption>サイトのアーキテクチャ</figcaption>
+          <a
+            className="work-image-link"
+            href="/images/portfolio/pei-architecture.svg"
+            aria-label="サイトのアーキテクチャ図を拡大"
+          >
+            <img
+              src="/images/portfolio/pei-architecture.svg"
+              alt="Zennの同期からVoidの静的生成、CloudflareのFE、Hono APIとD1への構成図"
+              width="1100"
+              height="300"
+            />
+          </a>
+        </figure>
+      )}
       {work ? (
         <>
           <WorkArticle work={work} />

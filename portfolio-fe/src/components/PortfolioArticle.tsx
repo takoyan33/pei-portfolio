@@ -21,7 +21,7 @@ export default function PortfolioArticle({ id }: { id?: string }) {
       setError("制作実績が見つかりません。");
       return;
     }
-    if (!id && workUrl(ids[0]).startsWith("/portfolio/works/")) {
+    if (!id && /^\/portfolio\/\d+\/$/.test(workUrl(ids[0]))) {
       window.location.replace(workUrl(ids[0]));
       return;
     }
