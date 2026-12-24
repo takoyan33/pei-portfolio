@@ -1,16 +1,30 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("void/env", () => ({
-  env: { VITE_API_BASE_URL: "https://api.example", VITE_ENABLE_MSW: "false" },
-}));
-
+import { describe, expect, it } from "vitest";
 import SkillGrid from "../src/components/SkillGrid";
 
 describe("SkillGrid", () => {
-  it("API取得前は読み込み状態を示す", () => {
-    const html = renderToStaticMarkup(<SkillGrid />);
-    expect(html).toContain("スキルを読み込み中");
-    expect(html).toContain('aria-busy="true"');
+  it("公開スキルを分類ごとに表示する", () => {
+    const html = renderToStaticMarkup(
+      <SkillGrid
+        skills={[
+          {
+            id: "html",
+            category: "front",
+            name: "HTML",
+            icon: "front/html5.svg",
+            rating: 4,
+            description: "HTMLを使用します。",
+            sortOrder: 1,
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("HTML");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain("HTMLを使用します。");
+  });
+  it("公開スキルがない場合は空の案内を表示する", () => {
+    const html = renderToStaticMarkup(<SkillGrid skills={[]} />);
+    expect(html).toContain("公開中のスキルはありません。");
   });
 });

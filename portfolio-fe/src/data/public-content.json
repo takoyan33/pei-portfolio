@@ -4,14 +4,8 @@
       {
         "id": "pei",
         "content": "神奈川在住の社会人3年目のエンジニア。\n\n大学在学中にプログラミングに興味を持ち、HTML/CSSから学習を始めました。文系大学を卒業後、フロントエンドエンジニアとしてWebサイトやWebシステムの構築をしています。\n\n現在はReactやVueを中心に、フロントエンド技術の向上を目指しています。",
-        "hobbies": [
-          "ボードゲーム",
-          "ギター"
-        ],
-        "favoriteFoods": [
-          "豚丼",
-          "山岡家のラーメン🍜"
-        ],
+        "hobbies": ["ボードゲーム", "ギター"],
+        "favoriteFoods": ["豚丼", "山岡家のラーメン🍜"],
         "published": true
       }
     ],
@@ -428,12 +422,7 @@
           "Cloudflare Workers",
           "D1"
         ],
-        "responsibilities": [
-          "設計",
-          "フロントエンド",
-          "バックエンド",
-          "運用"
-        ],
+        "responsibilities": ["設計", "フロントエンド", "バックエンド", "運用"],
         "thumbnail": {
           "src": "/images/portfolio/new-portfolio.svg",
           "alt": "新ポートフォリオサイトの画面イメージ",
@@ -447,15 +436,8 @@
         "title": "ECサイトのAPI",
         "date": "2026-08-08",
         "summary": "HonoとBunを使った小規模ECサイト向けREST API。Cloudflare WorkersとD1で運用しています。",
-        "tags": [
-          "Hono",
-          "Bun",
-          "Cloudflare Workers",
-          "D1"
-        ],
-        "responsibilities": [
-          "EC向けREST APIの実装"
-        ],
+        "tags": ["Hono", "Bun", "Cloudflare Workers", "D1"],
+        "responsibilities": ["EC向けREST APIの実装"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_top8.png",
           "alt": "ECサイトのAPIの紹介画面",
@@ -479,9 +461,7 @@
           "shadcn/ui",
           "Vercel"
         ],
-        "responsibilities": [
-          "サイトの画面・認証・記事管理の実装"
-        ],
+        "responsibilities": ["サイトの画面・認証・記事管理の実装"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_10.png",
           "alt": "Next + Prismaのトップ画面",
@@ -503,9 +483,7 @@
           "Firestore",
           "Firebase Hosting"
         ],
-        "responsibilities": [
-          "Todo管理画面の設計・実装"
-        ],
+        "responsibilities": ["Todo管理画面の設計・実装"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_top1.png",
           "alt": "Easy To Doのトップ画面",
@@ -519,16 +497,8 @@
         "title": "Manga Study",
         "date": "2024-03-02",
         "summary": "漫画の最終回やキャラクターについて考察記事を投稿し、議論できるサイトです。",
-        "tags": [
-          "React",
-          "Next.js",
-          "TypeScript",
-          "Firestore",
-          "Tailwind CSS"
-        ],
-        "responsibilities": [
-          "考察記事サイトの画面・機能の実装"
-        ],
+        "tags": ["React", "Next.js", "TypeScript", "Firestore", "Tailwind CSS"],
+        "responsibilities": ["考察記事サイトの画面・機能の実装"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_top2.png",
           "alt": "Manga Studyのトップ画面",
@@ -551,9 +521,7 @@
           "Vercel",
           "Render"
         ],
-        "responsibilities": [
-          "ポートフォリオの画面・API実装"
-        ],
+        "responsibilities": ["ポートフォリオの画面・API実装"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_top3.png",
           "alt": "To You Designのトップ画面",
@@ -567,15 +535,8 @@
         "title": "サークル管理App",
         "date": "2022-11-30",
         "summary": "サークルのメンバー情報やニュースを管理するアプリです。",
-        "tags": [
-          "React",
-          "Ruby on Rails",
-          "Vercel",
-          "Render"
-        ],
-        "responsibilities": [
-          "サークル管理画面・API実装"
-        ],
+        "tags": ["React", "Ruby on Rails", "Vercel", "Render"],
+        "responsibilities": ["サークル管理画面・API実装"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_7.png",
           "alt": "サークル管理Appのトップ画面",
@@ -589,15 +550,8 @@
         "title": "株式会社セルフ・ヒーリング実践研究会サイト構築",
         "date": "2022-09-01",
         "summary": "ヒアリングから設計、デザイン、実装まで担当した約20ページのWebサイトです。",
-        "tags": [
-          "HTML",
-          "CSS",
-          "JavaScript",
-          "WordPress"
-        ],
-        "responsibilities": [
-          "ヒアリング、設計、デザイン、実装、納品"
-        ],
+        "tags": ["HTML", "CSS", "JavaScript", "WordPress"],
+        "responsibilities": ["ヒアリング、設計、デザイン、実装、納品"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_9.png",
           "alt": "セルフ・ヒーリング実践研究会サイトのトップ画面",
@@ -611,15 +565,8 @@
         "title": "三菱レンタカー下層ページコーディング",
         "date": "2021-09-01",
         "summary": "三菱レンタカー公式サイトの下層ページをチームでコーディングしました。",
-        "tags": [
-          "HTML",
-          "CSS",
-          "JavaScript",
-          "WordPress"
-        ],
-        "responsibilities": [
-          "チームで下層ページのコーディング"
-        ],
+        "tags": ["HTML", "CSS", "JavaScript", "WordPress"],
+        "responsibilities": ["チームで下層ページのコーディング"],
         "thumbnail": {
           "src": "/images/portfolio/portfolio_1.png",
           "alt": "三菱レンタカー下層ページの画面",

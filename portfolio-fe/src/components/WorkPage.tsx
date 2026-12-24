@@ -55,18 +55,18 @@ export default function WorkPage({ id }: { id: string }) {
           <nav className="work-detail-navigation" aria-label="制作実績の前後">
             {previous && (
               <a href={workUrl(previous.id)}>
-                <span>← 前の作品</span>
+                <span className="work-detail-label">← 前の作品</span>
                 <strong>{previous.title}</strong>
               </a>
             )}
             {next && (
               <a href={workUrl(next.id)}>
-                <span>次の作品 →</span>
+                <span className="work-detail-label">次の作品 →</span>
                 <strong>{next.title}</strong>
               </a>
             )}
             <a href="/portfolio/">
-              <span>制作実績一覧へ</span>
+              <span className="work-detail-label">制作実績一覧へ</span>
             </a>
           </nav>
         </>

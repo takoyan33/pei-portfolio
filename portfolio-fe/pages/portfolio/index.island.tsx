@@ -1,7 +1,7 @@
+import publicContent from "virtual:public-content";
 import PortfolioBrowser from "../../src/components/PortfolioBrowser" with {
   island: "load",
 };
-import publicContent from "virtual:public-content";
 export default function Portfolio() {
   return (
     <section className="shell section collection-page">

@@ -1,3 +1,4 @@
+import publicContent from "virtual:public-content";
 import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
@@ -6,7 +7,6 @@ import ProfileIntro from "../src/components/ProfileIntro";
 import SkillGrid from "../src/components/SkillGrid" with { island: "load" };
 import initial from "../src/data/zenn.json";
 import { site } from "../src/lib/site";
-import publicContent from "virtual:public-content";
 export default function Home() {
   return (
     <>

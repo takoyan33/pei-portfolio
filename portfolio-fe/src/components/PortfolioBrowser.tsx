@@ -14,7 +14,8 @@ function WorkSlider({ children }: { children: ReactNode }) {
     const update = () => {
       setEdges({
         start: element.scrollLeft <= 1,
-        end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
+        end:
+          element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
       });
     };
     update();
@@ -43,14 +44,19 @@ function WorkSlider({ children }: { children: ReactNode }) {
     const left = element.getBoundingClientRect().left;
     const start = element.scrollLeft;
     const reference = destination.current ?? start;
-    const positions = Array.from(element.querySelectorAll(".portfolio-card"), (card) =>
-      card.getBoundingClientRect().left - left + start,
+    const positions = Array.from(
+      element.querySelectorAll(".portfolio-card"),
+      (card) => card.getBoundingClientRect().left - left + start,
     );
-    const position = direction > 0
-      ? positions.find((value) => value > reference + 2)
-      : positions.reverse().find((value) => value < reference - 2);
+    const position =
+      direction > 0
+        ? positions.find((value) => value > reference + 2)
+        : positions.reverse().find((value) => value < reference - 2);
     if (position === undefined) return;
-    const target = Math.max(0, Math.min(position, element.scrollWidth - element.clientWidth));
+    const target = Math.max(
+      0,
+      Math.min(position, element.scrollWidth - element.clientWidth),
+    );
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     destination.current = target;
     element.classList.add("is-moving");
@@ -67,9 +73,8 @@ function WorkSlider({ children }: { children: ReactNode }) {
     const started = performance.now();
     const animate = (now: number) => {
       const progress = Math.min((now - started) / 480, 1);
-      const eased = progress < 0.5
-        ? 4 * progress ** 3
-        : 1 - (-2 * progress + 2) ** 3 / 2;
+      const eased =
+        progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
       element.scrollLeft = start + (target - start) * eased;
       if (progress < 1) frame.current = requestAnimationFrame(animate);
       else finish();
@@ -82,8 +87,24 @@ function WorkSlider({ children }: { children: ReactNode }) {
         {children}
       </div>
       <div className="work-slider-controls">
-        <button type="button" aria-label="前の制作実績" disabled={edges.start} onClick={() => move(-1)}>←</button>
-        <button type="button" aria-label="次の制作実績" disabled={edges.end} onClick={() => move(1)}>→</button>
+        <button
+          type="button"
+          className="work-slider-button"
+          aria-label="前の制作実績"
+          disabled={edges.start}
+          onClick={() => move(-1)}
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          className="work-slider-button"
+          aria-label="次の制作実績"
+          disabled={edges.end}
+          onClick={() => move(1)}
+        >
+          →
+        </button>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
+import publicContent from "virtual:public-content";
 import AboutProfile from "../src/components/AboutProfile" with {
   island: "load",
 };
 import ProfileIntro from "../src/components/ProfileIntro";
-import publicContent from "virtual:public-content";
 export default function About() {
   return (
     <section className="shell section collection-page">

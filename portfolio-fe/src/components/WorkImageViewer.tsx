@@ -41,6 +41,9 @@ export default function WorkImageViewer() {
         setImage(null);
         trigger.current?.focus();
       }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") dialog.current?.close();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();
       }}

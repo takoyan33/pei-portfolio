@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { type License, monthLabel, type TimelineItem } from "../lib/profile";
+
 function Timeline({ items }: { items: TimelineItem[] }) {
   return items.length ? (
     <ol className="profile-timeline">

@@ -51,7 +51,10 @@ export function workContentPlugin(): Plugin {
             });
             if (!response.ok)
               throw new Error("公開情報を取得できませんでした。");
-            const data = await response.json();
+            const data = v.parse(
+              v.object({ items: v.array(v.unknown()), total: v.number() }),
+              await response.json(),
+            );
             if (!Array.isArray(data.items))
               throw new Error("公開情報の形式が不正です。");
             return [resource, data] as const;
