@@ -87,9 +87,7 @@ select:focus-visible {
 }
 .work-slider .work-slider-track {
   --work-slide-width: 28%;
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--work-slide-width);
+  display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   margin-bottom: 16px;
@@ -101,6 +99,7 @@ select:focus-visible {
   --slide-image-center: 7.875cqw;
 }
 .work-slider-track .portfolio-card {
+  flex: 0 0 var(--work-slide-width);
   scroll-snap-align: start;
   max-width: none;
   border: 0;

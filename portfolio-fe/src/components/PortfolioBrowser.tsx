@@ -26,11 +26,17 @@ function WorkSlider({ children }: { children: ReactNode }) {
   }, []);
   function move(direction: number) {
     const element = track.current;
-    const first = element?.firstElementChild;
-    if (!element || !first) return;
-    const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
+    if (!element) return;
+    const left = element.getBoundingClientRect().left;
+    const positions = Array.from(element.querySelectorAll(".portfolio-card"), (card) =>
+      card.getBoundingClientRect().left - left,
+    );
+    const distance = direction > 0
+      ? positions.find((position) => position > 2)
+      : positions.reverse().find((position) => position < -2);
+    if (distance === undefined) return;
     element.scrollBy({
-      left: direction * (first.getBoundingClientRect().width + gap),
+      left: distance,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
