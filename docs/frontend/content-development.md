@@ -91,7 +91,7 @@ BEの `content/portfolio.json` が入力例です。本文は `content.format`�
 
 各スキルの項目は `id`（`front-1` など分類接頭辞付き）、`category`、`name`、`rating`（0〜4の整数）、`description`（1行目「経験年数：◯年」、2行目以降が説明文）、`icon`、`sortOrder`、`published` です。表示順は分類ごとの `sortOrder` です。MSWモック（`portfolio-fe/src/mocks/profile-contact.ts`）は架空データのため実スキルに合わせる必要はありませんが、経験年数表示の確認用に「経験年数：1年」の行を含めています。
 
-本番反映後は、公開GET `GET /api/v1/skills` の件数・経験年数・説明文と、トップのスキルカード（閉じた状態の経験年数、開閉時の説明文）を確認します。
+本番反映後は、公開GET `GET /api/v1/skills` の件数・経験年数・説明文と、トップのスキルカード（閉じた状態の経験年数、開閉時の説明文）を確認します。FE のスキル表示はビルド時に公開 API から取得して焼き込むため、migration の本番適用がマージ＋自動デプロイより後になった場合は、API が新しくなっても表示は旧データのままです。その場合は migration 適用後に FE を再デプロイしてください（[デプロイ手順](../operations/deploy.md)第4章）。
 
 ## API契約
 
