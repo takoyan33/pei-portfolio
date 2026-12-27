@@ -9,7 +9,7 @@ export default function ProfileIntro({
 }) {
   return (
     <div>
-      <h2>{variant === "home" ? "Pei" : "Pei（阿部 舜平）"}</h2>
+      <h2>阿部 舜平</h2>
       {!profile && <p className="content-state">プロフィールは準備中です。</p>}
       {profile && (
         <>
