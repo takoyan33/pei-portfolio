@@ -119,12 +119,12 @@ PC（768px以上）                   SP（768px未満）
 
 ### Skill
 
-- VoidはFrontend、CodexはOtherに表示する。両方のアイコンはFEの `public/images/skill/` から配信する。評価と説明文はD1の登録値を使用する。
+- 公開スキルは4分類で27件（Frontend 8・Backend 6・Infra 4・Other 9）。2026-12-27にNeon側（nextjs-portfolio、2026-12-25更新）の現行値を正として合わせ直した（migration `0021_sync_skills_from_neon.sql`、本番反映は適用後）。VoidはFrontend（アイコン `front/voidzero.svg`）、CodexとAtlassianはOther（`other/openai.svg`、`other/atlassian.svg`）に表示する。アイコンはFEの `public/images/skill/` から配信し、評価・経験年数・説明文はD1の登録値を使用する。更新手順は[コンテンツ開発手順](../content-development.md#スキルの登録更新)を参照する。
 
 - Frontend / Backend / Infra / Otherの4分類。
 - 実装ではFrontend / Backend / Infra / Otherを常時表示し、カテゴリ自体は開閉しない。
 - 各スキルカード（HTML、CSS(SCSS)など）は個別に開閉し、閉じた状態は「＋」、開いた状態は「−」で示す。
-- 開いたカードではスキル名・評価・サンプル説明をカード内の下段に表示する。項目名は必ずテキストで表示し、アイコンは補助とする。
+- 経験年数は `description` 先頭の「経験年数：◯年」行を分離し、閉じたカードでも名前・評価の下に表示する。開いたカードでは説明文（経験年数の行を除く）をカード内の下段に表示し、経験年数を重複表示しない。経験年数の行がない場合は説明文だけを表示する。項目名は必ずテキストで表示し、アイコンは補助とする。
 - `aria-expanded` を付け、キーボードでも操作可能にする。PCは4列、SPは2列を基本とする。
 - 中間幅では2列、狭い画面では1列へ切り替える。スキル名は必要に応じて折り返し、星評価は名前の下に置き、カード外へはみ出さない。
 
