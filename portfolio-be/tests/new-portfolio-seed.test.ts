@@ -12,7 +12,10 @@ describe("制作実績「新ポートフォリオサイト」の初期データ"
         "0020_update_new_portfolio_site_body.sql",
       ]) {
         db.exec(
-          readFileSync(new URL(`../migrations/${name}`, import.meta.url), "utf8"),
+          readFileSync(
+            new URL(`../migrations/${name}`, import.meta.url),
+            "utf8",
+          ),
         );
       }
       const row = db
