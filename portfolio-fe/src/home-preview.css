@@ -103,6 +103,12 @@
 .skill-rating span {
   color: var(--line);
 }
+.skill-experience {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
 .home-content-section .section-heading {
   margin-bottom: 20px;
   gap: 16px;

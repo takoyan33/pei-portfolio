@@ -29,7 +29,7 @@ export const profileContactHandlers = [
             name: `サンプル：${name}`,
             icon,
             rating: 2,
-            description: "表示確認用の架空の説明です。",
+            description: "経験年数：1年\n表示確認用の架空の説明です。",
             sortOrder: 1,
           }));
     return HttpResponse.json({ items, total: items.length });
@@ -81,7 +81,7 @@ export const profileContactHandlers = [
                 name: `サンプル：${name}`,
                 icon,
                 rating: 2,
-                description: "表示確認用の架空の説明です。",
+                description: "経験年数：1年\n表示確認用の架空の説明です。",
                 sortOrder: 1,
                 published: true,
               },

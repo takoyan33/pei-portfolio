@@ -38,3 +38,16 @@ export async function getSkills(resource: SkillResource, signal: AbortSignal) {
     throw new Error("スキルの分類が不正です。");
   return response.items;
 }
+
+/** description先頭の「経験年数：◯年」行を分離し、残りを説明文として返す。 */
+export function splitSkillDescription(description: string): {
+  experience: string | null;
+  detail: string;
+} {
+  const match = description.match(/^経験年数[:：]\s*([^\n]+)\n?/);
+  if (!match) return { experience: null, detail: description };
+  return {
+    experience: match[1].trim(),
+    detail: description.slice(match[0].length),
+  };
+}

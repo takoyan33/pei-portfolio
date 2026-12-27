@@ -77,4 +77,86 @@ describe("公開スキルの移行データ", () => {
       db.close();
     }
   });
+
+  it("0021でNeon現行値27件へ合わせ直し、再適用しても変わらない", async () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      const apply = (name: string) =>
+        db.exec(
+          readFileSync(
+            new URL(`../migrations/${name}`, import.meta.url),
+            "utf8",
+          ),
+        );
+      apply("0007_content_read.sql");
+      apply("0010_seed_skills.sql");
+      apply("0015_add_void_codex_skills.sql");
+      apply("0016_update_cursor_claude_experience.sql");
+      apply("0021_sync_skills_from_neon.sql");
+      apply("0021_sync_skills_from_neon.sql");
+      const rows = db
+        .prepare(
+          "SELECT id, category, name, rating, description, icon, sort_order FROM skills ORDER BY category, sort_order",
+        )
+        .all() as {
+        id: string;
+        category: string;
+        name: string;
+        rating: number;
+        description: string;
+        icon: string;
+        sort_order: number;
+      }[];
+      expect(rows).toHaveLength(27);
+      const byCategory = (category: string) =>
+        rows.filter((row) => row.category === category);
+      expect(byCategory("front")).toHaveLength(8);
+      expect(byCategory("back")).toHaveLength(6);
+      expect(byCategory("infra")).toHaveLength(4);
+      expect(byCategory("other")).toHaveLength(9);
+      expect(byCategory("other").map((row) => row.name)).toEqual([
+        "Figma",
+        "GitHub",
+        "Claude Code",
+        "Docker",
+        "Atlassian",
+        "Codex",
+        "Cursor",
+        "Adobe",
+        "Bitbucket",
+      ]);
+      expect(byCategory("back").map((row) => row.name)).toEqual([
+        "Firebase",
+        "Ruby",
+        "PHP",
+        "Hono",
+        "Prisma",
+        "Neon",
+      ]);
+      const byName = (name: string) => rows.find((row) => row.name === name);
+      expect(byName("GitHub")).toMatchObject({ rating: 4 });
+      expect(byName("GitHub")?.description).toContain("経験年数：4年");
+      expect(byName("Docker")).toMatchObject({ rating: 3 });
+      expect(byName("Claude Code")).toMatchObject({ rating: 3 });
+      expect(byName("Claude Code")?.description).toContain("経験年数：1年");
+      expect(byName("Cursor")?.description).toContain("経験年数：半年");
+      expect(byName("Cloudflare")?.description).toContain("経験年数：1年");
+      expect(byName("Hono")?.description).toContain("経験年数：半年");
+      expect(byName("Void")).toMatchObject({ icon: "front/voidzero.svg" });
+      expect(byName("Void")?.description).toContain("経験年数：半年");
+      expect(byName("Codex")).toMatchObject({ icon: "other/openai.svg" });
+      expect(byName("Codex")?.description).toContain("経験年数：半年");
+      expect(byName("Atlassian")).toMatchObject({
+        id: "other-atlassian",
+        rating: 2,
+        icon: "other/atlassian.svg",
+        sort_order: 5,
+      });
+      expect(
+        rows.every((row) => row.description.startsWith("経験年数：")),
+      ).toBe(true);
+    } finally {
+      db.close();
+    }
+  });
 });

@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { type PublicSkill, skillResources } from "../lib/skills";
+import {
+  type PublicSkill,
+  skillResources,
+  splitSkillDescription,
+} from "../lib/skills";
 
 const iconBase = "/images/skill/";
 
@@ -21,49 +25,59 @@ export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
             <p className="content-state">公開中のスキルはありません。</p>
           ) : (
             <div className="skill-grid">
-              {group.skills.map((skill) => (
-                <article className="skill-card" key={skill.id}>
-                  <button
-                    className="skill-card-toggle"
-                    type="button"
-                    aria-expanded={openSkill === skill.id}
-                    onClick={() =>
-                      setOpenSkill(openSkill === skill.id ? null : skill.id)
-                    }
-                  >
-                    <img
-                      className="skill-icon"
-                      src={`${iconBase}${skill.icon}`}
-                      alt=""
-                      width="40"
-                      height="40"
-                      loading="lazy"
-                    />
-                    <span>
-                      <strong>{skill.name}</strong>
-                      <span
-                        className="skill-rating"
-                        role="img"
-                        aria-label={`${skill.rating} / 4`}
-                      >
-                        {"★".repeat(skill.rating)}
-                        <span>{"★".repeat(4 - skill.rating)}</span>
+              {group.skills.map((skill) => {
+                const { experience, detail } = splitSkillDescription(
+                  skill.description,
+                );
+                return (
+                  <article className="skill-card" key={skill.id}>
+                    <button
+                      className="skill-card-toggle"
+                      type="button"
+                      aria-expanded={openSkill === skill.id}
+                      onClick={() =>
+                        setOpenSkill(openSkill === skill.id ? null : skill.id)
+                      }
+                    >
+                      <img
+                        className="skill-icon"
+                        src={`${iconBase}${skill.icon}`}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                      />
+                      <span>
+                        <strong>{skill.name}</strong>
+                        <span
+                          className="skill-rating"
+                          role="img"
+                          aria-label={`${skill.rating} / 4`}
+                        >
+                          {"★".repeat(skill.rating)}
+                          <span>{"★".repeat(4 - skill.rating)}</span>
+                        </span>
+                        {experience && (
+                          <span className="skill-experience">
+                            経験年数：{experience}
+                          </span>
+                        )}
                       </span>
-                    </span>
-                    <span className="skill-expand-icon" aria-hidden="true">
-                      {openSkill === skill.id ? "−" : "+"}
-                    </span>
-                  </button>
-                  <div
-                    className="skill-detail-panel"
-                    aria-hidden={openSkill !== skill.id}
-                  >
-                    <div className="skill-detail-clip">
-                      <p className="skill-detail">{skill.description}</p>
+                      <span className="skill-expand-icon" aria-hidden="true">
+                        {openSkill === skill.id ? "−" : "+"}
+                      </span>
+                    </button>
+                    <div
+                      className="skill-detail-panel"
+                      aria-hidden={openSkill !== skill.id}
+                    >
+                      <div className="skill-detail-clip">
+                        <p className="skill-detail">{detail}</p>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>

@@ -28,6 +28,8 @@ flowchart LR
 
 2026-12-08のスキル登録では、提供された旧形式の24件を`0010_seed_skills.sql`でD1へ登録する。`front_skills` 7件、`back_skills` 6件、`infra_skills` 4件、`other_skills` 7件。旧`rank`の★数を`rating`へ、`/images/skill/`で始まる`icon`を相対パスへ変換する。旧IDは分類ごとに重複するため`front-1`など分類接頭辞付きの文字列IDにする。`tag`（経験年数）と`about`（説明文）は改行でつないで`description`へ保存し、カードを開いたときに2行以上の文章として読む。元データの作成・更新日時は現行スキーマにないため移行しない。
 
+2026-12-27に、Neon側（nextjs-portfolio、2026-12-25更新）の現行スキルを正として`0021_sync_skills_from_neon.sql`で27件へ合わせ直す。Atlassian（Other）を追加し、GitHub・Docker・Claude Codeの評価、Figma・GitHub・Cloudflare・Hono・Cursor・Claude Codeの経験年数、Void・Codexの経験年数（半年）とアイコン（`front/voidzero.svg`、`other/openai.svg`）、並び順（BackendはHono→Prisma、OtherはNeonのID順）、説明文を更新する。peiにだけあるスキルはない。FEのフォールバックスナップショット`src/data/public-content.json`も同じ27件に揃える。スキルカードは`description`先頭の「経験年数：◯年」行を分離し、閉じた状態でも名前・評価の下に経験年数を表示する。開いたときの説明文からはその行を除き、重複させない。経験年数の行がない場合は従来どおり説明文だけを表示する。
+
 ## 状態と操作
 
 - 取得中: コンテンツ領域に読み込み中の文言と `aria-busy` を表示する。
