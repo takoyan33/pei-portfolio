@@ -85,7 +85,7 @@ pnpm dev
 | ファイル                       | 内容                             |
 | ------------------------------ | -------------------------------- |
 | pages/index.island.tsx         | トップ・プロフィール             |
-| src/components/SkillGrid.tsx   | 個別スキルの開閉表示             |
+| src/components/SkillGrid.tsx   | 個別スキルの経験年数・開閉表示   |
 | pages/projects/*.md            | 作品詳細                         |
 | pages/articles/*.md            | 技術記事                         |
 | src/components/ContactForm.tsx | 問い合わせフォーム               |
@@ -94,7 +94,7 @@ pnpm dev
 
 記事追加時はトップと一覧のリンクも更新します。
 
-トップのSkillはカテゴリを常時表示し、HTMLやCSS(SCSS)などの個別カードをクリックして詳細を開閉します。開閉状態は `aria-expanded` と `＋` / `−` で示し、キーボード操作にも対応しています。
+トップのSkillはカテゴリを常時表示し、HTMLやCSS(SCSS)などの個別カードをクリックして説明文を開閉します。経験年数は閉じたカードでも名前・評価の下に表示し、開いた説明文には重複表示しません。開閉状態は `aria-expanded` と `＋` / `−` で示し、キーボード操作にも対応しています。公開スキルは4分類27件で、更新手順は[コンテンツ開発手順](../docs/frontend/content-development.md#スキルの登録更新)を参照してください。
 
 ```sh
 pnpm format

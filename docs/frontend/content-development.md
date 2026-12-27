@@ -76,6 +76,23 @@ BEの `content/portfolio.json` が入力例です。本文は `content.format`�
 
 現在のcf CLIではローカル `d1 query` が未対応のため `d1 raw` を使います。自由本文は最大100,000文字、IDは英小文字・数字・ハイフン、日付は実在するYYYY-MM-DD。タグ・担当範囲は省略可能。本文の生HTMLを描画せず、リンク・画像のURLを制限します。
 
+## スキルの登録・更新
+
+公開スキルは4分類（`front` / `back` / `infra` / `other`）で27件（Frontend 8・Backend 6・Infra 4・Other 9）です。2026-12-27に、Neon側（nextjs-portfolio、2026-12-25更新）の現行値を正として合わせ直しました（migration `0021_sync_skills_from_neon.sql`）。次回以降も、どちらを正とするか決めてから同期し、古い値で新しい値を上書きしないでください。
+
+スキルカードでは、`description` 先頭の「経験年数：◯年」行を分離し、閉じた状態でも名前・評価の下に経験年数を表示します。開いたときの説明文からはその行を除くため、経験年数を重複表示しません。経験年数の行がない場合は説明文だけを表示します。
+
+更新するときは、次の4点を同じ変更で揃えます。
+
+1. **migration**: `portfolio-be/migrations/` に新規SQL（連番_内容.sql、再実行可能なupsert）を追加します。適用済みmigrationは書き換えません。本番D1は直接編集せず、[デプロイ手順](../operations/deploy.md)の第4章に従ってローカル検証後に本番適用します。自動デプロイではmigrationは適用されません。
+2. **フォールバックスナップショット**: `portfolio-fe/src/data/public-content.json` の `skills.items` を同じ内容に更新します。API取得失敗時の表示と静的生成に使われ、反映には再ビルド・デプロイが必要です。
+3. **アイコン**: `portfolio-fe/public/images/skill/{category}/` にSVGを置き、`icon` にはカテゴリからの相対パス（例: `front/voidzero.svg`、`other/openai.svg`、`other/atlassian.svg`）を設定します。全件のファイル実在を確認してください。
+4. **テスト**: `portfolio-be/tests/public-skills-seed.test.ts`（migration適用後の件数・並び順・主要値）と `portfolio-fe/tests/skill-grid.test.tsx`（経験年数表示）を更新し、FE・BEの `check` / `typecheck` / `test` を実行します。
+
+各スキルの項目は `id`（`front-1` など分類接頭辞付き）、`category`、`name`、`rating`（0〜4の整数）、`description`（1行目「経験年数：◯年」、2行目以降が説明文）、`icon`、`sortOrder`、`published` です。表示順は分類ごとの `sortOrder` です。MSWモック（`portfolio-fe/src/mocks/profile-contact.ts`）は架空データのため実スキルに合わせる必要はありませんが、経験年数表示の確認用に「経験年数：1年」の行を含めています。
+
+本番反映後は、公開GET `GET /api/v1/skills` の件数・経験年数・説明文と、トップのスキルカード（閉じた状態の経験年数、開閉時の説明文）を確認します。
+
 ## API契約
 
 | メソッド・パス | 内容 |
