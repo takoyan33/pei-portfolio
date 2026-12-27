@@ -78,6 +78,7 @@
 | [デザインコンセプト](docs/design/design-concept.md) | 色、タイポグラフィ、余白、ページ別の体験、レスポンシブ、アクセシビリティ |
 | [デザインハーネス](docs/design/design-harness.md) | UI変更時の評価基準と確認手順 |
 | [Cloudflare構成](docs/operations/cloudflare.md) | FE・BEの役割、配信・API・DBの接続 |
+| [デプロイ手順](docs/operations/deploy.md) | 通常デプロイ、migration適用、デプロイ後の確認、失敗時の対応 |
 | [ネットワーク設計・耐障害性と実装計画](docs/operations/cloudflare-network-resilience-plan.md) | アーキテクチャ図、権限分離、再送対策、移行・復旧手順 |
 | [ログ設計](docs/operations/cloudflare-logging.md) | ログの用途・収集方針・導入計画。今回の実装範囲はネットワーク設計書を参照 |
 
