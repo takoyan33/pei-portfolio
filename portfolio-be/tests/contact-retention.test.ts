@@ -12,15 +12,15 @@ describe("問い合わせ情報の保存期間", () => {
       sqlite.exec(
         "CREATE TABLE contacts (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL)",
       );
+      // 境界ちょうど（-1 year）の行は、挿入から削除までの間に秒が進むと
+      // 削除対象に変わってしまうため、境界の前後1分で判定する
       sqlite.exec(
-        "INSERT INTO contacts VALUES (1, datetime('now', '-1 year', '-1 second'))",
+        "INSERT INTO contacts VALUES (1, datetime('now', '-1 year', '-1 minute'))",
       );
       sqlite.exec(
-        "INSERT INTO contacts VALUES (2, datetime('now', '-1 year'))",
+        "INSERT INTO contacts VALUES (2, datetime('now', '-1 year', '+1 minute'))",
       );
-      sqlite.exec(
-        "INSERT INTO contacts VALUES (3, datetime('now', '-1 year', '+1 second'))",
-      );
+      sqlite.exec("INSERT INTO contacts VALUES (3, datetime('now'))");
       const db = {
         prepare: (query: string) => ({
           run: async () => ({
