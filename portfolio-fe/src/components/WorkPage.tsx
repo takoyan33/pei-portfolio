@@ -43,8 +43,8 @@ export default function WorkPage({ id }: { id: string }) {
             <img
               src="/images/portfolio/pei-architecture.svg"
               alt="Zennの同期からVoidの静的生成、CloudflareのFE、Hono APIとD1への構成図"
-              width="1100"
-              height="300"
+              width="1920"
+              height="1080"
             />
           </a>
         </figure>

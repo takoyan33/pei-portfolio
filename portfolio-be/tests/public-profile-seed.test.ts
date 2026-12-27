@@ -20,6 +20,15 @@ describe("本番公開プロフィールの初期データ", () => {
       );
       db.exec(sql);
       db.exec(sql);
+      db.exec(
+        readFileSync(
+          new URL(
+            "../migrations/0019_update_profile_hobbies.sql",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      );
       const client = {
         prepare: (statement: string) => ({
           bind: (...params: (string | number | null)[]) => ({
@@ -49,7 +58,7 @@ describe("本番公開プロフィールの初期データ", () => {
           {
             id: "pei",
             content: expect.stringContaining("神奈川在住"),
-            hobbies: ["ボードゲーム", "ギター"],
+            hobbies: ["音楽鑑賞", "観葉植物"],
             favoriteFoods: ["豚丼", "山岡家のラーメン🍜"],
             published: true,
           },

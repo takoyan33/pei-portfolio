@@ -43,19 +43,7 @@
 
 以下は本番に反映した構成です。管理APIは本番で無効のままです。
 
-```mermaid
-flowchart LR
-  Z[Zenn RSS] -->|同期・検証| S[Void 静的生成]
-  S --> F[FE Worker / Static Assets]
-  B[ブラウザ] -->|HTML・CSS・JS| F
-  B -->|制作実績・プロフィール取得 / 問い合わせ送信| G[公開Gateway / Hono]
-  B <-->|認証トークン| T[Turnstile]
-  G -->|トークン検証| T
-  subgraph Internal[公開URLを持たない処理領域]
-    I[内部Worker / Hono] -->|D1 Binding| D[(D1)]
-  end
-  G -->|Service Binding| I
-```
+![システムアーキテクチャ](portfolio-fe/public/images/portfolio/pei-architecture.svg)
 
 静的なページ枠とZenn記事一覧は、閲覧時のAPI通信に依存しません。制作実績・プロフィールはAPIから公開データを取得します。問い合わせはGatewayでOrigin・入力・Turnstileを確認し、内部Workerで保存が完了してから成功を返します。
 

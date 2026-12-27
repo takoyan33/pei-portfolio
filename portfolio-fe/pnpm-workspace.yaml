@@ -5,3 +5,6 @@ onlyBuiltDependencies:
 overrides:
   mysql2: 3.27.0
   ws: 8.23.0
+  hono: 4.13.28
+  minimatch: 11.0.10
+  "@esbuild-kit/core-utils>esbuild": 0.25.12
