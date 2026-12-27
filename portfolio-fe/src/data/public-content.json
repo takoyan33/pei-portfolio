@@ -425,9 +425,9 @@
         "responsibilities": ["設計", "フロントエンド", "バックエンド", "運用"],
         "thumbnail": {
           "src": "/images/portfolio/new-portfolio.svg",
-          "alt": "新ポートフォリオサイトの画面イメージ",
-          "width": 1200,
-          "height": 630
+          "alt": "新ポートフォリオサイトのトップページ",
+          "width": 1920,
+          "height": 1038
         },
         "published": true
       },
