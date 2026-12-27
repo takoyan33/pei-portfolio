@@ -39,7 +39,7 @@ export default function Home() {
         <div className="about-profile-image">
           <img
             src="/images/myphoto.png"
-            alt="Peiのプロフィール画像"
+            alt="阿部 舜平のプロフィール画像"
             loading="lazy"
           />
         </div>
