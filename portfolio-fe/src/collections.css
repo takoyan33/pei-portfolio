@@ -359,7 +359,7 @@ select:focus-visible {
     width: 100dvw;
     max-width: 100dvw;
     max-height: 100dvh;
-    padding: 0;
+    padding: max(var(--space-1), env(safe-area-inset-top)) 0 var(--space-1);
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -368,18 +368,20 @@ select:focus-visible {
   .work-image-dialog img {
     width: 100%;
     height: auto;
-    max-height: 100dvh;
+    /* 閉じるボタン行（高さ44pxと上下の余白）の分を差し引く */
+    max-height: calc(
+      100dvh -
+      44px -
+      max(var(--space-1), env(safe-area-inset-top)) -
+      var(--space-1) *
+      2
+    );
     margin-inline: auto;
   }
   .work-image-close {
-    position: absolute;
-    top: max(var(--space-1), env(safe-area-inset-top));
-    right: var(--space-1);
-    z-index: 1;
-    min-height: 44px;
-    margin: 0;
-    padding: 10px 16px;
-    box-shadow: 0 2px 8px #00000033;
+    height: 44px;
+    margin: 0 var(--space-1) var(--space-1) auto;
+    padding: 0 16px;
   }
   .portfolio-grid {
     grid-template-columns: 1fr;
