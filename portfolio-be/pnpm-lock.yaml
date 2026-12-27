@@ -6,6 +6,7 @@ settings:
 
 overrides:
   ws: 8.23.0
+  hono: 4.13.28
 
 importers:
 
@@ -13,13 +14,13 @@ importers:
     dependencies:
       '@hono/standard-validator':
         specifier: latest
-        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.22)
+        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.28)
       drizzle-orm:
         specifier: latest
         version: 0.45.4(@cloudflare/workers-types@5.20261125.1)
       hono:
-        specifier: latest
-        version: 4.13.22
+        specifier: 4.13.28
+        version: 4.13.28
       valibot:
         specifier: latest
         version: 1.5.0(typescript@7.0.2)
@@ -196,7 +197,7 @@ packages:
     resolution: {integrity: sha512-Q0+1dgMKAXEvsmJ5FNoamwnfrf/I5JNnKn7WzfynH8nJlNe1lNOW1+vlKpEQZbrBLEgmxIeys6HjRotDvZzq+A==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
-      hono: '>=4.11.2'
+      hono: 4.13.28
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -801,8 +802,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  hono@4.13.22:
-    resolution: {integrity: sha512-wncKd5/40Pj8grx0RZ2fgNIicFEmVFwIHT5UFLTnphR8I6AQWFf9c2JoM6ZJ9g8y4pMzg3sNlCVNe0m2Yclg0Q==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   kleur@4.1.5:
@@ -1235,10 +1236,10 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@hono/standard-validator@0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.22)':
+  '@hono/standard-validator@0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.28)':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      hono: 4.13.22
+      hono: 4.13.28
 
   '@img/colour@1.1.0': {}
 
@@ -1574,7 +1575,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  hono@4.13.22: {}
+  hono@4.13.28: {}
 
   kleur@4.1.5: {}
 
