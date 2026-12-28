@@ -1,3 +1,4 @@
+// 旧公開API（/api/portfolios）。公開済み（published）の制作実績だけを返す。
 import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
@@ -20,6 +21,7 @@ const thumbnailSchema = v.object({
   width: v.number(),
   height: v.number(),
 });
+// DB内のJSON文字列（タグ等）を検証しながらAPI応答の形へ変換する。
 function summary(row: {
   id: string;
   title: string;
@@ -49,6 +51,7 @@ portfolioRoutes.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   await next();
 });
+// 一覧では本文を返さず、詳細取得時のみ本文を含める。
 portfolioRoutes.get("/", async (c) => {
   const values = c.req.queries("order") ?? [];
   const order = values[0] ?? "new";

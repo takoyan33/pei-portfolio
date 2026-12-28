@@ -1,3 +1,5 @@
+// v1公開API。すべてのリソースで公開済み（published）の行だけを返し、
+// 未公開データは一覧から除き、詳細取得では存在しないものとして404にする。
 import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
@@ -32,6 +34,7 @@ const portfolioFields = {
   thumbnail: portfolios.thumbnail,
 };
 
+// JSON文字列で保存された配列・サムネイルは、応答前に形を検証する。
 function portfolioSummary(row: {
   id: string;
   title: string;
@@ -101,6 +104,7 @@ publicV1Routes.get("/portfolios/:id", async (c) => {
   }
 });
 
+// 経歴・職歴・資格は同一テーブルをkindで切り分ける。
 for (const [path, kind] of [
   ["histories", "history"],
   ["jobs", "career"],
@@ -234,6 +238,7 @@ publicV1Routes.get("/skills", async (c) => {
   }
 });
 
+// スキルはカテゴリ別エンドポイントに分け、categoryはURL側で固定する。
 for (const [path, category] of [
   ["front_skills", "front"],
   ["back_skills", "back"],

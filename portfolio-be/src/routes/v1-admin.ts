@@ -1,3 +1,5 @@
+// v1管理API（内部Worker側）。到達可否はGatewayのADMIN_API_ENABLEDで制御し、
+// 本番では無効化されている。ここは認証と入出力の整形に専念する。
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import * as v from "valibot";
@@ -33,6 +35,7 @@ function error(code: string, message: string) {
   return { error: { code, message } };
 }
 
+// 認証失敗の理由は必要最小限だけ返し、詳細は外部へ漏らさない。
 function authFailure(cause: unknown) {
   if (!(cause instanceof AuthError))
     return {
@@ -140,6 +143,7 @@ adminV1Routes.use(
     onError: (c) => c.json(error("TOO_LARGE", "入力が長すぎます。"), 413),
   }),
 );
+// 管理リソースはすべてここでBearerトークンを検証してから処理する。
 adminV1Routes.use("/admin/*", async (c, next) => {
   try {
     const user = await validateAdmin(c.env.DB, c.req.header("authorization"));
@@ -170,6 +174,7 @@ async function readBody(c: Context<{ Bindings: { DB: D1Database } }>) {
   return { body };
 }
 
+// リソース名は許可リストで照合し、未知のリソースは404にする。
 adminV1Routes.get("/admin/:resource", async (c) => {
   const resource = resourceOf(c.req.param("resource"));
   if (!resource)

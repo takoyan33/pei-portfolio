@@ -1,3 +1,5 @@
+// 問い合わせ入力の検証スキーマ。Gateway用はTurnstileトークンを含み、
+// 内部Worker保存用はトークンを除いた形にして、秘密情報をDBへ渡さない。
 import * as v from "valibot";
 export const storedContactSchema = v.object({
   submissionId: v.pipe(v.string(), v.uuid()),
