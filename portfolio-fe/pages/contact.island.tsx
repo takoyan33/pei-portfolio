@@ -1,3 +1,4 @@
+// お問い合わせページ。本体はContactForm（island）に任せ、ここは見出しと案内のみ。
 import ContactForm from "../src/components/ContactForm" with { island: "load" };
 export default function Contact() {
   return (

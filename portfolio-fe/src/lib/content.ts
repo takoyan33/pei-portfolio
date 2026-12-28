@@ -1,3 +1,5 @@
+// 制作実績・Zenn記事のスキーマ（API応答と焼き込みデータの検証）と表示用ヘルパー。
+// スキーマはビルド時プラグイン（scripts/work-content-plugin.ts）でも共用する。
 import * as v from "valibot";
 export const summarySchema = v.object({
   id: v.pipe(v.string(), v.minLength(1)),
@@ -62,6 +64,7 @@ export const feedSchema = v.object({
 export type Portfolio = v.InferOutput<typeof summarySchema>;
 export type PortfolioDetail = v.InferOutput<typeof detailSchema>;
 export type Feed = v.InferOutput<typeof feedSchema>;
+// Markdown中のリンク・画像URL用。相対パスと、認証情報を含まないhttpsのみ許可する。
 export function safeUrl(value: string) {
   if (/^\/(?![/\\])/.test(value) && !/[\\\s]/.test(value)) return value;
   try {
@@ -73,9 +76,11 @@ export function safeUrl(value: string) {
     return "";
   }
 }
+// 本文先頭のH1はページ側の見出しと重複するため取り除く。
 export function withoutLeadingTitle(value: string) {
   return value.replace(/^\s*#\s+[^\r\n]+(?:\r?\n){1,2}/, "");
 }
+// ?page= の値を検証し、1ページ9件前提で有効な範囲に丸める。
 export function pageNumber(value: string | null, total: number) {
   const n = Number(value);
   return Number.isSafeInteger(n) && n > 0

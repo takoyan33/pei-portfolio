@@ -1,3 +1,6 @@
+// ビルド時に公開APIを取得し、virtual:public-content / virtual:work-content として
+// 静的コンテンツに焼き込むViteプラグイン。取得に失敗した場合は保存済みスナップショット
+// （src/data/*.json）にフォールバックし、API障害でビルドが落ちないようにする。
 import { readFile } from "node:fs/promises";
 import * as v from "valibot";
 import type { Plugin } from "vite";
@@ -41,6 +44,8 @@ export function workContentPlugin(): Plugin {
         ),
       );
       content = v.parse(v.record(v.string(), detailSchema), snapshot);
+      // 開発サーバー（serve）ではAPIを叩かず、スナップショットのまま表示する。
+      // 最新データの反映には再ビルドが必要。
       if (command !== "build") return;
       try {
         const signal = AbortSignal.timeout(15000);
@@ -66,6 +71,7 @@ export function workContentPlugin(): Plugin {
           "公開情報を取得できないため、保存済みの公開スナップショットを使用します。",
         );
       }
+      // 作品は一覧に加えて詳細本文も取得し、詳細ページを静的生成できるようにする。
       try {
         const signal = AbortSignal.timeout(15000);
         const list = await fetch(`${publicApi}/api/v1/portfolios`, { signal });
@@ -89,6 +95,8 @@ export function workContentPlugin(): Plugin {
         );
       }
     },
+    // \0 プレフィックスはViteの仮想モジュールの慣習（実ファイルと衝突させない）。
+    // loadで取得済みJSONをそのままexportするコードを返す。
     resolveId(id) {
       if (id === moduleId) return resolvedId;
       if (id === publicModuleId) return `\0${publicModuleId}`;

@@ -1,3 +1,5 @@
+// Zenn記事一覧。初期値は同期済みJSON（zenn.json）で、MSW有効時のみモックに差し替える。
+// compact（トップ用）は3件表示、通常は9件ずつのページング＋おすすめ記事付き。
 import { useEffect, useState } from "react";
 import * as v from "valibot";
 import { dateLabel, type Feed, feedSchema, pageNumber } from "../lib/content";
@@ -41,6 +43,8 @@ export default function BlogBrowser({
       });
     return () => controller.abort();
   }, [attempt]);
+  // ?page= と表示ページを同期する。compact時はURLを触らない。
+  // 不正な値はpageNumberで丸めてURLも正規化する。
   useEffect(() => {
     if (compact || !ready) return;
     const sync = () => {
@@ -69,6 +73,7 @@ export default function BlogBrowser({
   const visible = compact
     ? feed.items.slice(0, 3)
     : feed.items.slice((page - 1) * 9, page * 9);
+  // おすすめは現在表示中の記事を除いた先頭4件。
   const recommended = feed.items
     .filter((item) => !visible.some((current) => current.id === item.id))
     .slice(0, 4);

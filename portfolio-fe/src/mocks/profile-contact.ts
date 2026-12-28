@@ -1,3 +1,5 @@
+// MSWハンドラ（スキル・プロフィール・経歴/職歴/資格・問い合わせ）。
+// ?mock=partial / slow / timeout / network / invalid 等で異常系も再現できる。
 import { delay, HttpResponse, http } from "msw";
 import { safeParse } from "valibot";
 import { contactSchema } from "../lib/schema";
@@ -125,6 +127,7 @@ export const profileContactHandlers = [
       });
     }),
   ),
+  // 問い合わせのモック送信。実際には保存せず、検証エラーやタイムアウトも再現する。
   http.post("*/__mock/contact", async ({ request }) => {
     const mode = scenario();
     await delay(mode === "timeout" ? 16000 : 500);

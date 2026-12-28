@@ -1,3 +1,5 @@
+// MSWハンドラ（制作実績・Zenn記事）。APIなしで表示確認するためのサンプル応答で、
+// URLの ?mock=error / empty でエラー・空状態も再現できる。delayはローディング確認用。
 import { delay, HttpResponse, http } from "msw";
 import type { PortfolioDetail } from "../lib/content";
 import { profileContactHandlers } from "./profile-contact";
@@ -29,6 +31,7 @@ export const examples: PortfolioDetail[] = [
     },
   },
 ];
+// 表示シナリオはURLクエリで切り替える（例: ?mock=error）。
 function scenario() {
   return typeof window === "undefined"
     ? null

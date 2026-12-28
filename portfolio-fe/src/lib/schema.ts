@@ -1,3 +1,5 @@
+// 問い合わせの入力スキーマ。contactInputSchemaはフォーム入力用、
+// contactSchemaは送信時にsubmissionIdとTurnstileトークンを加えたもの。
 import * as v from "valibot";
 export const contactInputSchema = v.object({
   name: v.pipe(

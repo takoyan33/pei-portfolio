@@ -1,3 +1,6 @@
+// 公開Gateway Worker。DB Bindingは持たず、検証済みリクエストだけを
+// Service Binding（INTERNAL）経由で内部Workerへ転送する。
+// 公開側が侵害されてもDBへ直接触れる経路を残さないための分離。
 import { sValidator } from "@hono/standard-validator";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -47,6 +50,7 @@ app.use(
     onError: (c) => c.json({ error: "入力が長すぎます。" }, 413),
   }),
 );
+// CORSだけに頼らず、送信元OriginとContent-Typeをサーバー側でも確認する。
 app.use("/api/contact", async (c, next) => {
   if (c.req.method !== "POST") return next();
   if (c.req.header("origin") !== c.env.FE_ORIGIN)
@@ -60,6 +64,8 @@ app.use("/api/contact", async (c, next) => {
   }
   return next();
 });
+// Turnstile検証（成功・hostname・action）を通った問い合わせだけを内部へ渡す。
+// トークン自体は転送せず、保存対象の本文だけを送る。
 app.post(
   "/api/contact",
   sValidator("json", contactSchema, (result, c) => {
@@ -138,6 +144,7 @@ app.post(
     }
   },
 );
+// 公開GETは許可したパスだけを明示的に転送する（任意パスのプロキシにしない）。
 for (const path of [
   "/api/portfolios",
   "/api/portfolios/:id",
@@ -192,6 +199,8 @@ for (const resource of [
   }
 }
 
+// 管理APIは既定で無効。ADMIN_API_ENABLEDが"true"のときだけ内部へ転送する。
+// 転送ヘッダーは必要最小限に絞り、ログイン時のみ試行制限用のIPを渡す。
 async function forwardAdminRequest(c: Context<{ Bindings: Bindings }>) {
   if (c.env.ADMIN_API_ENABLED !== "true")
     return c.json(
@@ -291,6 +300,8 @@ app.onError((_error, c) => c.json({ error: "処理に失敗しました。" }, 5
 export const worker = {
   fetch: (request: Request, env: Bindings, ctx: ExecutionContext) =>
     app.fetch(request, env, ctx),
+  // 定期実行でもDBには直接触れず、期限切れデータの削除を内部Workerへ依頼する。
+  // ログには個人情報を含めず、処理結果と件数だけを出す。
   async scheduled(_controller: ScheduledController, env: Bindings) {
     try {
       const response = await env.INTERNAL.fetch(

@@ -1,3 +1,5 @@
+// 旧公開API。経歴・職歴・資格を同一テーブルからkindで切り分けて返す。
+// 資格だけFE向けに項目名を変える（acquiredAt / name）。
 import { and, asc, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";

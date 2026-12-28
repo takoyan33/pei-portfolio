@@ -1,3 +1,4 @@
+// 経歴・職歴（タイムライン）と資格のスキーマ。日付は年月（YYYY-MM）単位で扱う。
 import * as v from "valibot";
 
 const month = v.pipe(v.string(), v.regex(/^[0-9]{4}-(0[1-9]|1[0-2])$/));
@@ -16,6 +17,7 @@ export const licenseSchema = v.object({
   acquiredAt: month,
   name: v.pipe(v.string(), v.minLength(1)),
 });
+// idの重複はデータ不整合として弾く（Reactのkey衝突も防ぐ）。
 export const timelinesSchema = v.object({
   items: v.pipe(
     v.array(timelineSchema),

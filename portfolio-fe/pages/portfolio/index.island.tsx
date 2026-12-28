@@ -1,3 +1,4 @@
+// 制作実績一覧ページ。焼き込み済み公開コンテンツをPortfolioBrowserに渡す。
 import publicContent from "virtual:public-content";
 import PortfolioBrowser from "../../src/components/PortfolioBrowser" with {
   island: "load",

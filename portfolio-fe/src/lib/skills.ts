@@ -1,3 +1,5 @@
+// スキルデータの取得と整形。カテゴリ（Frontend/Backend/Infra/Other）ごとに
+// 対応するAPIエンドポイントがあり、表示順もこの定義順に従う。
 import * as v from "valibot";
 import { getJson } from "./content-api";
 
@@ -29,6 +31,7 @@ export async function getAllSkills(signal: AbortSignal) {
   return v.parse(skillsSchema, await getJson("/api/v1/skills", signal)).items;
 }
 
+// カテゴリ別取得。応答に別カテゴリが混ざっていたらデータ不整合としてエラーにする。
 export async function getSkills(resource: SkillResource, signal: AbortSignal) {
   const response = v.parse(
     skillsSchema,

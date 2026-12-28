@@ -1,5 +1,8 @@
+// D1（SQLite）のテーブル定義。公開コンテンツ・問い合わせ・管理認証を分けて持つ。
+// 配列項目はJSON文字列、真偽値は0/1で保存し、API層で変換する。
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+// submissionIdの一意制約が、問い合わせ再送時の二重保存防止の要になる。
 export const contacts = sqliteTable("contacts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   submissionId: text("submission_id").unique(),
@@ -53,6 +56,7 @@ export const skills = sqliteTable("skills", {
   published: integer("published", { mode: "boolean" }).notNull().default(false),
 });
 
+// 管理認証はパスワード・セッショントークンとも平文では保存せず、ハッシュのみ持つ。
 export const adminUsers = sqliteTable("admin_users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),

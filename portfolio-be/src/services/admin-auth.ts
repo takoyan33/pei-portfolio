@@ -1,3 +1,6 @@
+// 管理者認証。パスワードはPBKDF2、セッショントークンと試行制限キーは
+// SHA-256ハッシュのみをDBに保存し、平文・個人情報を残さない。
+// 管理API自体の有効化はGateway側（ADMIN_API_ENABLED）で制御する。
 const encoder = new TextEncoder();
 const pbkdf2Iterations = 310_000;
 const sessionSeconds = 60 * 60;
@@ -59,6 +62,7 @@ export async function createPasswordHash(password: string) {
   return `pbkdf2_sha256$${pbkdf2Iterations}$${hex(salt)}$${hex(await derive(password, salt, pbkdf2Iterations))}`;
 }
 
+// 比較は全文字を走査して行い、応答時間から一致位置を推測されにくくする。
 async function verifyPassword(password: string, encoded: string) {
   const match = /^pbkdf2_sha256\$(\d+)\$([0-9a-f]{32})\$([0-9a-f]{64})$/.exec(
     encoded,
@@ -83,6 +87,8 @@ type LoginRow = {
   disabled: number;
 };
 
+// ログイン試行はメール・IPの両方で数え、上限を超えたら止める。
+// 存在しないユーザーでもダミーハッシュで検証し、応答差で有無を漏らさない。
 export async function loginAdmin(
   db: D1Database,
   email: string,
@@ -165,6 +171,7 @@ export async function loginAdmin(
   }
 }
 
+// セッションは期限内かつ無効化されていないユーザーのものだけ有効とする。
 export async function validateAdmin(
   db: D1Database,
   authorization: string | undefined,

@@ -1,3 +1,5 @@
+// 名前とプロフィール本文の表示。variantでトップ用（趣味等を1行）と
+// プロフィールページ用（定義リスト）を使い分ける。本文は空行で段落分割する。
 import type { PublicProfile } from "../lib/public-profile";
 
 export default function ProfileIntro({

@@ -1,3 +1,4 @@
+// 共通ボタン。variant（primary/outline）でクラスを切り替え、追加クラスは競合を解消して合成する。
 import { cva, type VariantProps } from "class-variance-authority";
 import { clsx } from "clsx";
 import type { ComponentProps } from "react";

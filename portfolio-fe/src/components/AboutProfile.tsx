@@ -1,6 +1,9 @@
+// プロフィール下部：経歴／職歴のタブ切り替えと資格一覧。
+// データはビルド時に焼き込まれた公開コンテンツをpropsで受け取る。
 import { useRef, useState } from "react";
 import { type License, monthLabel, type TimelineItem } from "../lib/profile";
 
+// 年月付きのタイムライン表示（経歴・職歴で共用）。
 function Timeline({ items }: { items: TimelineItem[] }) {
   return items.length ? (
     <ol className="profile-timeline">
@@ -58,6 +61,7 @@ export default function AboutProfile({
               onClick={() => {
                 setActive(index);
               }}
+              // タブのキーボード操作。タブは2枚なので左右キーとも相手へ移動する。
               onKeyDown={(event) => {
                 const targets: Record<string, number> = {
                   ArrowRight: (index + 1) % 2,

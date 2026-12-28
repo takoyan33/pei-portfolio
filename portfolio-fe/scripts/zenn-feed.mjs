@@ -1,5 +1,8 @@
+// Zenn RSSの解析・検証。sync-zenn.mjs から使われ、本人記事だけを
+// 重複除去して新しい順に並べた配列を返す。
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 export function parseFeed(xml, username) {
+  // DTDは実体展開（XXE等）の温床になるため受け付けない。
   if (/<!DOCTYPE/i.test(xml)) throw new Error("DTDは受け付けません。");
   if (XMLValidator.validate(xml) !== true) throw new Error("RSSが不正です。");
   const parsed = new XMLParser({
@@ -12,6 +15,7 @@ export function parseFeed(xml, username) {
   const items = [];
   const seen = new Set();
   for (const entry of entries) {
+    // Zenn以外のURLはエラー、本人の記事パス以外（他人の記事等）は除外する。
     const url = new URL(entry.link);
     if (url.origin !== "https://zenn.dev")
       throw new Error("Zenn以外の記事URLです。");

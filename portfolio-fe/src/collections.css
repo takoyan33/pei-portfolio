@@ -1,4 +1,5 @@
 /* Blog and portfolio collections */
+/* プライバシーポリシー本文 */
 .privacy-policy-content {
   max-width: 760px;
   line-height: 2;
@@ -15,6 +16,7 @@
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
 }
+/* 一覧ページ共通（パンくず・ツールバー） */
 .collection-page {
   min-height: 65vh;
 }
@@ -79,6 +81,7 @@ select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+/* 制作実績カード */
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -145,6 +148,7 @@ select:focus-visible {
 .portfolio-article .tags span {
   font-size: 0.875rem;
 }
+/* 記事一覧とおすすめ記事 */
 .blog-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
@@ -216,6 +220,7 @@ select:focus-visible {
   margin: 8px 0;
   font-size: 1rem;
 }
+/* ページネーションと状態表示（空・エラー・MSW注記） */
 .pagination {
   display: flex;
   gap: 8px;
@@ -252,6 +257,7 @@ select:focus-visible {
   font-size: 0.875rem;
   border-radius: 6px;
 }
+/* 制作実績の詳細本文 */
 .portfolio-article {
   margin: auto;
   overflow-wrap: anywhere;
@@ -285,6 +291,8 @@ select:focus-visible {
   width: 100%;
   height: auto;
 }
+/* 画像拡大ダイアログ。SP（767px以下）では画面幅いっぱいに表示し、
+   閉じるボタンは画像に重ねず上部のボタン行に置く（下のメディアクエリ参照） */
 .work-image-dialog {
   position: fixed;
   inset: 0;
@@ -316,6 +324,7 @@ select:focus-visible {
   color: var(--green);
   cursor: pointer;
 }
+/* 詳細ページの前後ナビゲーション */
 .work-detail-navigation {
   display: flex;
   flex-wrap: wrap;
@@ -404,6 +413,8 @@ select:focus-visible {
   }
 }
 
+/* トップ用の制作実績スライダー。カード幅は --work-slide-width、
+   左右ボタンは画像の中心高さ（--slide-image-center）に合わせる */
 .work-slider .work-slider-track {
   --work-slide-width: 28%;
   display: flex;

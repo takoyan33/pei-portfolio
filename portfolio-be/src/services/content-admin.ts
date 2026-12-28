@@ -1,3 +1,5 @@
+// 管理API用のコンテンツCRUD。リソースごとの入力スキーマと
+// テーブル対応（resourceConfig）をここに集約する。
 import * as v from "valibot";
 
 const id = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,100}$/));
@@ -116,6 +118,8 @@ export class ContentError extends Error {
   }
 }
 
+// histories/jobs/licenses等は同一テーブルを判別列（kind/category）で分ける。
+// テーブル名・並び順はこの固定定義からのみ組み立て、入力値をSQLへ埋め込まない。
 const resourceConfig: Record<
   ContentResource,
   {
@@ -264,6 +268,7 @@ function fromRow(resource: ContentResource, row: DbRow) {
   };
 }
 
+// PATCHでは空更新とid変更を禁止する（idはURL側で固定）。
 function parseInput(resource: ContentResource, input: unknown, patch: boolean) {
   const schema = patch ? v.partial(schemas[resource]) : schemas[resource];
   const result = v.safeParse(schema, input);
@@ -277,6 +282,7 @@ function parseInput(resource: ContentResource, input: unknown, patch: boolean) {
   return result.output as Record<string, unknown>;
 }
 
+// DBエラーの詳細は返さず、制約違反の種類だけをAPIエラーへ写す。
 function mapDbError(error: unknown): never {
   if (error instanceof ContentError) throw error;
   const message = error instanceof Error ? error.message : "";

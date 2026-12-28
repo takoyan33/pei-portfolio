@@ -1,3 +1,6 @@
+// 内部Worker。公開URLは無効化し、GatewayからのService Binding経由でのみ
+// 到達できる。DB Bindingを持つのはこちらだけなので、公開・管理・
+// 問い合わせ保存の実処理を担う。
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import * as v from "valibot";
@@ -15,6 +18,8 @@ internalApp.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   await next();
 });
+// submissionIdを冪等キーとして保存し、再送でも二重保存しない。
+// 保存済み内容と一致すれば成功を返し、内容が違う再送だけ409にする。
 internalApp.post("/internal/contact", async (c) => {
   const parsed = v.safeParse(
     storedContactSchema,
@@ -58,6 +63,7 @@ internalApp.post("/internal/contact", async (c) => {
     );
   }
 });
+// 問い合わせは保存から1年で削除する（保持期間の上限）。
 internalApp.post("/internal/contacts/expire", async (c) => {
   try {
     const result = await c.env.DB.prepare(
@@ -75,6 +81,7 @@ internalApp.post("/internal/admin-auth/expire", async (c) => {
     return c.json({ error: "認証情報を整理できません。" }, 503);
   }
 });
+// 公開・管理ルートは内部Worker側に集約し、Gatewayは転送可否だけを判定する。
 internalApp.route("/api/portfolios", portfolioRoutes);
 internalApp.route("/api", profileRoutes);
 internalApp.route("/api/v1", publicV1Routes);

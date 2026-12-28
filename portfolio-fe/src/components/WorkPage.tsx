@@ -1,3 +1,5 @@
+// 静的生成される制作実績の詳細ページ本体。本文はビルド時に焼き込まれた
+// virtual:work-content から引く。id=9（本サイト）だけアーキテクチャ図を追加表示する。
 import content from "virtual:work-content";
 import entries from "../data/work-seo.json";
 import { workUrl } from "../lib/work-seo";
@@ -6,6 +8,7 @@ import WorkArticle from "./WorkArticle";
 export default function WorkPage({ id }: { id: string }) {
   const entry = entries[id as keyof typeof entries];
   const work = content[id];
+  // 前後ナビゲーションは日付の昇順で決める。
   const ordered = Object.values(content).sort((a, b) =>
     a.date.localeCompare(b.date),
   );

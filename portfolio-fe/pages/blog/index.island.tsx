@@ -1,3 +1,4 @@
+// 記事一覧ページ。Zenn記事の同期済みJSONを初期値としてBlogBrowserに渡す。
 import BlogBrowser from "../../src/components/BlogBrowser" with {
   island: "load",
 };

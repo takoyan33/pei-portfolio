@@ -1,3 +1,5 @@
+// 制作実績の詳細をAPIから取得して表示する（静的ページのない作品用）。
+// idはpropsかURLの ?id= で受け取り、Markdownは遅延読み込み＋HTML無効化で描画する。
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { PortfolioDetail } from "../lib/content";
@@ -21,6 +23,7 @@ export default function PortfolioArticle({ id }: { id?: string }) {
       setError("制作実績が見つかりません。");
       return;
     }
+    // 静的ページが存在する作品は正規URLへ寄せる（重複ページを作らない）。
     if (!id && /^\/portfolio\/\d+\/$/.test(workUrl(ids[0]))) {
       window.location.replace(workUrl(ids[0]));
       return;
