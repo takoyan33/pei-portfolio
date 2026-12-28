@@ -51,7 +51,6 @@ flowchart LR
 | ファイル | 内容 |
 | --- | --- |
 | [pages/index.island.tsx](../../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
-| [pages/projects/portfolio.md](../../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
 | [pages/articles/](../../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
 | [pages/contact.island.tsx](../../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
 | [src/components/ContactForm.tsx](../../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |
@@ -71,6 +70,18 @@ flowchart LR
 これらはビルド成果物に埋め込まれます。値の変更後はFEの再ビルド・再公開が必要です。Secret Keyを `VITE_*` に設定してはいけません。
 
 導入済みのVoid 1.12では、ローカル値は `.env` に置きます。`.env.local` や `.env.production` は使用しません。本番ビルドの公開値はシェル環境変数から渡します。`deploy-fe` が `deploy.env` を読み込んでこの処理を行います。
+
+### FEのセキュリティヘッダー・キャッシュ・URL正規化
+
+[void.config.ts](../../portfolio-fe/void.config.ts) の `routing` でまとめて設定します。`_headers` ファイルは使いません。Voidは `routing.headers` の規則をWorkerへ組み込み、静的アセットを含む全応答へ適用します。その代わり全リクエストがWorkerを通ります（静的アセットのWorkerバイパスは効きません）。ブラウザキャッシュで再訪時のリクエスト自体を減らすことで相殺します。
+
+- `routing.alwaysUseHttps`: httpを308でhttpsへリダイレクトします（localhost除く）。
+- `routing.trailingSlash`: 正規URLは末尾スラッシュ付きです。内部リンク・canonical・画面仕様書がすべてスラッシュ付きのため、配信側をそちらへ合わせました。スラッシュなしURLはスラッシュ付きへリダイレクトされます。ページは `about/index.html` のようなディレクトリ形式で生成されます。
+- セキュリティヘッダー（全パス）: CSP、`X-Content-Type-Options: nosniff`、`Referrer-Policy: strict-origin-when-cross-origin`、`X-Frame-Options: DENY`（CSPの `frame-ancestors 'none'` と併用）、HSTS（`max-age=31536000; includeSubDomains`、preloadなし）、COOP/CORP `same-origin`、`Permissions-Policy`（camera/microphone/geolocation/payment無効）。
+- CSPは実測した外部読み込みだけを許可します。script/frameはTurnstile（`challenges.cloudflare.com`）、connectは公開APIオリジンとローカル開発用 `localhost:8787`、画像は同一オリジンと `data:` のみです。Noto Sans JPのGoogle Fonts読み込みのため、styleは `fonts.googleapis.com`、fontは `fonts.gstatic.com` も許可します。本文Markdownへ外部画像URLを書いても表示されません。styleだけはShikiのインラインstyleとTurnstileウィジェットの寸法指定のため `'unsafe-inline'` を許可し、script側は許可しません。`@void/md` のコードコピー用インラインscriptはsha256ハッシュで許可しているため、Void更新でそのscriptが変わったら `void.config.ts` のハッシュも更新してください（影響は該当ページのコピーボタンだけです）。
+- キャッシュ: HTMLは `public, max-age=0, must-revalidate`（新しいハッシュ付きアセット参照を掴むため毎回再検証）、ハッシュ付きJS/CSS（`/assets/*.js`・`/assets/*.css`）は `public, max-age=31536000, immutable`、画像とfaviconは `public, max-age=604800, stale-while-revalidate=86400` です。画像は同名差し替え運用のため、差し替えの反映は最大で1週間遅れることがあります。急ぐ場合はファイル名を変えてください。`mockServiceWorker.js` は更新を拾えるよう `no-cache` です。
+
+公開API（BE Gateway）は、公開GETの成功応答（200）だけ `Cache-Control: public, max-age=60, stale-while-revalidate=300` を返します。公開データはmigration・管理操作でしか変わらないため、再訪時のD1実行を減らす代わりに、更新反映が最大で60秒＋裏側再検証まで遅れることを許容します。エラー応答・問い合わせPOST・管理系・healthは `no-store` のままです。内部Workerは一律 `no-store` で、緩めるのは公開境界のGatewayだけです。共有キャッシュ（CDN）向けの `s-maxage` やCache APIは、無効化手段がないため入れていません。
 
 ## BE：入力を検証して保存する
 

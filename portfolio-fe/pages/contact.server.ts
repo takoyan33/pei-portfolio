@@ -1,2 +1,10 @@
 import { defineHead } from "void";
-export const head = defineHead(() => ({ title: "お問い合わせ" }));
+import { pageHead } from "../src/lib/page-head";
+
+export const head = defineHead(() =>
+  pageHead({
+    title: "お問い合わせ",
+    description: "制作物へのご質問やご相談はこちらからお送りください。",
+    path: "/contact/",
+  }),
+);

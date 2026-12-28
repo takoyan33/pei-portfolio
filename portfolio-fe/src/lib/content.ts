@@ -80,6 +80,46 @@ export function safeUrl(value: string) {
 export function withoutLeadingTitle(value: string) {
   return value.replace(/^\s*#\s+[^\r\n]+(?:\r?\n){1,2}/, "");
 }
+// 制作実績本文の表示用正規化。ページ側にタイトル（h1）と要約を表示するため、
+// 本文中のH1（先頭以外も含む。例: id=6の途中にあるタイトル見出し）と、
+// 要約・冒頭の要約ブロックと重複する「## 概要」の見出し＋最初の段落を取り除く。
+// 概要の後ろにある画像などは残す。コードブロック内の「#」は対象にしない。
+// 根本的にはD1本文側で要約ブロックか概要のどちらかへ寄せるのが望ましい。
+export function normalizeWorkBody(value: string) {
+  const lines = withoutLeadingTitle(value).split(/\r?\n/);
+  const kept: string[] = [];
+  let inFence = false;
+  let skippingOverviewLead = false;
+  let overviewLeadStarted = false;
+  for (const line of lines) {
+    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+    if (!inFence && /^#\s+/.test(line)) continue;
+    if (!inFence && /^##\s+概要\s*$/.test(line)) {
+      skippingOverviewLead = true;
+      overviewLeadStarted = false;
+      continue;
+    }
+    if (skippingOverviewLead) {
+      // 概要の最初の段落（空行まで）だけ落とし、画像・以降の内容は残す
+      if (line.trim() === "") {
+        if (overviewLeadStarted) skippingOverviewLead = false;
+        if (kept.length && kept[kept.length - 1].trim() !== "") kept.push("");
+        continue;
+      }
+      overviewLeadStarted = true;
+      if (/^!\[/.test(line.trim()) || /^#{2,}\s/.test(line)) {
+        skippingOverviewLead = false;
+      } else {
+        continue;
+      }
+    }
+    kept.push(line);
+  }
+  return kept
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 // ?page= の値を検証し、1ページ9件前提で有効な範囲に丸める。
 export function pageNumber(value: string | null, total: number) {
   const n = Number(value);

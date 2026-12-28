@@ -138,13 +138,17 @@ export const profileContactHandlers = [
         { status: 503 },
       );
     const input = await request.json().catch(() => null);
-    if (mode === "invalid" || !safeParse(contactSchema, input).success)
+    const parsed = safeParse(contactSchema, input);
+    if (mode === "invalid" || !parsed.success)
       return HttpResponse.json(
         { error: "入力内容または認証を確認してください。" },
         { status: 400 },
       );
     return HttpResponse.json(
-      { message: "モック送信・保存されません。" },
+      {
+        message: "モック送信・保存されません。",
+        receiptId: parsed.output.submissionId,
+      },
       { status: 201 },
     );
   }),

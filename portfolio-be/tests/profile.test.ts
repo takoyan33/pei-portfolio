@@ -81,7 +81,7 @@ describe("profile API", () => {
       ),
     ).toThrow();
   });
-  it("has no public write route and disables caching", async () => {
+  it("has no public write route and caches public reads briefly", async () => {
     expect(
       (await app.request("/api/job", { method: "POST" }, env)).status,
     ).toBe(404);
@@ -90,7 +90,9 @@ describe("profile API", () => {
       { headers: { Origin: env.FE_ORIGIN } },
       env,
     );
-    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("cache-control")).toBe(
+      "public, max-age=60, stale-while-revalidate=300",
+    );
     expect(response.headers.get("access-control-allow-origin")).toBe(
       env.FE_ORIGIN,
     );

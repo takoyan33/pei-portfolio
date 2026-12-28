@@ -2,6 +2,17 @@
 export default function Articles() {
   return (
     <section className="shell section">
+      <nav className="breadcrumb" aria-label="パンくず">
+        <a href="/">トップ</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          &gt;
+        </span>
+        <a href="/blog/">記事</a>
+        <span className="breadcrumb-arrow" aria-hidden="true">
+          &gt;
+        </span>
+        <span aria-current="page">実装のノート</span>
+      </nav>
       <p className="eyebrow">技術記事</p>
       <h1>実装のノート</h1>
       <p className="lead">技術を選んだ理由と、つくりながら考えたこと。</p>

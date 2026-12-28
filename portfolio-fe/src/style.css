@@ -22,14 +22,19 @@
   --space-5: 48px;
   --space-6: 64px;
   --layout-max-width: 1160px;
+  /* --greenは装飾専用（白地で3.47:1のため文字・白文字の背景には使わない）。
+     文字と白文字ボタンの背景は--accent-text（白地／白文字で5.5:1）を使う。 */
   --green: #4485ff;
+  --accent-text: #2f65c8;
+  /* 入力欄・selectの境界線（白地で3.69:1。UI部品の境界の目安3:1以上） */
+  --control-border: #7a8699;
   --line: #d2e3ff;
   --muted: #6f6f6f;
   --text: #1d2630;
   --surface: #ffffff;
   --surface-subtle: #fbfcfd;
   --border-subtle: #e5e9ee;
-  --accent-hover: #2f65c8;
+  --accent-hover: #25529f;
   --focus: #000081;
 }
 * {
@@ -76,7 +81,11 @@ textarea:focus-visible {
   outline-offset: 5px;
 }
 a:hover {
-  color: var(--green);
+  color: var(--accent-text);
+}
+/* WebP用<picture>はレイアウトに影響させず、中の<img>のスタイルをそのまま使う */
+.optimized-picture {
+  display: contents;
 }
 .shell {
   max-width: var(--layout-max-width);
@@ -111,10 +120,27 @@ nav {
   align-items: center;
   font-size: 0.9rem;
 }
+/* ナビのリンクは見た目の文字位置を変えず、高さ44px以上の当たり判定にする */
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-nav a[aria-current] {
+  color: var(--accent-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 nav .nav-contact {
   border: 1px solid var(--line);
   padding: 6px 20px;
   border-radius: 30px;
+}
+.site-nav .nav-contact[aria-current] {
+  border-color: var(--accent-text);
+  text-decoration: none;
 }
 .menu-button {
   display: none;
@@ -164,7 +190,7 @@ nav .nav-contact {
   font-size: 0.78rem;
   letter-spacing: 0.18em;
   font-weight: 700;
-  color: var(--green);
+  color: var(--accent-text);
   margin: 0 0 24px;
 }
 .hero h1 {
@@ -188,10 +214,19 @@ nav .nav-contact {
   display: inline-block;
   margin-top: 22px;
 }
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
 .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 0.9rem;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 5px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
   font-weight: 600;
 }
 .hero-art {
@@ -424,6 +459,7 @@ h3 {
 .social-links a {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
   padding: 6px 14px;
   border: 1px solid var(--line);
@@ -470,7 +506,7 @@ h3 {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  min-height: 38px;
+  min-height: 44px;
   padding: 8px 20px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -481,7 +517,7 @@ h3 {
   transition: background 0.2s;
 }
 .button-primary {
-  background: var(--green);
+  background: var(--accent-text);
   color: white;
 }
 .button-primary:hover {
@@ -512,6 +548,13 @@ footer {
   flex-wrap: wrap;
   gap: 24px;
   font-size: 0.8rem;
+}
+/* フッターのリンクは負のマージンでレイアウトを変えずに当たり判定だけ44pxへ広げる */
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
 }
 .skip-link {
   position: absolute;
@@ -550,7 +593,7 @@ label {
 }
 .input {
   display: block;
-  border: 1px solid #aabdaf;
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: inherit;
   border-radius: 5px;
@@ -572,7 +615,7 @@ label {
   margin: 7px 0 20px;
 }
 .success {
-  color: var(--green);
+  color: var(--accent-text);
   padding: 16px;
   background: #eaf2ff;
 }
@@ -597,7 +640,7 @@ label {
 .prose a,
 .prose-wrap > p a {
   text-decoration: underline;
-  color: var(--green);
+  color: var(--accent-text);
 }
 .prose pre,
 .prose-wrap pre {
@@ -888,8 +931,9 @@ label {
   }
   .site-nav a,
   .site-nav .nav-contact {
-    display: block;
-    padding: 10px 0;
+    display: flex;
+    min-height: 44px;
+    padding: 12px 0;
     border: 0;
     border-radius: 0;
   }

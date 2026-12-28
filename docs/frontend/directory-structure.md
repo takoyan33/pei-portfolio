@@ -24,9 +24,6 @@ portfolio-fe/
 │   │   ├── 1/ 〜 9/              # 制作実績の個別ページ（/portfolio/1/ 〜 /portfolio/9/）
 │   │   │   ├── index.island.tsx  #   WorkPage に id を渡すだけの薄いページ
 │   │   │   └── index.server.ts   #   work-seo.json から OGP 等の <head> を生成
-│   │   ├── works/
-│   │   │   ├── layout.island.tsx # works 配下共通（画像ビューア）
-│   │   │   └── 1/ 〜 9/          # /portfolio/works/1/ 〜 /portfolio/works/9/（上記と同内容の重複ページ）
 │   │   └── detail/
 │   │       └── index.island.tsx  # /portfolio/detail/?id=... 閲覧時にAPIから本文を取得する詳細
 │   ├── articles/                 # サイト内の技術記事（Markdown）
@@ -34,9 +31,6 @@ portfolio-fe/
 │   │   ├── layout.island.tsx
 │   │   ├── static-and-api.md
 │   │   └── contact-security.md
-│   └── projects/
-│       ├── layout.island.tsx
-│       └── portfolio.md          # プロジェクト紹介のMarkdownページ
 ├── src/
 │   ├── components/               # 画面部品（下表参照）
 │   │   └── ui/                   # button / input などの共通UI部品（Storybook対象）
@@ -78,20 +72,17 @@ portfolio-fe/
 └── CONTRIBUTING.md               # FE開発規約
 ```
 
-### 制作実績ページの重複について
+### 制作実績ページのURLについて
 
-`pages/portfolio/1/` 〜 `9/` と `pages/portfolio/works/1/` 〜 `9/` は、どちらも同じ制作実績（id `1`〜`9`）を表示する重複ページです。各ページ自体は `src/components/WorkPage.tsx` に id を渡すだけの薄いファイルで、本文は共通です。違いは次の2点だけです。
+制作実績の正規URLは `/portfolio/<id>/` です。以前あった重複ページ `/portfolio/works/<id>/` と、制作実績「新ポートフォリオサイト」と重複していた `/projects/portfolio/` は削除し、`public/_redirects` で正規URLへ301リダイレクトします。
 
-- `portfolio/<id>/` 側はページ内で `WorkImageViewer` を読み込み、`works/<id>/` 側は `works/layout.island.tsx` でまとめて読み込む
-- SEO用の canonical URL は `src/lib/work-seo.ts` が `/portfolio/<id>/` を正としている
-
-実績を追加・変更するときに両方のページを直す必要はなく、データ側（後述の公開API／スナップショット）を更新します。新しい id の静的ページを増やす場合のみ、両系統にディレクトリを追加し、`src/data/work-seo.json` と `public/images/og/` のOG画像も揃えてください。静的ページがない id は `/portfolio/detail/?id=...` で表示されます（`workUrl()` が振り分けます）。
+実績を追加・変更するときにページを直す必要はなく、データ側（後述の公開API／スナップショット）を更新します。新しい id の静的ページを増やす場合のみ、`pages/portfolio/<id>/` にディレクトリを追加し、`src/data/work-seo.json` と `public/images/og/` のOG画像も揃えてください。静的ページがない id は `/portfolio/detail/?id=...` で表示されます（`workUrl()` が振り分けます）。
 
 ## 各ディレクトリ・主要ファイルの役割
 
 ### pages/
 
-Void のファイルベースルーティングです。`*.island.tsx` がページ本体、`*.server.ts` が `<head>`（タイトル・OGP）の定義、`layout.island.tsx` が配下共通の枠です。Markdown ファイル（`articles/*.md`、`projects/portfolio.md`）は `@void/md` でページ化されます。
+Void のファイルベースルーティングです。`*.island.tsx` がページ本体、`*.server.ts` が `<head>`（タイトル・OGP）の定義、`layout.island.tsx` が配下共通の枠です。Markdown ファイル（`articles/*.md`）は `@void/md` でページ化されます。
 
 | ファイル | 役割 |
 | --- | --- |

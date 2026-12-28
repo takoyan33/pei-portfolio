@@ -11,14 +11,14 @@
 
 ## 配置と命名
 
-| 対象                | 配置・命名                                       | 例                   |
-| ------------------- | ------------------------------------------------ | -------------------- |
-| ページ              | `pages/`、Voidのルーティング規則に従う           | `contact.island.tsx` |
-| 作品・記事          | `pages/projects/`、`pages/articles/`、kebab-case | `static-and-api.md`  |
-| Reactコンポーネント | `src/components/`、PascalCase                    | `ContactForm.tsx`    |
-| UIの基本部品        | `src/components/ui/`、小文字のファイル名         | `button.tsx`         |
-| スキーマ・共通処理  | `src/lib/`、camelCaseの関数・変数                | `contactSchema`      |
-| テスト              | `tests/*.test.ts`                                | `schema.test.ts`     |
+| 対象                | 配置・命名                               | 例                   |
+| ------------------- | ---------------------------------------- | -------------------- |
+| ページ              | `pages/`、Voidのルーティング規則に従う   | `contact.island.tsx` |
+| 作品・記事          | `pages/articles/`、kebab-case            | `static-and-api.md`  |
+| Reactコンポーネント | `src/components/`、PascalCase            | `ContactForm.tsx`    |
+| UIの基本部品        | `src/components/ui/`、小文字のファイル名 | `button.tsx`         |
+| スキーマ・共通処理  | `src/lib/`、camelCaseの関数・変数        | `contactSchema`      |
+| テスト              | `tests/*.test.ts`                        | `schema.test.ts`     |
 
 コンポーネントと型はPascalCase、関数・変数はcamelCase、環境変数はUPPER_SNAKE_CASEを使用します。ページのdefault exportはフレームワークの規約に合わせ、それ以外の公開方法は既存ファイルに揃えます。
 

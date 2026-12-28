@@ -4,14 +4,18 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
 import { workUrl } from "../lib/work-seo";
+import OptimizedImage from "./OptimizedImage";
 
-// カード単位で送る横スライダー。端ではボタンを無効化し、ユーザーのスクロール操作で
+// カード単位で送る横スライダー。端ではaria-disabledで操作だけ止め（disabledにすると
+// フォーカスが外れるため）、ユーザーのスクロール操作で
 // アニメーションを中断する。prefers-reduced-motion時は即時移動。
 function WorkSlider({ children }: { children: ReactNode }) {
-  const track = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLElement>(null);
   const frame = useRef<number | null>(null);
   const destination = useRef<number | null>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
+  const [current, setCurrent] = useState(0);
+  const [total, setTotal] = useState(0);
   useEffect(() => {
     const element = track.current;
     if (!element) return;
@@ -21,6 +25,22 @@ function WorkSlider({ children }: { children: ReactNode }) {
         end:
           element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
       });
+      const cards = element.querySelectorAll(".portfolio-card");
+      setTotal(cards.length);
+      const left = element.getBoundingClientRect().left;
+      let nearest = 0;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      cards.forEach((card, index) => {
+        const distance = Math.abs(card.getBoundingClientRect().left - left);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = index;
+        }
+      });
+      // 端まで送ったときは最後のカードを現在位置として示す
+      const atEnd =
+        element.scrollLeft + element.clientWidth >= element.scrollWidth - 1;
+      setCurrent(atEnd && cards.length ? cards.length - 1 : nearest);
     };
     update();
     const observer = new ResizeObserver(update);
@@ -47,6 +67,7 @@ function WorkSlider({ children }: { children: ReactNode }) {
   function move(direction: number) {
     const element = track.current;
     if (!element) return;
+    if ((direction < 0 && edges.start) || (direction > 0 && edges.end)) return;
     const left = element.getBoundingClientRect().left;
     const start = element.scrollLeft;
     const reference = destination.current ?? start;
@@ -89,28 +110,53 @@ function WorkSlider({ children }: { children: ReactNode }) {
   }
   return (
     <div className="work-slider">
-      <div className="portfolio-grid work-slider-track" ref={track}>
+      <section
+        className="portfolio-grid work-slider-track"
+        ref={track}
+        aria-roledescription="カルーセル"
+        aria-label="制作実績"
+      >
         {children}
-      </div>
-      <div className="work-slider-controls">
-        <button
-          type="button"
-          className="work-slider-button"
-          aria-label="前の制作実績"
-          disabled={edges.start}
-          onClick={() => move(-1)}
+      </section>
+      <div className="work-slider-footer">
+        <p className="work-slider-progress" aria-live="polite">
+          {total > 0 ? `${current + 1} / ${total}` : ""}
+        </p>
+        <div
+          className="work-slider-bar"
+          role="progressbar"
+          aria-label="制作実績の表示位置"
+          aria-valuemin={1}
+          aria-valuemax={Math.max(total, 1)}
+          aria-valuenow={current + 1}
         >
-          ←
-        </button>
-        <button
-          type="button"
-          className="work-slider-button"
-          aria-label="次の制作実績"
-          disabled={edges.end}
-          onClick={() => move(1)}
-        >
-          →
-        </button>
+          <span
+            className="work-slider-bar-fill"
+            style={{
+              width: total > 0 ? `${((current + 1) / total) * 100}%` : "0%",
+            }}
+          />
+        </div>
+        <div className="work-slider-controls">
+          <button
+            type="button"
+            className="work-slider-button"
+            aria-label="前の制作実績"
+            aria-disabled={edges.start}
+            onClick={() => move(-1)}
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            className="work-slider-button"
+            aria-label="次の制作実績"
+            aria-disabled={edges.end}
+            onClick={() => move(1)}
+          >
+            →
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -173,12 +219,13 @@ export default function PortfolioBrowser({
               <div className="portfolio-image">
                 <span aria-hidden="true">{item.title}</span>
                 {item.thumbnail && safeUrl(item.thumbnail.src) && (
-                  <img
+                  <OptimizedImage
                     src={safeUrl(item.thumbnail.src)}
                     alt={item.thumbnail.alt}
                     width={item.thumbnail.width}
                     height={item.thumbnail.height}
                     loading="lazy"
+                    sizes="(max-width: 767px) 520px, 370px"
                     onError={(e) => {
                       e.currentTarget.hidden = true;
                     }}

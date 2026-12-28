@@ -29,11 +29,17 @@ export async function sendContact(input: v.InferInput<typeof contactSchema>) {
     throw new Error(uncertainReceipt);
   }
   const body: unknown = await response.json().catch(() => null);
-  if (
-    response.status === 201 &&
-    v.safeParse(v.object({ message: v.string() }), body).success
-  )
-    return;
+  const receipt = v.safeParse(
+    v.object({
+      message: v.string(),
+      receiptId: v.optional(v.pipe(v.string(), v.uuid())),
+    }),
+    body,
+  );
+  if (response.status === 201 && receipt.success)
+    // 受付番号はAPIが返すreceiptId（=submissionId）。返さない旧APIでも
+    // 保存済みのsubmissionIdがそのまま受付番号になるため、そちらを表示する。
+    return { receiptId: receipt.output.receiptId ?? values.submissionId };
   if (response.ok) throw new Error(uncertainReceipt);
   const result = v.safeParse(v.object({ error: v.string() }), body);
   throw new Error(

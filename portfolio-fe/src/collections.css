@@ -11,7 +11,7 @@
   font-size: var(--font-size-lg);
 }
 .privacy-policy-content a {
-  color: var(--green);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
@@ -36,6 +36,10 @@
   flex-wrap: wrap;
 }
 .breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -69,10 +73,11 @@
   margin: 0;
 }
 .collection-toolbar select {
+  min-height: 44px;
   font: inherit;
   color: inherit;
   padding: 10px 36px 10px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: 6px;
   max-width: 100%;
   background: white;
@@ -181,7 +186,7 @@ select:focus-visible {
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-size: var(--font-size-sm);
   line-height: 1.5;
   white-space: nowrap;
@@ -193,7 +198,7 @@ select:focus-visible {
   height: 56px;
   border-radius: 12px;
   background: #d2e3ff;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -229,6 +234,8 @@ select:focus-visible {
   margin-top: 36px;
 }
 .pagination button {
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
   padding: 8px 14px;
   border-radius: 5px;
@@ -236,7 +243,7 @@ select:focus-visible {
   cursor: pointer;
 }
 .pagination button[aria-current] {
-  background: var(--green);
+  background: var(--accent-text);
   color: white;
 }
 .pagination button:disabled:not([aria-current]) {
@@ -292,7 +299,8 @@ select:focus-visible {
   height: auto;
 }
 /* 画像拡大ダイアログ。SP（767px以下）では画面幅いっぱいに表示し、
-   閉じるボタンは画像に重ねず上部のボタン行に置く（下のメディアクエリ参照） */
+   閉じる・拡大縮小ボタンは画像に重ねず上部のボタン行に置く。
+   拡大中は .work-image-viewport のスクロールで移動できる */
 .work-image-dialog {
   position: fixed;
   inset: 0;
@@ -308,21 +316,54 @@ select:focus-visible {
 .work-image-dialog::backdrop {
   background: #000000b3;
 }
-.work-image-dialog img {
-  display: block;
-  max-width: 100%;
-  max-height: 75dvh;
-  object-fit: contain;
+.work-image-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
-.work-image-close {
-  display: block;
-  margin: 0 0 12px auto;
+:where(.work-image-toolbar) .work-image-close {
+  margin-left: auto;
+}
+.work-image-close,
+.work-image-tool {
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface);
-  color: var(--green);
+  color: var(--accent-text);
   cursor: pointer;
+}
+.work-image-tool[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.work-image-scale {
+  min-width: 3.5em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.work-image-viewport {
+  overflow: auto;
+  max-height: 72dvh;
+  /* ピンチズームとスクロールをブラウザに任せる */
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.work-image-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 72dvh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.work-image-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
 }
 /* 詳細ページの前後ナビゲーション */
 .work-detail-navigation {
@@ -374,23 +415,39 @@ select:focus-visible {
     background: transparent;
     overflow: visible;
   }
-  .work-image-dialog img {
-    width: 100%;
-    height: auto;
-    /* 閉じるボタン行（高さ44pxと上下の余白）の分を差し引く */
+  .work-image-toolbar {
+    margin: 0 var(--space-1) var(--space-1);
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .work-image-hint {
+    margin-inline: var(--space-1);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .work-image-close,
+  .work-image-tool {
+    height: 44px;
+    padding: 0 14px;
+  }
+  .work-image-viewport {
+    /* ボタン行（高さ44pxと上下の余白）と案内文の分を差し引く */
     max-height: calc(
       100dvh -
       44px -
       max(var(--space-1), env(safe-area-inset-top)) -
       var(--space-1) *
-      2
+      3 -
+      2rem
     );
-    margin-inline: auto;
   }
-  .work-image-close {
-    height: 44px;
-    margin: 0 var(--space-1) var(--space-1) auto;
-    padding: 0 16px;
+  .work-image-dialog img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin-inline: auto;
   }
   .portfolio-grid {
     grid-template-columns: 1fr;
@@ -414,14 +471,17 @@ select:focus-visible {
 }
 
 /* トップ用の制作実績スライダー。カード幅は --work-slide-width、
-   左右ボタンは画像の中心高さ（--slide-image-center）に合わせる */
+   左右ボタンは画像の中心高さ（--slide-image-center）に合わせる。
+   SPではボタンを画像に重ねず、下のフッター行（進捗と並ぶ）に置く */
 .work-slider .work-slider-track {
   --work-slide-width: 28%;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  margin-bottom: 16px;
-  padding-bottom: 4px;
+  /* フォーカスアウトライン（offset 5px）が切り取られないよう内側に余白を取る */
+  padding: 8px;
+  margin: -8px -8px 8px;
+  scroll-padding-inline: 8px;
 }
 .work-slider .work-slider-track.is-moving {
   scroll-snap-type: none;
@@ -459,6 +519,31 @@ select:focus-visible {
 .work-slider-track .tags {
   margin: 0;
 }
+.work-slider-footer {
+  display: flex;
+  margin-top: 8px;
+  align-items: center;
+  gap: 12px;
+}
+.work-slider-progress {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.work-slider-bar {
+  flex: 0 1 120px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.work-slider-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transition: width 0.2s;
+}
 .work-slider-controls {
   display: flex;
   justify-content: space-between;
@@ -469,19 +554,31 @@ select:focus-visible {
   pointer-events: none;
 }
 .work-slider .work-slider-controls button.work-slider-button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--surface);
-  color: var(--green);
+  color: var(--accent-text);
   cursor: pointer;
   pointer-events: auto;
   box-shadow: 0 2px 8px #00000020;
 }
-.work-slider .work-slider-controls button.work-slider-button:disabled {
+.work-slider
+  .work-slider-controls
+  button.work-slider-button[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
+}
+.blog-notes-link {
+  margin-top: 48px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-slider-bar-fill {
+    transition: none;
+  }
 }
 @media (max-width: 1023px) {
   .work-slider .work-slider-track {
@@ -495,10 +592,14 @@ select:focus-visible {
   .work-slider .work-slider-track {
     --work-slide-width: 78%;
   }
-  .work-slider {
-    --slide-image-center: 21.9375cqw;
+  .work-slider-footer {
+    justify-content: space-between;
   }
+  /* SPでは画像に重ねず、進捗と同じ行にボタンを置く */
   .work-slider-controls {
-    inset-inline: 0;
+    position: static;
+    transform: none;
+    gap: 8px;
+    pointer-events: auto;
   }
 }

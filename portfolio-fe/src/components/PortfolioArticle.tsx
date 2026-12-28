@@ -3,7 +3,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
 import type { PortfolioDetail } from "../lib/content";
-import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
+import { dateLabel, normalizeWorkBody, safeUrl } from "../lib/content";
 import { getPortfolio } from "../lib/content-api";
 import { workUrl } from "../lib/work-seo";
 import { MockNotice } from "./ContentState";
@@ -32,7 +32,7 @@ export default function PortfolioArticle({ id }: { id?: string }) {
       .then((data) => {
         if (!controller.signal.aborted) {
           setItem(data);
-          document.title = `${data.title} | Pei`;
+          document.title = `${data.title} | 阿部 舜平`;
         }
       })
       .catch((error) => {
@@ -70,8 +70,14 @@ export default function PortfolioArticle({ id }: { id?: string }) {
           </div>
           {item.content.format === "markdown" ? (
             <Suspense fallback={<p role="status">本文を読み込み中…</p>}>
-              <Markdown skipHtml urlTransform={safeUrl}>
-                {withoutLeadingTitle(item.content.body)}
+              <Markdown
+                skipHtml
+                urlTransform={safeUrl}
+                components={{
+                  h1: ({ children }) => <h2>{children}</h2>,
+                }}
+              >
+                {normalizeWorkBody(item.content.body)}
               </Markdown>
             </Suspense>
           ) : (

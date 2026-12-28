@@ -17,7 +17,7 @@
 }
 .skill-group h3 {
   margin: 0 0 12px;
-  color: var(--green);
+  color: var(--accent-text);
   font-size: 1rem;
 }
 .skill-grid {
@@ -40,6 +40,7 @@
 .skill-card-toggle {
   display: flex;
   align-items: flex-start;
+  min-height: 44px;
   gap: 12px;
   width: 100%;
   padding: 0;
@@ -51,7 +52,7 @@
   text-align: left;
 }
 .skill-card-toggle:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 .skill-card-toggle > span {
   min-width: 0;
@@ -96,13 +97,14 @@
   line-height: 1.35;
 }
 .skill-rating {
-  color: var(--green);
+  color: var(--accent-text);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
+/* 未獲得の星も白地で3.06:1を確保し、獲得分より薄く見せる */
 .skill-rating span {
-  color: var(--line);
+  color: #8a94a6;
 }
 .skill-experience {
   color: var(--muted);

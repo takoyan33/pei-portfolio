@@ -2,18 +2,19 @@
 // virtual:public-content を使い、操作のある部品だけislandとして読み込む。
 import publicContent from "virtual:public-content";
 import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
+import OptimizedImage from "../src/components/OptimizedImage";
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
 import ProfileIntro from "../src/components/ProfileIntro";
 import SkillGrid from "../src/components/SkillGrid" with { island: "load" };
+import SocialLinks from "../src/components/SocialLinks";
 import initial from "../src/data/zenn.json";
-import { site } from "../src/lib/site";
 export default function Home() {
   return (
     <>
       <section className="hero shell">
-        <div className="eyebrow">PEI / デザインと開発</div>
+        <div className="eyebrow">阿部 舜平 / デザインと開発</div>
         <h1>
           つくる、その先の
           <br />
@@ -25,9 +26,14 @@ export default function Home() {
             <br />
             作品と、実装の背景にある設計判断をまとめています。
           </p>
-          <a className="text-link" href="#work">
-            制作したものを見る
-          </a>
+          <div className="hero-cta">
+            <a className="button button-primary" href="#work">
+              制作したものを見る
+            </a>
+            <a className="button button-outline" href="/contact/">
+              お問い合わせ
+            </a>
+          </div>
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="art-orbit" />
@@ -39,10 +45,13 @@ export default function Home() {
       </section>
       <section id="about" className="section shell about">
         <div className="about-profile-image">
-          <img
+          <OptimizedImage
             src="/images/myphoto.png"
             alt="阿部 舜平のプロフィール画像"
+            width="400"
+            height="400"
             loading="lazy"
+            sizes="(max-width: 600px) 220px, 260px"
           />
         </div>
         <div className="about-profile-copy">
@@ -54,40 +63,7 @@ export default function Home() {
           <a className="text-link" href="/about/">
             詳しいプロフィール
           </a>
-          <nav className="social-links" aria-label="SNSリンク">
-            {site.github && (
-              <a href={site.github}>
-                <img
-                  src="/images/github-logo.png"
-                  alt=""
-                  width="20"
-                  height="20"
-                  loading="lazy"
-                />
-                GitHub
-              </a>
-            )}
-            <a href={site.qiita}>
-              <img
-                src="/images/qiita-logo.png"
-                alt=""
-                width="20"
-                height="20"
-                loading="lazy"
-              />
-              Qiita
-            </a>
-            <a href={site.zenn}>
-              <img
-                src="/images/logo-only.svg"
-                alt=""
-                width="20"
-                height="20"
-                loading="lazy"
-              />
-              Zenn
-            </a>
-          </nav>
+          <SocialLinks />
         </div>
       </section>
       <section id="work" className="section shell home-content-section">
@@ -109,7 +85,7 @@ export default function Home() {
               <p className="eyebrow">技術記事</p>
               <h2>Zennの記事</h2>
             </div>
-            <a className="text-link" href="/blog">
+            <a className="text-link" href="/blog/">
               記事一覧
             </a>
           </div>

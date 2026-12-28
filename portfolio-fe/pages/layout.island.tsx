@@ -27,10 +27,18 @@ export default function Layout({ children }: { children: ReactNode }) {
             pei<span>.</span>
           </a>
           <div>
-            {site.github && <a href={site.github}>GitHub</a>}
-            <a href="/contact/">お問い合わせ</a>
-            <a href="/privacy-policy/">プライバシーポリシー</a>
-            <span>© {new Date().getFullYear()} Pei</span>
+            {site.github && (
+              <a className="footer-link" href={site.github}>
+                GitHub
+              </a>
+            )}
+            <a className="footer-link" href="/contact/">
+              お問い合わせ
+            </a>
+            <a className="footer-link" href="/privacy-policy/">
+              プライバシーポリシー
+            </a>
+            <span>© {new Date().getFullYear()} 阿部 舜平</span>
           </div>
         </div>
       </footer>
