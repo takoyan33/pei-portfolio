@@ -8,7 +8,7 @@
 - `/portfolio/`: BEから取得する制作実績一覧。新しい順／古い順、空状態、エラーと再試行。
 - `/portfolio/detail/?id=pei-portfolio`: 自由な本文の詳細。Markdown／テキスト対応。
 - Homeの制作実績・ブログ欄、共通ナビも同じ取得元と新画面へ接続。
-- 既存の `/articles/`、`/projects/portfolio/` は残しています。
+- `/articles/`（実装のノート）は記事一覧（`/blog/`）からリンクして残しています。`/projects/portfolio/` と重複する `/portfolio/works/<id>/` は削除し、`public/_redirects` で正規URLへ301リダイレクトします。
 
 ## MSWで画面を見る
 

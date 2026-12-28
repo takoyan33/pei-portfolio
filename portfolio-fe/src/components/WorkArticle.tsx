@@ -2,7 +2,7 @@
 // 画像は拡大表示（WorkImageViewerが拾うリンク）に変換する。
 import Markdown from "react-markdown";
 import type { PortfolioDetail } from "../lib/content";
-import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
+import { dateLabel, normalizeWorkBody, safeUrl } from "../lib/content";
 
 // 安全でないURLの画像は出さない。クリックの横取りはWorkImageViewer側で行う。
 function ExpandableImage({ src, alt }: { src?: string; alt?: string }) {
@@ -33,10 +33,12 @@ export default function WorkArticle({ work }: { work: PortfolioDetail }) {
           skipHtml
           urlTransform={safeUrl}
           components={{
+            // 本文見出しはページのh1より下の階層に揃える（h1の重複防止）
+            h1: ({ children }) => <h2>{children}</h2>,
             img: ({ src, alt }) => <ExpandableImage src={src} alt={alt} />,
           }}
         >
-          {withoutLeadingTitle(work.content.body)}
+          {normalizeWorkBody(work.content.body)}
         </Markdown>
       ) : (
         <div className="plain-content">{work.content.body}</div>

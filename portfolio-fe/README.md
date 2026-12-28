@@ -86,7 +86,6 @@ pnpm dev
 | ------------------------------ | -------------------------------- |
 | pages/index.island.tsx         | トップ・プロフィール             |
 | src/components/SkillGrid.tsx   | 個別スキルの経験年数・開閉表示   |
-| pages/projects/*.md            | 作品詳細                         |
 | pages/articles/*.md            | 技術記事                         |
 | src/components/ContactForm.tsx | 問い合わせフォーム               |
 | src/lib/schema.ts              | BEと揃える入力制約               |

@@ -51,7 +51,6 @@ flowchart LR
 | ファイル | 内容 |
 | --- | --- |
 | [pages/index.island.tsx](../../portfolio-fe/pages/index.island.tsx) | トップページ・作品への導線・プロフィール |
-| [pages/projects/portfolio.md](../../portfolio-fe/pages/projects/portfolio.md) | 作品詳細 |
 | [pages/articles/](../../portfolio-fe/pages/articles/) | Markdownの技術記事と一覧 |
 | [pages/contact.island.tsx](../../portfolio-fe/pages/contact.island.tsx) | 問い合わせページ |
 | [src/components/ContactForm.tsx](../../portfolio-fe/src/components/ContactForm.tsx) | 入力検証、Turnstile、送信状態・結果表示 |

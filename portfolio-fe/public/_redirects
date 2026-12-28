@@ -1,0 +1,7 @@
+# 重複・旧ルートの正規化（Cloudflare Workers Static Assets）
+# /portfolio/works/<id>/ は /portfolio/<id>/ と同一内容の重複だったため統合
+/portfolio/works/:id /portfolio/:id/ 301
+/portfolio/works/:id/ /portfolio/:id/ 301
+# /projects/portfolio/ は制作実績「新ポートフォリオサイト」(/portfolio/9/) と重複し内容も旧いため統合
+/projects/portfolio /portfolio/9/ 301
+/projects/portfolio/ /portfolio/9/ 301

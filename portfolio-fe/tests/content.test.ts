@@ -9,7 +9,13 @@ import {
   it,
   vi,
 } from "vitest";
-import { pageNumber, safeUrl, withoutLeadingTitle } from "../src/lib/content";
+import {
+  normalizeWorkBody,
+  pageNumber,
+  safeUrl,
+  withoutLeadingTitle,
+} from "../src/lib/content";
+import { pageHead } from "../src/lib/page-head";
 import { handlers } from "../src/mocks/handlers";
 
 vi.mock("void/env", () => ({
@@ -94,5 +100,66 @@ describe("content boundaries", () => {
   it("removes a duplicate leading markdown title", () => {
     expect(withoutLeadingTitle("# タイトル\n\n本文")).toBe("本文");
     expect(withoutLeadingTitle("本文だけ")).toBe("本文だけ");
+  });
+  it("本文途中のH1と概要の重複段落を取り除き画像は残す", () => {
+    const body = [
+      "## 使用技術",
+      "",
+      "HTML",
+      "",
+      "# 作品タイトル",
+      "",
+      "## 概要",
+      "",
+      "要約と重複する概要の段落。",
+      "",
+      "![画面](/images/a.png)",
+      "",
+      "## 機能",
+      "",
+      "- 機能A",
+    ].join("\n");
+    const normalized = normalizeWorkBody(body);
+    expect(normalized).not.toContain("# 作品タイトル");
+    expect(normalized).not.toContain("要約と重複する概要の段落。");
+    expect(normalized).toContain("![画面](/images/a.png)");
+    expect(normalized).toContain("## 機能");
+    expect(normalized).toContain("## 使用技術");
+  });
+  it("コードブロック内の#は見出しとして取り除かない", () => {
+    const body = "## 使い方\n\n```sh\n# コメント\n```";
+    expect(normalizeWorkBody(body)).toContain("# コメント");
+  });
+  it("ページ別headにtitle・description・OGP・canonicalを組み立てる", () => {
+    const head = pageHead({
+      title: "制作実績",
+      description: "一覧の説明",
+      path: "/portfolio/",
+    });
+    expect(head.title).toBe("制作実績");
+    expect(head.meta).toContainEqual({
+      name: "description",
+      content: "一覧の説明",
+    });
+    expect(head.meta).toContainEqual({
+      property: "og:title",
+      content: "制作実績 | 阿部 舜平",
+    });
+    expect(head.link).toEqual([
+      {
+        rel: "canonical",
+        href: "https://pei-portflolio.harrier2070.workers.dev/portfolio/",
+      },
+    ]);
+    const notFound = pageHead({
+      title: "ページが見つかりません",
+      description: "説明",
+      noindex: true,
+    });
+    expect(notFound.meta).toContainEqual({
+      name: "robots",
+      content: "noindex, follow",
+    });
+    expect(notFound.link).toEqual([]);
   });
 });

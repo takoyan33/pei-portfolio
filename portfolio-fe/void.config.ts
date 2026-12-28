@@ -8,7 +8,7 @@ import { defineConfig } from "void/config";
 // - font: Noto Sans JPをGoogle Fontsから読み込むため、CSSは
 //   fonts.googleapis.com、フォント本体はfonts.gstatic.comを許可する。
 // - scriptのsha256は @void/md がMarkdownページへ出すコードコピー用
-//   インラインscript（/projects/portfolio/）のハッシュ。Void更新で
+//   インラインscript（/articles/配下のMarkdownページ）のハッシュ。Void更新で
 //   インラインscriptが変わったらこの値も更新すること（変わっても
 //   影響はそのページのコピーボタンだけ）。
 // 画像は同一オリジン（/images/...）だけを読み込んでいるため img-src は
@@ -79,8 +79,10 @@ export default defineConfig({
     },
   },
   head: {
-    title: "Pei — ポートフォリオ",
-    titleTemplate: "%s | Pei",
+    // ページ別title/description/OGP/canonicalは各 *.server.ts の pageHead() が担う。
+    // ここは未定義ページ向けのフォールバック。
+    title: "阿部 舜平 — ポートフォリオ",
+    titleTemplate: "%s | 阿部 舜平",
     htmlAttrs: { lang: "ja" },
     meta: [
       { charset: "utf-8" },
@@ -88,7 +90,7 @@ export default defineConfig({
       {
         name: "description",
         content:
-          "Peiのポートフォリオ。作品と、実装の背景にある設計判断をまとめています。",
+          "阿部 舜平のポートフォリオ。制作実績と、実装の背景にある設計判断をまとめています。",
       },
     ],
     link: [

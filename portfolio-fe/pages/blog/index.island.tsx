@@ -19,6 +19,16 @@ export default function Blog() {
         Zennで公開している技術記事です。日々の学びと、実装の記録を残しています。
       </p>
       <BlogBrowser initial={initial} />
+      <section className="blog-notes-link" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">実装のノート</h2>
+        <p>
+          このサイト自体の設計メモは
+          <a className="text-link" href="/articles/">
+            実装のノート
+          </a>
+          にまとめています。
+        </p>
+      </section>
     </section>
   );
 }

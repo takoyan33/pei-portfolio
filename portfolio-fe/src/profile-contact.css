@@ -1,7 +1,31 @@
 /* プロフィールページ：紹介文・基本情報・経歴／職歴タブ・資格表 */
 .profile-introduction {
-  max-width: 760px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  max-width: 960px;
   padding: 32px 0 56px;
+}
+.profile-introduction .about-profile-image img {
+  width: min(200px, 100%);
+  margin-top: 8px;
+}
+.profile-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+@media (max-width: 767px) {
+  .profile-introduction {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .profile-introduction .about-profile-image img {
+    width: min(160px, 60%);
+    margin-inline: 0;
+  }
 }
 .profile-introduction h2 {
   font-size: 2rem;

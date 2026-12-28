@@ -38,7 +38,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <a className="footer-link" href="/privacy-policy/">
               プライバシーポリシー
             </a>
-            <span>© {new Date().getFullYear()} Pei</span>
+            <span>© {new Date().getFullYear()} 阿部 舜平</span>
           </div>
         </div>
       </footer>

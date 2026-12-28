@@ -210,6 +210,12 @@ nav .nav-contact {
   display: inline-block;
   margin-top: 22px;
 }
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
 .text-link {
   display: inline-flex;
   align-items: center;
