@@ -5,6 +5,8 @@ import { defineConfig } from "void/config";
 // - connect: 公開API（本番オリジンとローカル開発用8787）と同一オリジン（MSW含む）
 // - style: ShikiのインラインstyleとTurnstileウィジェットの寸法指定があるため
 //   'unsafe-inline' が必要。script側は許可しない。
+// - font: Noto Sans JPをGoogle Fontsから読み込むため、CSSは
+//   fonts.googleapis.com、フォント本体はfonts.gstatic.comを許可する。
 // - scriptのsha256は @void/md がMarkdownページへ出すコードコピー用
 //   インラインscript（/projects/portfolio/）のハッシュ。Void更新で
 //   インラインscriptが変わったらこの値も更新すること（変わっても
@@ -14,9 +16,9 @@ import { defineConfig } from "void/config";
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' https://challenges.cloudflare.com 'sha256-qazhpgdiAJTpwjlS07R+BIZrB4KXY9662nLxyvrHK3Y='",
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data:",
-  "font-src 'self' data:",
+  "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://api-pei-portflolio.harrier2070.workers.dev http://localhost:8787 http://127.0.0.1:8787",
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self'",
@@ -89,6 +91,22 @@ export default defineConfig({
           "Peiのポートフォリオ。作品と、実装の背景にある設計判断をまとめています。",
       },
     ],
-    link: [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }],
+    link: [
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      // Noto Sans JPはGoogle Fontsから読み込む。unicode-rangeで分割配信されるため
+      // ブラウザは使用する文字のサブセットだけを取得し、セルフホストで全サブセットを
+      // 配布物に含めるより軽い。使用ウェイト（400/600/700/800）のみに絞り、
+      // display=swapで読み込み中もフォールバックフォントで本文を表示する。
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossorigin: "anonymous",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;800&display=swap",
+      },
+    ],
   },
 });

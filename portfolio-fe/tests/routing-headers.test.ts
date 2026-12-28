@@ -24,6 +24,11 @@ describe("FEのrouting設定", () => {
       "script-src 'self' https://challenges.cloudflare.com",
     );
     expect(joined).toContain("frame-src https://challenges.cloudflare.com");
+    // Noto Sans JP（Google Fonts）のCSSとフォント本体を許可する。
+    expect(joined).toContain(
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    );
+    expect(joined).toContain("font-src 'self' data: https://fonts.gstatic.com");
     expect(joined).toContain(
       "connect-src 'self' https://api-pei-portflolio.harrier2070.workers.dev",
     );

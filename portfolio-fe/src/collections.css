@@ -11,7 +11,7 @@
   font-size: var(--font-size-lg);
 }
 .privacy-policy-content a {
-  color: var(--green);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
@@ -36,6 +36,10 @@
   flex-wrap: wrap;
 }
 .breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -10px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -69,10 +73,11 @@
   margin: 0;
 }
 .collection-toolbar select {
+  min-height: 44px;
   font: inherit;
   color: inherit;
   padding: 10px 36px 10px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-border);
   border-radius: 6px;
   max-width: 100%;
   background: white;
@@ -181,7 +186,7 @@ select:focus-visible {
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-size: var(--font-size-sm);
   line-height: 1.5;
   white-space: nowrap;
@@ -193,7 +198,7 @@ select:focus-visible {
   height: 56px;
   border-radius: 12px;
   background: #d2e3ff;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -229,6 +234,8 @@ select:focus-visible {
   margin-top: 36px;
 }
 .pagination button {
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--line);
   padding: 8px 14px;
   border-radius: 5px;
@@ -236,7 +243,7 @@ select:focus-visible {
   cursor: pointer;
 }
 .pagination button[aria-current] {
-  background: var(--green);
+  background: var(--accent-text);
   color: white;
 }
 .pagination button:disabled:not([aria-current]) {
@@ -316,12 +323,13 @@ select:focus-visible {
 }
 .work-image-close {
   display: block;
+  min-height: 44px;
   margin: 0 0 12px auto;
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface);
-  color: var(--green);
+  color: var(--accent-text);
   cursor: pointer;
 }
 /* 詳細ページの前後ナビゲーション */
@@ -469,12 +477,12 @@ select:focus-visible {
   pointer-events: none;
 }
 .work-slider .work-slider-controls button.work-slider-button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--surface);
-  color: var(--green);
+  color: var(--accent-text);
   cursor: pointer;
   pointer-events: auto;
   box-shadow: 0 2px 8px #00000020;

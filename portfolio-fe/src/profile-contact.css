@@ -47,8 +47,8 @@
   color: var(--muted);
 }
 .profile-tabs button[aria-selected="true"] {
-  border-color: var(--green);
-  color: var(--green);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .profile-timeline {
@@ -113,8 +113,8 @@
   color: var(--muted);
 }
 .contact-steps li[aria-current] {
-  border-bottom-color: var(--green);
-  color: var(--green);
+  border-bottom-color: var(--accent-text);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .form-heading {
