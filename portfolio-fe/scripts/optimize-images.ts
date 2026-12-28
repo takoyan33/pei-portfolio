@@ -7,8 +7,16 @@
 // （optimizeImagesPlugin）がdev/build時に生成する。対応表
 // src/data/image-variants.json だけをコミットし、PNGを追加・差し替えたら
 // `pnpm optimize:images` で対応表を更新してコミットすること。
-import { copyFile, mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  stat,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import type { Plugin } from "vite";
@@ -77,7 +85,10 @@ async function variantsFor(
     // 元PNGより新しい派生があれば再生成しない（ローカル再ビルドを速くする）。
     const info =
       existing && existing.mtimeMs >= sourceStat.mtimeMs
-        ? { width: (await sharp(destination).metadata()).width ?? actualWidth, size: existing.size }
+        ? {
+            width: (await sharp(destination).metadata()).width ?? actualWidth,
+            size: existing.size,
+          }
         : await sharp(source)
             .resize({ width: actualWidth, withoutEnlargement: true })
             .webp({ quality: 82, effort: 6 })
@@ -149,7 +160,12 @@ async function generateAll(publicDir: string) {
   const manifest = await generateImageVariants(publicDir);
   const svgs = await mapLimit(embeddedSvgs, 2, async (target) => ({
     file: target.file,
-    content: await optimizedSvg(publicDir, target.file, target.width, target.quality),
+    content: await optimizedSvg(
+      publicDir,
+      target.file,
+      target.width,
+      target.quality,
+    ),
   }));
   return { manifest, svgs };
 }
@@ -173,7 +189,7 @@ export function optimizeImagesPlugin(): Plugin {
     configResolved(config) {
       command = config.command;
       if (config.publicDir) publicDir = config.publicDir;
-      outDir = join(config.root, config.build.outDir);
+      outDir = resolve(config.root, config.build.outDir);
     },
     async buildStart() {
       await ensureGenerated();
@@ -195,6 +211,23 @@ export function optimizeImagesPlugin(): Plugin {
     // publicディレクトリのコピーがbuildStartより前に走る構成でも
     // 成果物へ派生が入るよう、ビルド完了時にoutDirへも配置する。
     async closeBundle() {
+      // Voidはclient（静的アセット）とworkerの2環境でビルドするため、
+      // アセット側の環境にだけ配置する。outDirは環境ごとに異なる。
+      const environment = (
+        this as {
+          environment?: {
+            name?: string;
+            config?: { root?: string; build?: { outDir?: string } };
+          };
+        }
+      ).environment;
+      if (environment?.name && environment.name !== "client") return;
+      const targetDir = environment?.config?.build?.outDir
+        ? resolve(
+            environment.config.root ?? feRoot,
+            environment.config.build.outDir,
+          )
+        : outDir;
       if (command !== "build") return;
       const { manifest, svgs } = await ensureGenerated();
       const webpFiles = Object.values(manifest)
@@ -202,12 +235,12 @@ export function optimizeImagesPlugin(): Plugin {
         .map((variant) => variant.src.replace(/^\//, ""))
         .filter((file) => file.endsWith(".webp"));
       for (const file of webpFiles) {
-        const destination = join(outDir, file);
+        const destination = join(targetDir, file);
         await mkdir(dirname(destination), { recursive: true });
         await copyFile(join(publicDir, file), destination);
       }
       for (const svg of svgs) {
-        const destination = join(outDir, svg.file);
+        const destination = join(targetDir, svg.file);
         await mkdir(dirname(destination), { recursive: true });
         await writeFile(destination, svg.content);
       }
@@ -228,11 +261,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const runtimeManifest = Object.fromEntries(
     Object.entries(manifest).map(([src, variants]) => [
       src,
-      variants.map(({ src: variantSrc, width }) => ({ src: variantSrc, width })),
+      variants.map(({ src: variantSrc, width }) => ({
+        src: variantSrc,
+        width,
+      })),
     ]),
   );
-  await writeFile(manifestFile, `${JSON.stringify(runtimeManifest, null, 2)}\n`);
+  await writeFile(
+    manifestFile,
+    `${JSON.stringify(runtimeManifest, null, 2)}\n`,
+  );
   for (const svg of svgs)
-    console.log(`${svg.file}: 最適化済みSVGはビルド時に生成（${Buffer.byteLength(svg.content)}B）`);
-  console.log("対応表を更新しました。image-variants.json をコミットしてください。");
+    console.log(
+      `${svg.file}: 最適化済みSVGはビルド時に生成（${Buffer.byteLength(svg.content)}B）`,
+    );
+  console.log(
+    "対応表を更新しました。image-variants.json をコミットしてください。",
+  );
 }

@@ -24,6 +24,7 @@ describe("画像のWebP派生", () => {
       }
     }
   });
+  // sharpの実エンコードを行うため、既定の5秒では足りないことがある。
   it("生成すると対応表どおりのWebPが元画像以下に軽く作られる", async () => {
     const publicDir = await mkdtemp(join(tmpdir(), "pei-images-"));
     await mkdir(join(publicDir, "images/portfolio"), { recursive: true });
@@ -58,7 +59,7 @@ describe("画像のWebP派生", () => {
           );
       }
     }
-  });
+  }, 30_000);
   it("srcsetは幅記述子付きで返し、対応表にない画像はundefinedになる", () => {
     expect(imageSrcSet("/images/portfolio/portfolio_9.png")).toEqual({
       srcSet:
