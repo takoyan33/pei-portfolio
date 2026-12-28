@@ -1,11 +1,15 @@
+// 公開API取得とMSWモックの切り替えを集約するモジュール。
+// 各画面はここ経由で取得し、モックかどうかを意識しない。
 import * as v from "valibot";
 import { env } from "void/env";
 import { detailSchema, listSchema } from "./content";
+// MSWは開発時かつ明示的に有効化した場合のみ。本番ビルドに混入させない。
 export const mockEnabled =
   import.meta.env.DEV && import.meta.env.VITE_ENABLE_MSW === "true";
 let started: Promise<unknown> | undefined;
 export async function prepareMocks() {
   if (mockEnabled)
+    // 同時呼び出しでもworker起動は1回だけ。失敗時はリセットして再試行可能にする。
     started ??= import("../mocks/browser")
       .then(({ worker }) =>
         worker.start({ onUnhandledRequest: "bypass", quiet: true }),

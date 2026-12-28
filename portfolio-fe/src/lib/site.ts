@@ -1,3 +1,4 @@
+// サイト共通の名称と外部リンク。GitHub URLは環境変数で差し替え可能（未設定なら非表示）。
 import { env } from "void/env";
 export const site = {
   name: "Pei",

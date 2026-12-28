@@ -1,3 +1,4 @@
+// プロフィールページ。経歴・職歴・資格は焼き込み済み公開コンテンツから表示する。
 import publicContent from "virtual:public-content";
 import AboutProfile from "../src/components/AboutProfile" with {
   island: "load",

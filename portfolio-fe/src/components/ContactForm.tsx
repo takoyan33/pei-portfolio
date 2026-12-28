@@ -1,3 +1,5 @@
+// 問い合わせフォーム。入力→確認→完了の3ステップで、確認画面でTurnstile認証
+// （MSW時はモック認証）を通してから送信する。
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +22,8 @@ export default function ContactForm() {
   const [sending, setSending] = useState(false);
   const [mockReady, setMockReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // lockはstate反映前の連打も防ぐ同期ロック。receiptは同一内容の再送で
+  // submissionIdを使い回し、二重登録を防ぐための保持用。
   const lock = useRef(false);
   const receipt = useRef<ContactAttempt | null>(null);
   const widget = useRef<TurnstileInstance>(null);
@@ -36,6 +40,7 @@ export default function ContactForm() {
   });
   const configured =
     mockEnabled || !!(env.VITE_API_BASE_URL && env.VITE_TURNSTILE_SITE_KEY);
+  // ステップ遷移時は見出しへフォーカスを移し、読み上げ・キーボード操作に対応する。
   useEffect(() => {
     if (previousStep.current !== step) {
       heading.current?.focus();
@@ -72,6 +77,8 @@ export default function ContactForm() {
     setNotice("");
     setStep("input");
   }
+  // 二重送信防止のため送信中はlockし、トークン未取得・未設定時は送らない。
+  // 送信後は成否によらずTurnstileをリセットし、再送には再認証を必須にする。
   async function submit() {
     if (
       lock.current ||

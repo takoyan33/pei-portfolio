@@ -1,3 +1,4 @@
+// 404ページ。存在しないURLへのアクセス時に表示する。
 export default function NotFound() {
   return (
     <section className="shell section">

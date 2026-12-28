@@ -1,8 +1,11 @@
+// ZennのRSSを取得して src/data/zenn.json に保存する同期スクリプト。
+// 実行後の再ビルドで記事一覧に反映される（表示側はこのJSONを初期値に使う）。
 import { readFile, writeFile } from "node:fs/promises";
 import { parseFeed } from "./zenn-feed.mjs";
 
 const file = new URL("../src/data/zenn.json", import.meta.url);
 const username = process.env.ZENN_USERNAME;
+// ユーザー名はURLに埋め込むため、想定外の文字列を弾く。
 if (!username || !/^[a-z0-9_]{1,100}$/i.test(username))
   throw new Error("ZENN_USERNAMEに本人のZennユーザー名を指定してください。");
 try {
@@ -12,6 +15,8 @@ try {
   if (!response.ok) throw new Error(`Zenn RSS: HTTP ${response.status}`);
   const xml = await response.text();
   const feedItems = parseFeed(xml, username);
+  // RSSにない絵文字・いいね数を記事APIで補完する。個別取得に失敗しても
+  // RSSの項目自体は残し、同期全体は失敗させない。
   const items = await Promise.all(
     feedItems.map(async (item) => {
       const slug = item.url.split("/").at(-1);
@@ -45,6 +50,7 @@ try {
   console.log(
     `Zenn記事を${items.length}件同期しました。再ビルドすると反映されます。`,
   );
+  // 前回同期済みデータがあればそれを維持して正常終了する（ビルドを止めない）。
 } catch (error) {
   const previous = JSON.parse(await readFile(file, "utf8"));
   if (previous.username === username && previous.syncedAt) {

@@ -1,3 +1,5 @@
+// トップページ。プロフィール・制作実績・スキルはビルド時に焼き込まれた
+// virtual:public-content を使い、操作のある部品だけislandとして読み込む。
 import publicContent from "virtual:public-content";
 import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {

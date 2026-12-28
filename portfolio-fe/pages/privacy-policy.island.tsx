@@ -1,3 +1,5 @@
+// プライバシーポリシー（静的文面）。問い合わせ情報の保存期間や外部サービスの
+// 扱いを変えたら、実装と合わせてこの文面も見直すこと。
 export default function PrivacyPolicy() {
   return (
     <section className="shell section collection-page privacy-policy-page">

@@ -1,3 +1,5 @@
+// 問い合わせ送信。MSW有効時はモック宛て、それ以外は本番APIへPOSTする。
+// 成功とみなすのは201かつmessage付き応答のみで、それ以外は受付状況不明として扱う。
 import * as v from "valibot";
 import { env } from "void/env";
 import { mockEnabled, prepareMocks } from "./content-api";
@@ -13,6 +15,8 @@ export async function sendContact(input: v.InferInput<typeof contactSchema>) {
       ? new URL("/api/contact", env.VITE_API_BASE_URL).href
       : null;
   if (!url) throw new Error("お問い合わせフォームは準備中です。");
+  // 通信失敗・タイムアウト時は「届いたかどうか分からない」ため、安易な再送を
+  // 促さず uncertainReceipt を返す（submissionIdで二重登録も防ぐ）。
   let response: Response;
   try {
     response = await fetch(url, {

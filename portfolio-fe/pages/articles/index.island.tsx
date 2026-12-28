@@ -1,3 +1,4 @@
+// 技術記事（手書きMarkdown）の一覧。個別ページは同ディレクトリの .md が担う。
 export default function Articles() {
   return (
     <section className="shell section">

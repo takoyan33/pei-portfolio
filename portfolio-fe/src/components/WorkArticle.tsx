@@ -1,7 +1,10 @@
+// 静的生成される制作実績の本文表示。MarkdownはHTML無効化＋URL検証付きで描画し、
+// 画像は拡大表示（WorkImageViewerが拾うリンク）に変換する。
 import Markdown from "react-markdown";
 import type { PortfolioDetail } from "../lib/content";
 import { dateLabel, safeUrl, withoutLeadingTitle } from "../lib/content";
 
+// 安全でないURLの画像は出さない。クリックの横取りはWorkImageViewer側で行う。
 function ExpandableImage({ src, alt }: { src?: string; alt?: string }) {
   const url = src ? safeUrl(src) : "";
   if (!url) return null;

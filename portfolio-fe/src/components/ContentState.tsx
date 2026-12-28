@@ -1,3 +1,4 @@
+// 一覧系画面で共用する状態表示：MSWプレビュー注記と、再試行付きエラー表示。
 import { mockEnabled } from "../lib/content-api";
 export function MockNotice({ compact = false }: { compact?: boolean }) {
   return mockEnabled ? (

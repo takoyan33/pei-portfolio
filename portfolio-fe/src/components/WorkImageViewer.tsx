@@ -1,3 +1,5 @@
+// 制作実績本文の画像拡大ダイアログ。a.work-image-link のクリックを横取りして
+// <dialog> で大きく表示する（リンク自体はJS無効時でも画像へ遷移できる）。
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -6,6 +8,7 @@ export default function WorkImageViewer() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLAnchorElement | null>(null);
   useEffect(() => {
+    // 修飾キー付きクリック（新規タブ等）はブラウザの既定動作を優先する。
     function open(event: MouseEvent) {
       if (
         event.defaultPrevented ||
@@ -28,6 +31,7 @@ export default function WorkImageViewer() {
     document.addEventListener("click", open);
     return () => document.removeEventListener("click", open);
   }, []);
+  // 画像がセットされたらモーダルを開く。閉じたら元のリンクへフォーカスを戻す。
   useEffect(() => {
     if (image && !dialog.current?.open) dialog.current?.showModal();
   }, [image]);

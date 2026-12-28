@@ -1,3 +1,5 @@
+// 全ページ共通レイアウト。CSSの読み込みもここに集約する。
+// skip-linkはキーボード操作時に本文へ直接移動できるようにするため。
 import type { ReactNode } from "react";
 import SiteNavigation from "../src/components/SiteNavigation" with {
   island: "load",

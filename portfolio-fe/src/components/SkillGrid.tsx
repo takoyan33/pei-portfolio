@@ -1,3 +1,5 @@
+// スキル一覧。カテゴリ別にsortOrder順で並べ、カードをクリックすると説明が開く。
+// 経験年数は説明文から分離して常時表示し、残りは展開時の詳細パネルに出す。
 import { useState } from "react";
 import {
   type PublicSkill,
@@ -26,6 +28,7 @@ export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
           ) : (
             <div className="skill-grid">
               {group.skills.map((skill) => {
+                // description先頭の「経験年数：◯年」行を見出し側へ分離する。
                 const { experience, detail } = splitSkillDescription(
                   skill.description,
                 );

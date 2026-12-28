@@ -1,8 +1,12 @@
+// 制作実績一覧。compact（トップ用）は横スライダー、通常はグリッド＋並び順切り替え。
+// 並び順はURLの ?order= と同期する。データは焼き込み済みprops。
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
 import { workUrl } from "../lib/work-seo";
 
+// カード単位で送る横スライダー。端ではボタンを無効化し、ユーザーのスクロール操作で
+// アニメーションを中断する。prefers-reduced-motion時は即時移動。
 function WorkSlider({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const frame = useRef<number | null>(null);
@@ -38,6 +42,8 @@ function WorkSlider({ children }: { children: ReactNode }) {
       element.removeEventListener("wheel", cancel);
     };
   }, []);
+  // 連打時もずれないよう、現在のスクロール位置ではなく目的地（destination）を
+  // 基準に次のカード位置を探す。
   function move(direction: number) {
     const element = track.current;
     if (!element) return;

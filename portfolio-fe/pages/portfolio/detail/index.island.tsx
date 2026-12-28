@@ -1,3 +1,4 @@
+// 静的ページのない制作実績の詳細。?id= を受けてPortfolioArticleがAPIから取得する。
 import PortfolioArticle from "../../../src/components/PortfolioArticle" with {
   island: "load",
 };

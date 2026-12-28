@@ -10,6 +10,7 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+/* スキルカード（カテゴリ別グリッド。経験年数は見出し側に常時表示） */
 .skill-groups {
   display: grid;
   gap: 28px;
@@ -128,6 +129,7 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+/* トップ用の制作実績プレビュー（compact表示） */
 .home-preview .portfolio-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -151,6 +153,7 @@
   color: var(--muted);
   line-height: 1.7;
 }
+/* トップ用の記事プレビュー（compact表示） */
 .home-preview .blog-card {
   padding: 14px 0;
 }
@@ -189,6 +192,7 @@
   padding: 20px;
   margin: 12px 0;
 }
+/* 以下、画面幅に応じた調整 */
 @media (max-width: 900px) {
   .skill-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

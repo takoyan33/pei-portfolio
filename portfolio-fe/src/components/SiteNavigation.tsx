@@ -1,9 +1,11 @@
+// ヘッダーのロゴとナビゲーション。狭い画面ではハンバーガーメニューになる。
 import { useEffect, useRef, useState } from "react";
 
 export default function SiteNavigation() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
+  // Escapeでメニューを閉じ、フォーカスを開閉ボタンへ戻す。
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -15,6 +17,7 @@ export default function SiteNavigation() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  // PC幅に戻ったら開いたままのモバイルメニューを閉じる。
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
     const onChange = () => {
