@@ -1,17 +1,17 @@
-# PRの脆弱性検知
+# 脆弱性検知（PR・push・定期実行）
 
 ## 要件と適用範囲
 
 - 目的: PRでFE・BEの依存関係に既知の高・重大脆弱性がないことを確認し、TypeScript/JavaScriptのコード上の脆弱性を検出する。
 - 対象: `portfolio-fe/` と `portfolio-be/` の各lockfile、およびリポジトリ内のJavaScript/TypeScript。
-- 完了条件: PRと`main`へのpushで検査が起動し、依存関係に高・重大脆弱性があればジョブが失敗する。CodeQLの結果はGitHubのコードスキャンに表示する。
+- 完了条件: PRと`main`へのpush、および週1回（月曜09:00 JST、`schedule`）の定期実行で検査が起動し、依存関係に高・重大脆弱性があればジョブが失敗する。pushがなくても新規に公開された脆弱性に気づける。CodeQLの結果はGitHubのコードスキャンに表示する。
 - 停止条件: 検出を隠す設定や、監査できないまま成功扱いにする設定を追加しない。外部サービスの認証情報は使わない。
 
 ## 構成
 
 ```mermaid
 flowchart LR
-  PR[PR / mainへのpush] --> A[FE依存関係監査]
+  PR[PR / mainへのpush / 週次schedule] --> A[FE依存関係監査]
   PR --> B[BE依存関係監査]
   PR --> C[CodeQL: JavaScript/TypeScript]
   A --> R[PRチェック]
