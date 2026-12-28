@@ -2,6 +2,7 @@
 // virtual:public-content を使い、操作のある部品だけislandとして読み込む。
 import publicContent from "virtual:public-content";
 import BlogBrowser from "../src/components/BlogBrowser" with { island: "load" };
+import OptimizedImage from "../src/components/OptimizedImage";
 import PortfolioBrowser from "../src/components/PortfolioBrowser" with {
   island: "load",
 };
@@ -44,10 +45,13 @@ export default function Home() {
       </section>
       <section id="about" className="section shell about">
         <div className="about-profile-image">
-          <img
+          <OptimizedImage
             src="/images/myphoto.png"
             alt="阿部 舜平のプロフィール画像"
+            width="400"
+            height="400"
             loading="lazy"
+            sizes="(max-width: 600px) 220px, 260px"
           />
         </div>
         <div className="about-profile-copy">

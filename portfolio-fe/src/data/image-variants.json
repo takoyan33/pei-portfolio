@@ -1,0 +1,272 @@
+{
+  "/images/portfolio/portfolio_1.png": [
+    {
+      "src": "/images/portfolio/portfolio_1-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_1-1280.webp",
+      "width": 1259
+    }
+  ],
+  "/images/portfolio/portfolio_10.png": [
+    {
+      "src": "/images/portfolio/portfolio_10-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_10-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_7.png": [
+    {
+      "src": "/images/portfolio/portfolio_7-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_7.png",
+      "width": 1770
+    }
+  ],
+  "/images/portfolio/portfolio_9.png": [
+    {
+      "src": "/images/portfolio/portfolio_9-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_9-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_about1.png": [
+    {
+      "src": "/images/portfolio/portfolio_about1-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about1-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_about10.png": [
+    {
+      "src": "/images/portfolio/portfolio_about10-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about10-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_about2.png": [
+    {
+      "src": "/images/portfolio/portfolio_about2-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about2-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_about3.png": [
+    {
+      "src": "/images/portfolio/portfolio_about3-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about3.png",
+      "width": 1189
+    }
+  ],
+  "/images/portfolio/portfolio_about5.png": [
+    {
+      "src": "/images/portfolio/portfolio_about5-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about5-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_about6.png": [
+    {
+      "src": "/images/portfolio/portfolio_about6-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about6-1280.webp",
+      "width": 1260
+    }
+  ],
+  "/images/portfolio/portfolio_about7.png": [
+    {
+      "src": "/images/portfolio/portfolio_about7-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_about7.png",
+      "width": 1639
+    }
+  ],
+  "/images/portfolio/portfolio_appeal1.png": [
+    {
+      "src": "/images/portfolio/portfolio_appeal1-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_appeal1-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_appeal10.png": [
+    {
+      "src": "/images/portfolio/portfolio_appeal10-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_appeal10-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_appeal2.png": [
+    {
+      "src": "/images/portfolio/portfolio_appeal2-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_appeal2-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_appeal3.png": [
+    {
+      "src": "/images/portfolio/portfolio_appeal3-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_appeal3-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_appeal5.png": [
+    {
+      "src": "/images/portfolio/portfolio_appeal5-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_appeal5-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_appeal6.png": [
+    {
+      "src": "/images/portfolio/portfolio_appeal6-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_appeal6-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_function1.png": [
+    {
+      "src": "/images/portfolio/portfolio_function1-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_function1-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_function10.png": [
+    {
+      "src": "/images/portfolio/portfolio_function10-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_function10-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_function2.png": [
+    {
+      "src": "/images/portfolio/portfolio_function2-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_function2.png",
+      "width": 1512
+    }
+  ],
+  "/images/portfolio/portfolio_function3.png": [
+    {
+      "src": "/images/portfolio/portfolio_function3-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_function3.png",
+      "width": 1238
+    }
+  ],
+  "/images/portfolio/portfolio_function6.png": [
+    {
+      "src": "/images/portfolio/portfolio_function6-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_function6-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_top1.png": [
+    {
+      "src": "/images/portfolio/portfolio_top1-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_top1-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_top2.png": [
+    {
+      "src": "/images/portfolio/portfolio_top2-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_top2-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_top3.png": [
+    {
+      "src": "/images/portfolio/portfolio_top3-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_top3-1280.webp",
+      "width": 1280
+    }
+  ],
+  "/images/portfolio/portfolio_top8.png": [
+    {
+      "src": "/images/portfolio/portfolio_top8-640.webp",
+      "width": 640
+    },
+    {
+      "src": "/images/portfolio/portfolio_top8-1280.webp",
+      "width": 1162
+    }
+  ],
+  "/images/myphoto.png": [
+    {
+      "src": "/images/myphoto-260.webp",
+      "width": 260
+    },
+    {
+      "src": "/images/myphoto-400.webp",
+      "width": 400
+    }
+  ]
+}

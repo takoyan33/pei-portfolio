@@ -8,3 +8,8 @@ dist/
 !.dev.vars.example
 coverage/
 .DS_Store
+
+# WebP派生はビルド時に生成する（scripts/optimize-images.ts）。コミットしない。
+public/images/myphoto-*.webp
+public/images/portfolio/*-640.webp
+public/images/portfolio/*-1280.webp

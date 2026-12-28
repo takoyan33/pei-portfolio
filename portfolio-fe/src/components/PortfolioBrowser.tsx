@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Portfolio } from "../lib/content";
 import { dateLabel, safeUrl } from "../lib/content";
 import { workUrl } from "../lib/work-seo";
+import OptimizedImage from "./OptimizedImage";
 
 // カード単位で送る横スライダー。端ではaria-disabledで操作だけ止め（disabledにすると
 // フォーカスが外れるため）、ユーザーのスクロール操作で
@@ -218,12 +219,13 @@ export default function PortfolioBrowser({
               <div className="portfolio-image">
                 <span aria-hidden="true">{item.title}</span>
                 {item.thumbnail && safeUrl(item.thumbnail.src) && (
-                  <img
+                  <OptimizedImage
                     src={safeUrl(item.thumbnail.src)}
                     alt={item.thumbnail.alt}
                     width={item.thumbnail.width}
                     height={item.thumbnail.height}
                     loading="lazy"
+                    sizes="(max-width: 767px) 520px, 370px"
                     onError={(e) => {
                       e.currentTarget.hidden = true;
                     }}

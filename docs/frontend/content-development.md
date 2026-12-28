@@ -40,16 +40,32 @@ MSW更新時は `pnpm exec msw init public --save` でWorkerスクリプトも�
 
 ## Zennの実記事を同期する
 
-本人のユーザー名を確認して実行します。現時点では未設定のため通常モードのブログは準備中表示です。
+同期は手動です。記事を公開したら次を実行し、`src/data/zenn.json` の変更をコミット・マージします（マージでFEが再デプロイされ反映されます）。
 
 ```sh
-ZENN_USERNAME=本人のユーザー名 ./pnpm-local --dir portfolio-fe sync:zenn
+ZENN_USERNAME=643866 ./pnpm-local --dir portfolio-fe sync:zenn -- --strict
 ./pnpm-local --dir portfolio-fe build
 ```
 
-[Zenn公式のRSS仕様](https://zenn.dev/zenn/articles/zenn-feed-rss)に基づき、ユーザー別RSSの `?all=1` を取得します。本人の `/articles/` URLのみ採用し、本・スクラップは含めません。公開日順・URL重複排除後に `src/data/zenn.json` へ保存します。本文やいいね数は取り込みません。
+[Zenn公式のRSS仕様](https://zenn.dev/zenn/articles/zenn-feed-rss)に基づき、ユーザー別RSSの `?all=1` を取得します。本人の `/articles/` URLのみ採用し、本・スクラップは含めません。公開日順・URL重複排除後に `src/data/zenn.json` へ保存します。絵文字・いいね数は記事APIで補完します。
 
-同じアカウントの前回成功データがあれば、通信失敗時はそれを維持し警告します。初回失敗は異常終了。記事の更新は同期後の再ビルド・デプロイで反映され、自動定期同期は未導入です。
+同じアカウントの前回成功データがあれば、通信失敗時はそれを維持し警告します（初回失敗は異常終了）。`--strict`（または `ZENN_SYNC_STRICT=1`）を付けると失敗を隠さず異常終了するため、同期手順ではこちらを使います。
+
+鮮度はCIで確認します。最終同期（`syncedAt`）から14日超で警告アノテーション、45日超・日時不正でCI失敗になります（`pnpm --dir portfolio-fe check:zenn`、判定は `scripts/zenn-freshness.mjs`）。警告が出たら上記同期を実行してください。
+
+定期同期は未導入です。導入する場合は、週1回 `schedule` で `sync:zenn -- --strict` を実行し、差分があれば `zenn.json` をコミット（`contents: write` が必要）するか、同期済みデータで再デプロイするワークフローを別途追加してください。ワークフローファイルの追加にはGitHub Appの権限確認が必要です。
+
+## 画像の最適化（WebP派生）
+
+制作実績画像（`public/images/portfolio/*.png`）とプロフィール画像は、元PNGを残したまま640/1280px幅（プロフィールは260/400px）のWebP派生を生成し、`<picture>` のsrcsetで表示幅に応じて配信します。対応表は `src/data/image-variants.json` で、対応表にない画像は元画像のまま表示されます。拡大ダイアログとOGP画像は元のPNGを使います。
+
+WebP派生はリポジトリへコミットせず、`scripts/optimize-images.ts` のViteプラグインがdev/build時（`void deploy` のビルド含む）に生成します。生成済みで元PNGより新しい派生は再生成しないため、ローカル再ビルドではほぼ時間は増えません（CIなど生成物がない環境では数秒〜十数秒増えます）。SVGに埋め込まれたラスタ画像（`new-portfolio.svg` / `pei-architecture.svg`）も、元ファイルは書き換えず、ビルド成果物とdev配信で1600px幅WebPへ差し替えた版を使います（変換済みは再圧縮しません）。
+
+新しいPNGを追加・差し替えたら次を実行し、更新された対応表（`src/data/image-variants.json`）だけをコミットしてください。生成されたWebPは `.gitignore` 済みです。
+
+```sh
+./pnpm-local --dir portfolio-fe optimize:images
+```
 
 ## 実APIで確認する
 

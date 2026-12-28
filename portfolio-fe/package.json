@@ -16,6 +16,8 @@
     "deploy": "void deploy --platform cloudflare",
     "dev:mock": "VITE_ENABLE_MSW=true vite --host 127.0.0.1 --port 5173 --strictPort",
     "sync:zenn": "node scripts/sync-zenn.mjs",
+    "check:zenn": "node scripts/zenn-freshness.mjs",
+    "optimize:images": "node scripts/optimize-images.ts",
     "storybook": "storybook dev -p 6006 --no-open",
     "build:storybook": "storybook build"
   },
@@ -43,6 +45,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "fast-xml-parser": "^5.12.1",
     "msw": "^2.14.6",
+    "sharp": "0.35.5",
     "storybook": "^11.0.2",
     "tailwindcss": "latest",
     "typescript": "npm:@typescript/typescript6@^6.0.2",

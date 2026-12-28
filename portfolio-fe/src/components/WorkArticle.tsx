@@ -3,6 +3,7 @@
 import Markdown from "react-markdown";
 import type { PortfolioDetail } from "../lib/content";
 import { dateLabel, normalizeWorkBody, safeUrl } from "../lib/content";
+import OptimizedImage from "./OptimizedImage";
 
 // 安全でないURLの画像は出さない。クリックの横取りはWorkImageViewer側で行う。
 function ExpandableImage({ src, alt }: { src?: string; alt?: string }) {
@@ -14,7 +15,12 @@ function ExpandableImage({ src, alt }: { src?: string; alt?: string }) {
       href={url}
       aria-label={`${alt || "画像"}を拡大`}
     >
-      <img src={url} alt={alt ?? ""} loading="lazy" />
+      <OptimizedImage
+        src={url}
+        alt={alt ?? ""}
+        loading="lazy"
+        sizes="(max-width: 1200px) calc(100vw - 64px), 1096px"
+      />
     </a>
   );
 }

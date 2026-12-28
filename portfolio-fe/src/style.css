@@ -83,6 +83,10 @@ textarea:focus-visible {
 a:hover {
   color: var(--accent-text);
 }
+/* WebP用<picture>はレイアウトに影響させず、中の<img>のスタイルをそのまま使う */
+.optimized-picture {
+  display: contents;
+}
 .shell {
   max-width: var(--layout-max-width);
   margin-inline: auto;
