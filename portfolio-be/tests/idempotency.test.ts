@@ -78,6 +78,16 @@ describe("contact idempotency with migrated SQLite", () => {
         ?.submission_id,
     ).toBeNull();
   });
+  it("returns the submission ID as the receipt ID, including on retries", async () => {
+    const first = await send();
+    expect(await first.json()).toMatchObject({
+      receiptId: input.submissionId,
+    });
+    const retry = await send();
+    expect(await retry.json()).toMatchObject({
+      receiptId: input.submissionId,
+    });
+  });
   it("rejects different contents without overwriting or leaking stored personal data", async () => {
     await send();
     const response = await send({ ...input, email: "other@example.com" });

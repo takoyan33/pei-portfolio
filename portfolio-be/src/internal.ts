@@ -52,7 +52,11 @@ internalApp.post("/internal/contact", async (c) => {
         },
         409,
       );
-    return c.json({ message: "お問い合わせを受け付けました。" }, 201);
+    // 受付番号は冪等キー（submissionId）をそのまま返す。再送でも同じ番号になる。
+    return c.json(
+      { message: "お問い合わせを受け付けました。", receiptId: submissionId },
+      201,
+    );
   } catch {
     return c.json(
       {

@@ -166,6 +166,37 @@
   padding: 16px;
   border: 1px dashed var(--line);
 }
+/* 文字数カウンタは入力欄の右下に小さく表示する */
+.char-count {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
+}
+.char-count + .error {
+  margin-top: 0;
+}
+/* 入力エラー要約。各項目から該当欄へ移動できる */
+.error-summary {
+  border: 1px solid #a33329;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+}
+.error-summary p {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.error-summary ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.error-summary a {
+  text-decoration: underline;
+}
+.contact-receipt code {
+  overflow-wrap: anywhere;
+}
 @media (max-width: 600px) {
   .form-actions .button {
     width: 100%;

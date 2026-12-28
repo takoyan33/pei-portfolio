@@ -72,12 +72,27 @@ describe("confirmation and safe mock submission", () => {
         return HttpResponse.json({ message: "モック" }, { status: 201 });
       }),
     );
-    await sendContact({ ...valid, turnstileToken: "mock-token" });
+    await expect(
+      sendContact({ ...valid, turnstileToken: "mock-token" }),
+    ).resolves.toEqual({ receiptId: valid.submissionId });
     expect(received).toEqual({
       ...valid,
       name: "テスト",
       turnstileToken: "mock-token",
     });
+  });
+  it("returns the receipt ID from the API response", async () => {
+    server.use(
+      http.post("*/__mock/contact", () =>
+        HttpResponse.json(
+          { message: "受付済み", receiptId: valid.submissionId },
+          { status: 201 },
+        ),
+      ),
+    );
+    await expect(
+      sendContact({ ...valid, turnstileToken: "token" }),
+    ).resolves.toEqual({ receiptId: valid.submissionId });
   });
   it("preserves service error wording", async () => {
     server.use(
