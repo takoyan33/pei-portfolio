@@ -96,7 +96,9 @@ describe("portfolio read API", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe(
       env.FE_ORIGIN,
     );
-    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("cache-control")).toBe(
+      "public, max-age=60, stale-while-revalidate=300",
+    );
     expect(
       (await app.request("/api/portfolios", { method: "POST" }, env)).status,
     ).toBe(404);

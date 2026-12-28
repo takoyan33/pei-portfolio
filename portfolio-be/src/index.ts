@@ -144,6 +144,37 @@ app.post(
     }
   },
 );
+// 公開GETの成功応答だけ短時間キャッシュを許可する。公開データは
+// migration・管理操作でしか変わらないため、ブラウザ再訪時のD1実行を
+// 減らす代わりに、更新の反映が最大で max-age（60秒）＋
+// stale-while-revalidate の裏側再検証まで遅れることを許容する。
+// エラー応答・問い合わせPOST・管理系・healthは従来どおり no-store。
+// 内部Worker側は一律 no-store のままで、公開境界であるここでだけ緩める。
+export const PUBLIC_CACHE_CONTROL =
+  "public, max-age=60, stale-while-revalidate=300";
+
+async function forwardPublicGet(c: Context<{ Bindings: Bindings }>) {
+  try {
+    const url = new URL(c.req.url);
+    const response = await c.env.INTERNAL.fetch(
+      `https://internal${url.pathname}${url.search}`,
+      { signal: AbortSignal.timeout(5000) },
+    );
+    // c.header で上書きしないと、全体ミドルウェアと内部Workerの
+    // no-store が転送応答へ上書き適用されてしまう。
+    c.header(
+      "Cache-Control",
+      response.status === 200 ? PUBLIC_CACHE_CONTROL : "no-store",
+    );
+    return response;
+  } catch {
+    return c.json(
+      { error: { code: "UNAVAILABLE", message: "情報を取得できません。" } },
+      503,
+    );
+  }
+}
+
 // 公開GETは許可したパスだけを明示的に転送する（任意パスのプロキシにしない）。
 for (const path of [
   "/api/portfolios",
@@ -152,22 +183,7 @@ for (const path of [
   "/api/job",
   "/api/licenses",
 ]) {
-  app.get(path, async (c) => {
-    try {
-      const url = new URL(c.req.url);
-      return await c.env.INTERNAL.fetch(
-        `https://internal${url.pathname}${url.search}`,
-        {
-          signal: AbortSignal.timeout(5000),
-        },
-      );
-    } catch {
-      return c.json(
-        { error: { code: "UNAVAILABLE", message: "情報を取得できません。" } },
-        503,
-      );
-    }
-  });
+  app.get(path, forwardPublicGet);
 }
 for (const resource of [
   "portfolios",
@@ -182,20 +198,7 @@ for (const resource of [
   "other_skills",
 ]) {
   for (const path of [`/api/v1/${resource}`, `/api/v1/${resource}/:id`]) {
-    app.get(path, async (c) => {
-      try {
-        const url = new URL(c.req.url);
-        return await c.env.INTERNAL.fetch(
-          `https://internal${url.pathname}${url.search}`,
-          { signal: AbortSignal.timeout(5000) },
-        );
-      } catch {
-        return c.json(
-          { error: { code: "UNAVAILABLE", message: "情報を取得できません。" } },
-          503,
-        );
-      }
-    });
+    app.get(path, forwardPublicGet);
   }
 }
 

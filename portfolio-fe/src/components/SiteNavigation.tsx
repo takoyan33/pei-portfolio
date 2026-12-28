@@ -58,7 +58,7 @@ export default function SiteNavigation() {
         <a href="/portfolio/" onClick={() => setMenuOpen(false)}>
           制作実績
         </a>
-        <a href="/blog" onClick={() => setMenuOpen(false)}>
+        <a href="/blog/" onClick={() => setMenuOpen(false)}>
           記事
         </a>
         <a

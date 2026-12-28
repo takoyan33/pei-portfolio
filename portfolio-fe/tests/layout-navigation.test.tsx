@@ -12,7 +12,7 @@ describe("共通ヘッダーのSPメニュー", () => {
     expect(html).toContain('id="navigation"');
     expect(html).toContain('href="/about/"');
     expect(html).toContain('href="/portfolio/"');
-    expect(html).toContain('href="/blog"');
+    expect(html).toContain('href="/blog/"');
     expect(html).toContain('href="/contact/"');
   });
 });

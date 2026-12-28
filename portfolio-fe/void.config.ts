@@ -1,9 +1,80 @@
 import { defineConfig } from "void/config";
+
+// CSPは実測した外部読み込みだけを許可する。
+// - script/frame: Turnstile（challenges.cloudflare.com）のapi.jsとiframe
+// - connect: 公開API（本番オリジンとローカル開発用8787）と同一オリジン（MSW含む）
+// - style: ShikiのインラインstyleとTurnstileウィジェットの寸法指定があるため
+//   'unsafe-inline' が必要。script側は許可しない。
+// - scriptのsha256は @void/md がMarkdownページへ出すコードコピー用
+//   インラインscript（/projects/portfolio/）のハッシュ。Void更新で
+//   インラインscriptが変わったらこの値も更新すること（変わっても
+//   影響はそのページのコピーボタンだけ）。
+// 画像は同一オリジン（/images/...）だけを読み込んでいるため img-src は
+// 'self' と data: に絞る。本文Markdownへ外部画像URLを書いても表示されない。
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' https://challenges.cloudflare.com 'sha256-qazhpgdiAJTpwjlS07R+BIZrB4KXY9662nLxyvrHK3Y='",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://api-pei-portflolio.harrier2070.workers.dev http://localhost:8787 http://127.0.0.1:8787",
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+// HTMLは毎回再検証させる（新しいハッシュ付きアセットへの参照を
+// 古いHTMLが掴み続けないため）。ハッシュ付きJS/CSSは不変、
+// ハッシュなし画像は1週間＋裏側再検証で再検証リクエストを減らす。
+// 画像は同名で差し替える運用のため、差し替えの反映は最大で
+// max-age（1週間）遅れることがある点に注意する。
+const htmlCacheControl = "Cache-Control: public, max-age=0, must-revalidate";
+const immutableCacheControl =
+  "Cache-Control: public, max-age=31536000, immutable";
+const imageCacheControl =
+  "Cache-Control: public, max-age=604800, stale-while-revalidate=86400";
+
 export default defineConfig({
   output: "static",
   cloudflare: {
     name: "pei-portflolio",
     account_id: "51fd0c04bc62e5d662c0cf553982ca55",
+  },
+  routing: {
+    // httpで来たリクエストを308でhttpsへ寄せる（localhostは除く）。
+    // 静的アセットもWorker経由になるため全パスに効く。
+    alwaysUseHttps: true,
+    // 正規URLは末尾スラッシュ付き（内部リンク・canonical・仕様書が
+    // すべてスラッシュ付きのため、配信側をそちらへ合わせる）。
+    // スラッシュなしURLはスラッシュ付きへリダイレクトされる。
+    trailingSlash: true,
+    // _headersファイルではなくrouting.headersを使う。Voidはこの規則を
+    // Workerへ組み込み、静的アセット含め全応答へ適用する
+    // （代わりに全リクエストがWorkerを通る）。
+    // 同名ヘッダーは後にマッチした規則が勝つため、全体規則を先に置く。
+    headers: {
+      "/*": [
+        `Content-Security-Policy: ${contentSecurityPolicy}`,
+        "X-Content-Type-Options: nosniff",
+        "Referrer-Policy: strict-origin-when-cross-origin",
+        "X-Frame-Options: DENY",
+        "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+        "Cross-Origin-Opener-Policy: same-origin",
+        "Cross-Origin-Resource-Policy: same-origin",
+        "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
+        htmlCacheControl,
+      ],
+      "/assets/*.js": [immutableCacheControl],
+      "/assets/*.css": [immutableCacheControl],
+      "/images/*": [imageCacheControl],
+      "/favicon.svg": [imageCacheControl],
+      // MSWのService Workerは更新を拾えるよう毎回再検証させる。
+      "/mockServiceWorker.js": ["Cache-Control: no-cache"],
+    },
   },
   head: {
     title: "Pei — ポートフォリオ",
