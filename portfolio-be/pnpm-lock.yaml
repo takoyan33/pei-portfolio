@@ -6,7 +6,7 @@ settings:
 
 overrides:
   ws: 8.23.0
-  hono: 4.13.28
+  hono: ^5.0.6
 
 importers:
 
@@ -14,13 +14,13 @@ importers:
     dependencies:
       '@hono/standard-validator':
         specifier: latest
-        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.28)
+        version: 0.4.1(@standard-schema/spec@1.1.0)(hono@5.0.6)
       drizzle-orm:
         specifier: latest
         version: 0.45.4(@cloudflare/workers-types@5.20261125.1)
       hono:
-        specifier: 4.13.28
-        version: 4.13.28
+        specifier: ^5.0.6
+        version: 5.0.6
       valibot:
         specifier: latest
         version: 1.5.0(typescript@7.0.2)
@@ -197,7 +197,7 @@ packages:
     resolution: {integrity: sha512-Q0+1dgMKAXEvsmJ5FNoamwnfrf/I5JNnKn7WzfynH8nJlNe1lNOW1+vlKpEQZbrBLEgmxIeys6HjRotDvZzq+A==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
-      hono: 4.13.28
+      hono: ^5.0.6
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -802,9 +802,9 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  hono@4.13.28:
-    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
+    engines: {node: '>=22.12.0'}
 
   kleur@4.1.5:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
@@ -1236,10 +1236,10 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@hono/standard-validator@0.4.1(@standard-schema/spec@1.1.0)(hono@4.13.28)':
+  '@hono/standard-validator@0.4.1(@standard-schema/spec@1.1.0)(hono@5.0.6)':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      hono: 4.13.28
+      hono: 5.0.6
 
   '@img/colour@1.1.0': {}
 
@@ -1575,7 +1575,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  hono@4.13.28: {}
+  hono@5.0.6: {}
 
   kleur@4.1.5: {}
 
