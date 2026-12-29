@@ -2,7 +2,10 @@
 // SHA-256ハッシュのみをDBに保存し、平文・個人情報を残さない。
 // 管理API自体の有効化はGateway側（ADMIN_API_ENABLED）で制御する。
 const encoder = new TextEncoder();
-const pbkdf2Iterations = 310_000;
+// 新規ハッシュは600,000回（OWASP推奨）。旧310,000回のハッシュも
+// ログイン検証では受け付け、成功時に600,000回で再ハッシュして移行する。
+const pbkdf2Iterations = 600_000;
+const legacyPbkdf2Iterations = 310_000;
 const sessionSeconds = 60 * 60;
 const attemptWindowSeconds = 15 * 60;
 const maxAttempts = 5;
@@ -69,7 +72,8 @@ async function verifyPassword(password: string, encoded: string) {
   );
   if (!match) return false;
   const iterations = Number(match[1]);
-  if (iterations < pbkdf2Iterations || iterations > 1_000_000) return false;
+  if (iterations < legacyPbkdf2Iterations || iterations > 1_000_000)
+    return false;
   const salt = Uint8Array.from(match[2].match(/../g) ?? [], (byte) =>
     Number.parseInt(byte, 16),
   );
@@ -78,6 +82,11 @@ async function verifyPassword(password: string, encoded: string) {
   for (let index = 0; index < actual.length; index++)
     difference |= actual.charCodeAt(index) ^ match[3].charCodeAt(index);
   return difference === 0;
+}
+
+function storedIterations(encoded: string) {
+  const match = /^pbkdf2_sha256\$(\d+)\$/.exec(encoded);
+  return match ? Number(match[1]) : 0;
 }
 
 type LoginRow = {
@@ -142,6 +151,18 @@ export async function loginAdmin(
     if (user?.disabled !== 0 || !valid)
       throw new AuthError("INVALID_CREDENTIALS");
 
+    // 旧反復回数のハッシュはログイン成功時に現行の回数で再ハッシュする。
+    // 失敗してもログイン自体は止めず、次回ログインで再試行する。
+    if (storedIterations(user.password_hash) < pbkdf2Iterations) {
+      try {
+        await db
+          .prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")
+          .bind(await createPasswordHash(password), user.id)
+          .run();
+      } catch {
+        // 再ハッシュ失敗は次回ログイン時に再試行する。
+      }
+    }
     const token = btoa(
       String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
     )
@@ -189,6 +210,37 @@ export async function validateAdmin(
       .bind(await digest(match[1]), Math.floor(Date.now() / 1000))
       .all<AdminUser>();
     return result.results[0] ?? null;
+  } catch {
+    throw new AuthError("UNAVAILABLE");
+  }
+}
+
+// ログアウトはセッション行を削除してトークンを即時失効させる。
+// 無効・期限切れ・無効化済みユーザーのトークンはnullを返す。
+export async function logoutAdmin(
+  db: D1Database,
+  authorization: string | undefined,
+): Promise<AdminUser | null> {
+  const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization ?? "");
+  if (!match) return null;
+  try {
+    const tokenHash = await digest(match[1]);
+    const result = await db
+      .prepare(
+        `SELECT u.id, u.email FROM admin_sessions AS s
+         JOIN admin_users AS u ON u.id = s.user_id
+         WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0
+         LIMIT 1`,
+      )
+      .bind(tokenHash, Math.floor(Date.now() / 1000))
+      .all<AdminUser>();
+    const user = result.results[0];
+    if (!user) return null;
+    await db
+      .prepare("DELETE FROM admin_sessions WHERE token_hash = ?")
+      .bind(tokenHash)
+      .run();
+    return user;
   } catch {
     throw new AuthError("UNAVAILABLE");
   }

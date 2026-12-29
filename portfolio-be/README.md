@@ -69,12 +69,12 @@ pnpm dev
 
 ### 環境設定
 
-| 設定                 | ローカル                   | 本番                                      |
-| -------------------- | -------------------------- | ----------------------------------------- |
-| DB Binding           | ローカルD1                 | portfolio-contacts                        |
-| FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン                            |
-| ADMIN_API_ENABLED    | `true`                     | `false`。本番D1適用・管理者登録後に有効化 |
-| TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret                         |
+| 設定                 | ローカル                   | 本番                                              |
+| -------------------- | -------------------------- | ------------------------------------------------- |
+| DB Binding           | ローカルD1                 | portfolio-contacts                                |
+| FE_ORIGIN            | `http://localhost:5173`    | 本番FEオリジン                                    |
+| ADMIN_API_ENABLED    | `true`                     | `true`。緊急時は `false` へ戻して再デプロイで停止 |
+| TURNSTILE_SECRET_KEY | `.dev.vars` の公式テスト値 | Cloudflare Secret                                 |
 
 [vite.config.ts](vite.config.ts) の内部Workerはserve時にローカルDB ID、build時に本番DB IDを選択します。公開Gatewayの設定は [cloudflare.config.ts](cloudflare.config.ts) です。`D1_DATABASE_ID` をシェルで設定している場合は優先されるため、意図しない値が残っていないことを確認してください。
 
@@ -82,7 +82,7 @@ pnpm dev
 
 制作実績・経歴・職歴・資格・プロフィール・スキルの公開GET v1、管理GET・POST・PATCH、管理者ログイン・トークン検証を追加しました。[API v1設計書](../docs/backend/api-v1-design.md)、[ER図と認証設計](../docs/backend/auth-admin-erd.md)、[OpenAPI定義](../docs/backend/openapi-v1.json) を参照してください。以下は既存の基本APIです。
 
-管理用の一覧・詳細・作成・部分更新は9リソース分を用意し、非公開WorkerがBearerトークンと管理者の有効状態を確認してからD1を操作します。認証用D1テーブルは`0008_admin_auth.sql`で追加済みです。`ADMIN_API_ENABLED`は開発時に`true`、本番では`false`です。本番D1への0008適用後も、管理者は未登録で管理APIと認証情報の日次整理は無効のままです。
+管理用の一覧・詳細・作成・部分更新は9リソース分を用意し、非公開WorkerがBearerトークンと管理者の有効状態を確認してからD1を操作します。認証用D1テーブルは`0008_admin_auth.sql`、監査ログは`0024_admin_audit_logs.sql`で追加します。`ADMIN_API_ENABLED`は開発・本番とも`true`です。ログイン成功・失敗、ログアウト、作成・更新は、個人情報を含めない監査ログ（イベント種別・リソース・ID・ステータス）へベストエフォートで記録します。パスワードはPBKDF2-SHA-256 600,000回で保存し、旧310,000回のハッシュはログイン成功時に再ハッシュして移行します。
 
 ### 管理者のローカル初期登録
 
@@ -93,7 +93,16 @@ pnpm exec cf d1 migrations apply 1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001 --dir ./mi
 pnpm admin:create:local admin@example.com
 ```
 
-管理者を登録しない状態ではログインは401です。ログインは`POST /api/v1/auth/login`に`{"email":"...","password":"..."}`を送り、`token`と`expiresAt`を受け取ります。以後は`Authorization: Bearer <token>`で`GET /api/v1/auth/validate`と`/api/v1/admin/{resource}`を呼びます。トークンは1時間有効で、管理者を無効化すると即時に拒否されます。管理者パスワードやトークンをGit・ログへ記録しないでください。本番D1への初期登録とデプロイは別作業です。
+管理者を登録しない状態ではログインは401です。ログインは`POST /api/v1/auth/login`に`{"email":"...","password":"..."}`を送り、`token`と`expiresAt`を受け取ります。以後は`Authorization: Bearer <token>`で`GET /api/v1/auth/validate`と`/api/v1/admin/{resource}`を呼びます。`POST /api/v1/auth/logout`でセッションを即時失効できます。トークンは1時間有効で、管理者を無効化すると即時に拒否されます。管理者パスワードやトークンをGit・ログへ記録しないでください。
+
+### 管理者の本番初期登録
+
+先に本番D1へmigrationを適用します（監査ログ用 `0024` を含む）。その後、対話端末で次を実行します。誤実行防止のため確認文字列 `production` の入力とパスワードの2回入力（画面非表示）が必須で、パスワードは引数・環境変数・パイプでは受け取りません。`--local` を付けないため本番D1（`46929903-d2a9-46a1-bc97-314e00bc9db9`）が対象です。同じメールアドレスが既に登録されている場合はUNIQUE制約で失敗し、上書きはしません。
+
+```sh
+pnpm exec cf d1 migrations apply 46929903-d2a9-46a1-bc97-314e00bc9db9 --dir ./migrations
+pnpm admin:create:production admin@example.com
+```
 
 | メソッド・パス    | 成功時                                                |
 | ----------------- | ----------------------------------------------------- |
