@@ -29,10 +29,10 @@ export default function ProfileIntro({
               <p className="muted">
                 {[
                   profile.hobbies.length > 0
-                    ? `趣味: ${profile.hobbies.join("、")}`
+                    ? `趣味： ${profile.hobbies.join("、")}`
                     : "",
                   profile.favoriteFoods.length > 0
-                    ? `好きな食べ物: ${profile.favoriteFoods.join("、")}`
+                    ? `好きな食べ物： ${profile.favoriteFoods.join("、")}`
                     : "",
                 ]
                   .filter(Boolean)

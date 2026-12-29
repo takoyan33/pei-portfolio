@@ -48,7 +48,7 @@ internalApp.post("/internal/contact", async (c) => {
       return c.json(
         {
           error:
-            "同じ受付IDで内容が変更されています。入力内容を確認してください。",
+            "同じ受付番号で内容が変更されています。入力内容を確認してください。",
         },
         409,
       );

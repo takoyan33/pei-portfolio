@@ -1,5 +1,5 @@
 // 公開プロフィールの取得。画面遷移ごとの再取得を避けるため、
-// sessionStorageに60秒だけキャッシュする（MSW時はシナリオ切替を邪魔しないよう使わない）。
+// sessionStorageに60秒だけキャッシュする（MSW時はシナリオ切り替えを邪魔しないよう使わない）。
 import * as v from "valibot";
 import { getJson, mockEnabled } from "./content-api";
 

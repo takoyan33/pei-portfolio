@@ -21,7 +21,7 @@ portfolio-be/
 │   └── services/
 │       ├── admin-auth.ts         # 管理者ログイン・セッション検証・期限切れ整理
 │       └── content-admin.ts      # 管理APIのコンテンツCRUD（検証とD1操作）
-├── migrations/                   # D1マイグレーション（0001〜0021。スキーマ＋初期データ投入）
+├── migrations/                   # D1マイグレーション（0001〜0023。スキーマ＋初期データ投入）
 ├── content/
 │   └── portfolio.json            # 制作実績の登録入力例（portfolio-sql.mjs の入力）
 ├── samples/

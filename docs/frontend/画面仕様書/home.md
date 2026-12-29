@@ -121,7 +121,7 @@
 | セクション見出し | `Contact`（`main__title-white`、`data-ja="お問い合わせ"`） |
 | 背景 | 青背景（`.contact` セクション、`#4284ff` 系） |
 | 表示要素 | CONTACT ボックス（`h3.contact__box-title`）、説明文「お問い合わせ」、CTA ボタン |
-| CTA | `LinkButton`「お問い合せフォームへ」→ `/contact`。GTM: `home_contact` / `click_more_contact` |
+| CTA | `LinkButton`「お問い合わせフォームへ」→ `/contact`。GTM: `home_contact` / `click_more_contact` |
 | SP レイアウト | セクション全幅。ボックスは `.max_width` 内に中央配置 |
 | 演出 | `ScrollComponent` によりスクロール時フェードイン |
 
