@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { pbkdf2Sync, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -32,6 +33,7 @@ beforeEach(() => {
     "0003_profile.sql",
     "0007_content_read.sql",
     "0008_admin_auth.sql",
+    "0024_admin_audit_logs.sql",
   ])
     sqlite.exec(
       readFileSync(new URL(`../migrations/${name}`, import.meta.url), "utf8"),
@@ -236,9 +238,13 @@ describe("管理者認証と管理API", () => {
     );
   });
 
-  it("本番で無効設定なら認証・管理ルートを公開しない", async () => {
+  it("無効設定なら認証・管理ルートを公開しない", async () => {
     env.ADMIN_API_ENABLED = "false";
     expect((await login()).status).toBe(503);
+    expect(
+      (await app.request("/api/v1/auth/logout", { method: "POST" }, env))
+        .status,
+    ).toBe(503);
     expect((await adminRequest("profiles", "")).status).toBe(503);
   });
   it("ローカル初期登録用SQLのハッシュでログインできる", async () => {
@@ -412,5 +418,166 @@ describe("管理者認証と管理API", () => {
       attempts: 1,
     });
     expect((await adminRequest("profiles", authorization)).status).toBe(401);
+  });
+
+  it("新規ハッシュはPBKDF2 600,000回で生成される", () => {
+    expect(passwordHash).toMatch(/^pbkdf2_sha256\$600000\$/);
+  });
+
+  it("旧310,000回ハッシュでもログインでき、成功時に600,000回へ再ハッシュされる", async () => {
+    const salt = randomBytes(16);
+    const legacy = `pbkdf2_sha256$310000$${salt.toString("hex")}$${pbkdf2Sync(password, salt, 310_000, 32, "sha256").toString("hex")}`;
+    sqlite
+      .prepare("UPDATE admin_users SET password_hash = ? WHERE id = 'admin-1'")
+      .run(legacy);
+    expect((await login()).status).toBe(200);
+    const stored = sqlite
+      .prepare("SELECT password_hash FROM admin_users WHERE id = 'admin-1'")
+      .get() as { password_hash: string };
+    expect(stored.password_hash).toMatch(/^pbkdf2_sha256\$600000\$/);
+    expect(stored.password_hash).not.toBe(legacy);
+    // 再ハッシュ後も同じパスワードでログインできる
+    expect((await login()).status).toBe(200);
+  });
+
+  it("ログアウトするとトークンが即時失効する", async () => {
+    const authorization = await bearer();
+    const logout = await app.request(
+      "/api/v1/auth/logout",
+      {
+        method: "POST",
+        headers: {
+          Authorization: authorization,
+          Origin: "https://portfolio.example",
+        },
+      },
+      env,
+    );
+    expect(logout.status).toBe(200);
+    expect(await logout.json()).toEqual({ ok: true });
+    expect(
+      (
+        await app.request(
+          "/api/v1/auth/validate",
+          { headers: { Authorization: authorization } },
+          env,
+        )
+      ).status,
+    ).toBe(401);
+    expect((await adminRequest("profiles", authorization)).status).toBe(401);
+    // 失効済みトークンでの再ログアウトと未認証ログアウトは401
+    expect(
+      (
+        await app.request(
+          "/api/v1/auth/logout",
+          {
+            method: "POST",
+            headers: {
+              Authorization: authorization,
+              Origin: "https://portfolio.example",
+            },
+          },
+          env,
+        )
+      ).status,
+    ).toBe(401);
+    expect(
+      (await app.request("/api/v1/auth/logout", { method: "POST" }, env))
+        .status,
+    ).toBe(401);
+  });
+
+  it("ログイン成功・失敗、ログアウト、作成・更新を監査ログへ記録する", async () => {
+    expect((await login("admin@example.com", "不正なパスワード")).status).toBe(
+      401,
+    );
+    const authorization = await bearer();
+    expect(
+      (await adminRequest("profiles", authorization, "POST", examples[4][1]))
+        .status,
+    ).toBe(201);
+    expect(
+      (
+        await adminRequest("profiles/pr1", authorization, "PATCH", {
+          content: "更新した紹介",
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await app.request(
+          "/api/v1/auth/logout",
+          {
+            method: "POST",
+            headers: {
+              Authorization: authorization,
+              Origin: "https://portfolio.example",
+            },
+          },
+          env,
+        )
+      ).status,
+    ).toBe(200);
+    const rows = sqlite
+      .prepare(
+        "SELECT event_type, resource, resource_id, status FROM admin_audit_logs ORDER BY id",
+      )
+      .all();
+    expect(rows).toEqual([
+      {
+        event_type: "login_failure",
+        resource: "auth",
+        resource_id: null,
+        status: 401,
+      },
+      {
+        event_type: "login_success",
+        resource: "auth",
+        resource_id: null,
+        status: 200,
+      },
+      {
+        event_type: "content_create",
+        resource: "profiles",
+        resource_id: "pr1",
+        status: 201,
+      },
+      {
+        event_type: "content_update",
+        resource: "profiles",
+        resource_id: "pr1",
+        status: 200,
+      },
+      {
+        event_type: "logout",
+        resource: "auth",
+        resource_id: null,
+        status: 200,
+      },
+    ]);
+  });
+
+  it("監査ログテーブルが無くてもログインと作成は止まらない", async () => {
+    sqlite.exec("DROP TABLE admin_audit_logs");
+    const authorization = await bearer();
+    expect(
+      (await adminRequest("profiles", authorization, "POST", examples[4][1]))
+        .status,
+    ).toBe(201);
+    expect(
+      (
+        await app.request(
+          "/api/v1/auth/logout",
+          {
+            method: "POST",
+            headers: {
+              Authorization: authorization,
+              Origin: "https://portfolio.example",
+            },
+          },
+          env,
+        )
+      ).status,
+    ).toBe(200);
   });
 });

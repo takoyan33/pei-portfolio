@@ -202,7 +202,8 @@ for (const resource of [
   }
 }
 
-// 管理APIは既定で無効。ADMIN_API_ENABLEDが"true"のときだけ内部へ転送する。
+// 管理APIはADMIN_API_ENABLEDが"true"のときだけ内部へ転送する。
+// 本番設定でも"true"とし、緊急時は"false"へ戻して再デプロイすれば止められる。
 // 転送ヘッダーは必要最小限に絞り、ログイン時のみ試行制限用のIPを渡す。
 async function forwardAdminRequest(c: Context<{ Bindings: Bindings }>) {
   if (c.env.ADMIN_API_ENABLED !== "true")
@@ -281,6 +282,7 @@ app.use(
   }),
 );
 app.post("/api/v1/auth/login", forwardAdminRequest);
+app.post("/api/v1/auth/logout", forwardAdminRequest);
 app.get("/api/v1/auth/validate", forwardAdminRequest);
 for (const resource of [
   "portfolios",

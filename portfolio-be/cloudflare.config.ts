@@ -16,9 +16,8 @@ export default defineConfig(({ mode }) => ({
     env: {
       INTERNAL: bindings.worker({ worker: "pei-portfolio-internal" }),
       CONTACT_ENABLED: bindings.text("true"),
-      ADMIN_API_ENABLED: bindings.text(
-        mode === "development" ? "true" : "false",
-      ),
+      // 管理APIは本番でも有効。止める場合は"false"へ変更して再デプロイする。
+      ADMIN_API_ENABLED: bindings.text("true"),
       FE_ORIGIN: bindings.text(
         mode === "development"
           ? "http://localhost:5173"

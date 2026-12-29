@@ -37,11 +37,11 @@
 | About | 紹介文、経歴・職歴・資格の表示 |
 | Contact | 入力確認、Turnstile認証、D1保存、同じ内容の再送時の重複保存防止 |
 
-2026-12-08にFE・BEとD1の公開GET構成を本番反映しました。[反映と読取確認の記録](docs/operations/deployment-2026-12-08.md)を参照してください。公開スキルは4分類（Frontend 8・Backend 6・Infra 4・Other 9）で27件です。2026-12-27にNeon側（nextjs-portfolio、2026-12-25更新）の現行値を正として合わせ直し、migration `0021_sync_skills_from_neon.sql` の本番D1適用で反映します。スキルカードでは経験年数を閉じた状態でも名前・評価の下に表示し、開閉で説明文を表示します。管理APIは本番設定で無効です。各画面はMSWでも確認できます。スキルの更新手順は[コンテンツ開発手順](docs/frontend/content-development.md#スキルの登録更新)を参照してください。
+2026-12-08にFE・BEとD1の公開GET構成を本番反映しました。[反映と読取確認の記録](docs/operations/deployment-2026-12-08.md)を参照してください。公開スキルは4分類（Frontend 8・Backend 6・Infra 4・Other 9）で27件です。2026-12-27にNeon側（nextjs-portfolio、2026-12-25更新）の現行値を正として合わせ直し、migration `0021_sync_skills_from_neon.sql` の本番D1適用で反映します。スキルカードでは経験年数を閉じた状態でも名前・評価の下に表示し、開閉で説明文を表示します。管理APIは本番でも有効です（`ADMIN_API_ENABLED=true`。利用には本番D1へのmigration `0024` 適用と管理者登録が必要）。各画面はMSWでも確認できます。スキルの更新手順は[コンテンツ開発手順](docs/frontend/content-development.md#スキルの登録更新)を参照してください。
 
 ## アーキテクチャ
 
-以下は本番に反映した構成です。管理APIは本番で無効のままです。
+以下は本番に反映した構成です。管理APIも本番で有効です（緊急時は `ADMIN_API_ENABLED=false` へ戻して再デプロイで停止）。
 
 ![システムアーキテクチャ](portfolio-fe/public/images/portfolio/pei-architecture.svg)
 
@@ -165,7 +165,7 @@ pnpm build
 
 2026-12-02の検証では、FE 37件・BE 29件のテスト、型チェック、ビルドが成功しています。同じ受付IDでの再送、異なる内容の拒否、既存DB行の保持、DB障害をテストしています。ローカル環境ではGateway→内部Worker→D1のGET疎通と、公開入口から内部パスが404になることを確認しました。FEのCSSには既存のLint警告が残っています。
 
-FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。mainへのpush後はCI成功を条件にCloudflareへ自動デプロイします。認証・管理APIは本番で初期状態が無効です。本番D1への0008適用と管理者登録後に、別変更で有効化します。[管理認証・ER図](docs/backend/auth-admin-erd.md) / [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開)
+FEのbuildは静的生成、BEのbuildは両Workerのdry-runとネットワーク設定検査です。mainへのpush後はCI成功を条件にCloudflareへ自動デプロイします。認証・管理APIは本番でも有効です（ログイン・ログアウト・監査ログ付き）。本番D1へのmigration `0024`（監査ログ）適用と管理者登録（`pnpm admin:create:production`）は運用者が手元で実施します。[管理認証・ER図](docs/backend/auth-admin-erd.md) / [FE README](portfolio-fe/README.md#本番への再公開) / [BE README](portfolio-be/README.md#本番への再公開)
 
 ## ディレクトリ構成
 

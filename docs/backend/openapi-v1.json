@@ -3,7 +3,7 @@
   "info": {
     "title": "Pei Portfolio Hono Content API",
     "version": "1.0.0",
-    "description": "公開GETを本番反映済み。管理GET・POST・PATCH、管理者ログイン・トークン検証はローカル実装済みで、本番では無効。現行D1の文字列IDを基準とする。"
+    "description": "公開GETを本番反映済み。管理GET・POST・PATCH、管理者ログイン・ログアウト・トークン検証は本番でも有効（利用にはmigration 0024適用と管理者登録が必要）。現行D1の文字列IDを基準とする。"
   },
   "paths": {
     "/api/v1/auth/login": {
@@ -140,6 +140,70 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証または認証情報が不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "許可されていない送信元",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "D1などの利用不可",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-implementation-status": "implemented-local"
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "管理者ログアウト（セッション失効）",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
                 }
               }
             }

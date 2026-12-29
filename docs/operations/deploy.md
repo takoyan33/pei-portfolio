@@ -22,7 +22,7 @@
 | D1 | `portfolio-contacts` | 問い合わせ・制作実績・プロフィール・スキルの保存。内部 Worker だけに Binding |
 | Cron Trigger | Gateway 経由 | 問い合わせ保存期間（受付から1年）超過分の日次削除 |
 
-Worker 名の `portflolio` は設定済みの綴りを維持しています。管理 API は本番設定で無効（`ADMIN_API_ENABLED=false`）です。
+Worker 名の `portflolio` は設定済みの綴りを維持しています。管理 API は本番設定でも有効（`ADMIN_API_ENABLED=true`）です。
 
 ### 自動デプロイの流れ
 
@@ -199,7 +199,8 @@ flowchart TD
 
 ## 7. 注意事項
 
-- **管理 API は本番で無効です。** 有効化は本番 migration 適用と管理者登録の後に、別変更で行う方針です。デプロイ作業のついでに有効化しないでください。
+- **管理 API は本番でも有効です**（`ADMIN_API_ENABLED=true`）。利用開始の順序は、本番 D1 への migration `0024`（監査ログ）適用 → 管理者登録（`portfolio-be/` で `pnpm admin:create:production <メールアドレス>`。確認文字列 `production` とパスワードの対話入力が必要）→ マージ（自動デプロイ）→ ログイン・validate・PATCH・ログアウトの確認、を推奨します。監査ログの記録はベストエフォートのため、migration 未適用でもログイン自体は止まりませんが、監査が残らない状態を避けるため先に適用してください。
+- **管理 API の緊急停止**は、`portfolio-be/cloudflare.config.ts` の `ADMIN_API_ENABLED` を `false` へ変更して再デプロイします（Gateway が中継前に 503 を返し、認証情報の日次整理も止まります）。既存セッションは最長1時間で失効します。
 - **`--local` の付け忘れ・付け過ぎに注意してください。** migration コマンドは `--local` の有無で対象がローカル／本番に切り替わります。本番適用前に、コマンド文字列と対象 DB ID を必ず目視確認してください。
   - ローカル: `1a72f9a0-7c3b-4c71-aef9-c3d6fb7bf001` ＋ `--local`
   - 本番: `46929903-d2a9-46a1-bc97-314e00bc9db9`（`--local` なし）
