@@ -4,4 +4,4 @@ onlyBuiltDependencies:
   - sharp
 overrides:
   ws: 8.23.0
-  hono: 4.13.28
+  hono: ^5.0.6
