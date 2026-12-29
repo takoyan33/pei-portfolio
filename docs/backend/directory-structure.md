@@ -15,13 +15,14 @@ portfolio-be/
 │   ├── db.ts                     # Drizzle ORM のテーブル定義（contacts / portfolios / profiles / skills 等）
 │   ├── routes/
 │   │   ├── v1-public.ts          # 公開GET API v1（/api/v1/... の読み取り）
-│   │   ├── v1-admin.ts           # 管理API v1（認証・管理GET/POST/PATCH。本番では無効）
+│   │   ├── v1-admin.ts           # 管理API v1（認証・管理GET/POST/PATCH。本番でも有効）
 │   │   ├── portfolios.ts         # 旧形式の制作実績GET（/api/portfolios）
 │   │   └── profile.ts            # 旧形式の経歴・職歴・資格GET（/api/histories 等）
 │   └── services/
-│       ├── admin-auth.ts         # 管理者ログイン・セッション検証・期限切れ整理
+│       ├── admin-auth.ts         # 管理者ログイン・ログアウト・セッション検証・期限切れ整理
+│       ├── admin-audit.ts        # 管理APIの監査ログ記録（ベストエフォート）
 │       └── content-admin.ts      # 管理APIのコンテンツCRUD（検証とD1操作）
-├── migrations/                   # D1マイグレーション（0001〜0023。スキーマ＋初期データ投入）
+├── migrations/                   # D1マイグレーション（0001〜0025。スキーマ＋初期データ投入）
 ├── content/
 │   └── portfolio.json            # 制作実績の登録入力例（portfolio-sql.mjs の入力）
 ├── samples/
@@ -31,6 +32,7 @@ portfolio-be/
 │   ├── portfolio-sql.mjs         # content/portfolio.json から投入用SQLバッチJSONを生成
 │   ├── seed-local-v1.sh          # ローカルD1へサンプルデータを投入
 │   ├── create-admin-local.sh     # ローカル管理者の作成（admin:create:local）
+│   ├── create-admin-production.sh # 本番管理者の作成（admin:create:production、確認入力付き）
 │   └── create-admin-sql.mjs      # 管理者作成用SQLの生成（パスワードハッシュ化）
 ├── tests/                        # Vitestのテスト
 ├── cloudflare.config.ts          # 公開GatewayのWorker設定（Binding・環境変数・定期実行）
@@ -59,7 +61,7 @@ portfolio-be/
 | ファイル | マウント先 | 役割 |
 | --- | --- | --- |
 | `v1-public.ts` | `/api/v1` | 公開GET。portfolios / histories / jobs / licenses / profiles / skills（分類別 `front_skills` 等を含む）の一覧・詳細。公開済み（published）のみ返す |
-| `v1-admin.ts` | `/api/v1` | 管理API。`POST /auth/login`、`GET /auth/validate`、`GET/POST/PATCH /admin/:resource`。セッション検証後に `services/content-admin.ts` を呼ぶ |
+| `v1-admin.ts` | `/api/v1` | 管理API。`POST /auth/login`、`POST /auth/logout`、`GET /auth/validate`、`GET/POST/PATCH /admin/:resource`。セッション検証後に `services/content-admin.ts` を呼ぶ |
 | `portfolios.ts` | `/api/portfolios` | 旧形式の制作実績GET（一覧・詳細）。v1 と併存する互換ルート |
 | `profile.ts` | `/api` | 旧形式の `/api/histories`、`/api/job`、`/api/licenses` |
 
@@ -95,9 +97,9 @@ D1 のスキーマ変更と初期データ投入を、連番SQL（`0001`〜`0021
 | `samples/v1-public.sql` | ローカル表示確認専用の架空データ。本番D1の migrations には含めない |
 | `scripts/check-network.mjs` | `pnpm build` の最後に実行。内部 Worker に公開URL・トリガーが無いこと、Gateway に D1 Binding が無いこと、内部 Worker に Turnstile Secret が無いことをビルド成果物で検証する |
 | `scripts/seed-local-v1.sh` | ローカルD1へサンプルを投入する補助スクリプト |
-| `scripts/create-admin-local.sh` / `create-admin-sql.mjs` | ローカル管理者の作成。パスワードはハッシュ化したSQLとして生成する |
+| `scripts/create-admin-local.sh` / `create-admin-production.sh` / `create-admin-sql.mjs` | ローカル／本番管理者の作成。本番は確認文字列とパスワード2回入力が必須で、パスワードは対話入力のみ。ハッシュ化したSQLとして生成する |
 | `tests/` | Vitestテスト（問い合わせ、冪等性、保持期限、公開GET、管理認証、管理CRUD、seed内容など） |
-| `cloudflare.config.ts` | Gateway の設定。Service Binding `INTERNAL`、`CONTACT_ENABLED`、`ADMIN_API_ENABLED`（開発時のみ true）、`FE_ORIGIN`、Turnstile Secret、日次定期実行 |
+| `cloudflare.config.ts` | Gateway の設定。Service Binding `INTERNAL`、`CONTACT_ENABLED`、`ADMIN_API_ENABLED`（開発・本番とも true。緊急停止時は false）、`FE_ORIGIN`、Turnstile Secret、日次定期実行 |
 | `vite.config.ts` | 内部 Worker を auxiliaryWorkers として定義。`workersDev: false`・`previewUrls: false`（公開URL無効）と D1 Binding `DB` はここで設定する |
 | `.dev.vars.example` | ローカル用 Secret のサンプル（Cloudflare公式テストキー入り。本番では使わない） |
 
@@ -140,9 +142,9 @@ Cloudflare D1
 
 個人情報やトークンはアプリケーションログへ出しません（Gateway のログはリクエストID・ステータス・所要時間のみ）。
 
-### 管理API（本番では無効）
+### 管理API（本番でも有効）
 
-認証・管理ルート（`/api/v1/auth/*`、`/api/v1/admin/*`）は実装済みですが、**本番設定では無効**です。`cloudflare.config.ts` の `ADMIN_API_ENABLED` が開発モードでのみ `true` になり、本番では Gateway が中継前に 503 を返します。有効化には本番D1への認証テーブル適用・管理者登録に加え、設定変更が別途必要です（[管理認証・ER図](auth-admin-erd.md) 参照）。
+認証・管理ルート（`/api/v1/auth/*`、`/api/v1/admin/*`）は**本番設定でも有効**です。`cloudflare.config.ts` の `ADMIN_API_ENABLED` は開発・本番とも `true` で、Gateway が Origin と本文サイズを確認して内部 Worker へ中継します。利用には本番D1への migration `0024`（監査ログ）適用と管理者登録（`pnpm admin:create:production`）が必要です。緊急時は `ADMIN_API_ENABLED=false` へ戻して再デプロイすれば Gateway が中継前に 503 を返して止められます（[管理認証・ER図](auth-admin-erd.md) 参照）。
 
 有効な場合の流れは、Gateway が Origin と本文サイズを確認して中継し、内部 Worker（`routes/v1-admin.ts`）が D1 のセッションで認証してから `services/content-admin.ts` でCRUDを行います。
 
@@ -159,7 +161,7 @@ Gateway には日次（`0 0 * * *`）の定期実行があり、内部 Worker �
 | 新しい公開リソースを追加する | `src/routes/v1-public.ts` にルート追加＋ `src/index.ts` の中継パス一覧へ追加。テーブルが要れば `src/db.ts` と migration も | Gateway の一覧に無いパスは 404。両方そろえる |
 | 問い合わせの入力項目・検証を変える | `src/schema.ts`（Gateway用・保存用の両スキーマ）と内部 Worker の保存処理（`src/internal.ts`）。あわせてFEの `portfolio-fe/src/lib/schema.ts` | FE・BE双方で同じ制約を持つ。DBカラムが増える場合は migration も必要 |
 | Turnstile・CORS・受付可否を変える | `src/index.ts` と `cloudflare.config.ts`（`FE_ORIGIN` / `CONTACT_ENABLED` / Secret） | Secret の値はコードやドキュメントに書かない |
-| 管理APIの対象・検証を変える | `src/routes/v1-admin.ts`、`src/services/content-admin.ts`、`src/index.ts` の中継一覧 | 本番では無効のまま。有効化は別作業として扱う |
+| 管理APIの対象・検証を変える | `src/routes/v1-admin.ts`、`src/services/content-admin.ts`、`src/index.ts` の中継一覧 | 本番でも有効なため、認証・監査ログへの影響を確認する |
 | 管理者の認証方式・セッションを変える | `src/services/admin-auth.ts`、`src/db.ts` の認証テーブル、migration | [管理認証・ER図](auth-admin-erd.md) と整合させる |
 | テーブル構成を変える | `src/db.ts`（Drizzle定義）と `migrations/` の新規SQL | 両方を同じ変更で揃える。適用済み migration は書き換えない |
 | 問い合わせの保持期限を変える | `src/internal.ts` の `/internal/contacts/expire` と、必要なら `cloudflare.config.ts` の定期実行 | テストは `tests/contact-retention.test.ts` |

@@ -102,6 +102,7 @@ Gateway に D1 Binding を付けない。Gateway でOrigin、本文サイズ、C
 | `admin_users` | `id TEXT`, `email TEXT`, `password_hash TEXT`, `disabled INTEGER`, `created_at INTEGER` | `id` 主キー、正規化したメールを一意にする。平文パスワードは保存しない |
 | `admin_sessions` | `token_hash TEXT`, `user_id TEXT`, `expires_at INTEGER`, `created_at INTEGER` | ダイジェストを主キーとし、管理者に外部キーで紐づける |
 | `admin_login_attempts` | `key_hash TEXT`, `attempts INTEGER`, `window_start INTEGER` | メール・接続元のハッシュをキーに試行制限を記録 |
+| `admin_audit_logs` | `id INTEGER`, `event_type TEXT`, `resource TEXT`, `resource_id TEXT`, `status INTEGER`, `created_at INTEGER` | ログイン成功・失敗、ログアウト、作成・更新の監査。個人情報は保存せず、記録失敗でも本処理は止めない（migration `0024`） |
 
 プロフィール本文とスキルの説明文は、D1に保存する原文とFEで描画したHTMLを分離する。Markdownを許す項目は描画時に危険なHTMLを無効化し、旧サイトのHTML文字列をそのまま表示しない。IDの変更は参照URLに影響するため、管理APIの `PATCH` では許可しない。
 
@@ -121,6 +122,6 @@ Gateway に D1 Binding を付けない。Gateway でOrigin、本文サイズ、C
 2. `profiles`・`skills` のマイグレーションとローカル専用サンプルを追加。**本番未適用**。
 3. `0008_admin_auth.sql`、初期管理者のローカル登録手順、ログイン・検証・試行制限を追加。**ローカル実装済み**。
 4. 管理GET・POST・PATCHを認証付きHTTPルートへ接続。**ローカル実装済み**。管理画面は対象外。
-5. mainのCIデプロイでは`ADMIN_API_ENABLED=false`のままにする。本番適用は0007・0008マイグレーション、BEデプロイ、管理者初期登録、管理API有効化の順に別途実施する。公開停止・復旧手順を確認してから旧URL廃止を検討する。
+5. 管理APIは本番でも有効（`ADMIN_API_ENABLED=true`）。ログイン・ログアウト（セッション失効）・監査ログ（migration `0024`、個人情報を含めないベストエフォート記録）を備える。本番利用開始はmigration `0024` 適用、管理者初期登録（`pnpm admin:create:production`）、マージ（自動デプロイ）の順を推奨する。緊急時は `ADMIN_API_ENABLED=false` へ戻して再デプロイで停止する。
 
 各段階で日本語名のテストを追加する。公開GETは未公開行を返さないこと、管理GETは認証なしで拒否すること、作成・部分更新・競合・不正入力・D1障害・権限境界を確認する。FEは画面幅を変えて表示崩れと操作を確認する。公開前に本番D1へマイグレーションを適用する順序を確認し、実行結果を記録する。
