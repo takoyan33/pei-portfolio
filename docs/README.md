@@ -10,3 +10,5 @@
 | [operations](operations/cloudflare.md) | Cloudflare構成・耐障害性・ログ・[本番反映記録](operations/deployment-2026-12-08.md)、[本番表示速度比較](operations/speed-comparison-2026-12-29.md) |
 
 画面別の詳細は `frontend/画面仕様書/` と `frontend/設計書/` を参照してください。Codexの実行ルールは [`.codex`](../.codex/README.md) にあります。
+
+運用手順は [デプロイ手順](operations/deploy.md)、[コンテンツ更新・運用手順](operations/content-operations.md)、[トラブルシューティング](operations/troubleshooting.md)、[環境変数・Secret一覧](operations/configuration.md) を参照してください。

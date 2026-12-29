@@ -91,7 +91,7 @@ Void のファイルベースルーティングです。`*.island.tsx` がペー
 | `about.island.tsx` | プロフィール。`virtual:public-content` の profiles / histories / jobs / licenses を表示 |
 | `blog/index.island.tsx` | Zenn記事一覧。`src/data/zenn.json` を `BlogBrowser` へ渡す |
 | `portfolio/index.island.tsx` | 制作実績一覧。`virtual:public-content` の portfolios を表示 |
-| `portfolio/1〜9/`、`portfolio/works/1〜9/` | 制作実績の静的詳細。本文は `virtual:work-content` から取得 |
+| `portfolio/1〜9/` | 制作実績の静的詳細。本文は `virtual:work-content` から取得 |
 | `portfolio/detail/index.island.tsx` | 閲覧時に公開APIから本文を取得する詳細（静的ページのない id 用） |
 | `contact.island.tsx` | お問い合わせ。`ContactForm` を配置するだけ |
 | `privacy-policy.island.tsx` / `404.island.tsx` | 静的な固定ページ |
