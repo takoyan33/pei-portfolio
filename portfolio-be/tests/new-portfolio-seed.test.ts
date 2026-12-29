@@ -3,13 +3,14 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 
 describe("制作実績「新ポートフォリオサイト」の初期データ", () => {
-  it("0020適用後の本文とサムネイルが公開内容と一致する", () => {
+  it("0022適用後の本文とサムネイルが公開内容と一致する", () => {
     const db = new DatabaseSync(":memory:");
     try {
       for (const name of [
         "0002_portfolios.sql",
         "0018_add_new_portfolio_site.sql",
         "0020_update_new_portfolio_site_body.sql",
+        "0022_add_new_portfolio_advantages.sql",
       ]) {
         db.exec(
           readFileSync(
@@ -25,6 +26,10 @@ describe("制作実績「新ポートフォリオサイト」の初期データ"
       expect(row.body).toContain("運用ドキュメント整備と脆弱性対応");
       expect(row.body).toContain("公開GatewayにはDB Bindingを持たせず");
       expect(row.body).toContain("公開スキルは4分類24件を登録し");
+      expect(row.body).toContain("### 旧ポートフォリオとの比較");
+      expect(row.body).toContain("LCPがPCで30.8%、SPで58.9%速くなり");
+      expect(row.body).toContain("転送量も38.6%少なくなりました");
+      expect(row.body).toContain("タップ領域44px化");
       expect(JSON.parse(row.thumbnail)).toEqual({
         src: "/images/portfolio/new-portfolio.svg",
         alt: "新ポートフォリオサイトのトップページ",
