@@ -22,10 +22,10 @@
   --space-5: 48px;
   --space-6: 64px;
   --layout-max-width: 1160px;
-  /* --greenは装飾専用（白地で3.47:1のため文字・白文字の背景には使わない）。
-     文字と白文字ボタンの背景は--accent-text（白地／白文字で5.5:1）を使う。 */
-  --green: #4485ff;
-  --accent-text: #2f65c8;
+  /* 基本色は濃い青。--greenは装飾用（白地で6.70:1）。
+     文字と白文字ボタンの背景は--accent-text（白地／白文字で8.72:1）を使う。 */
+  --green: #1d4ed8;
+  --accent-text: #1e40af;
   /* 入力欄・selectの境界線（白地で3.69:1。UI部品の境界の目安3:1以上） */
   --control-border: #7a8699;
   --line: #d2e3ff;
@@ -34,7 +34,7 @@
   --surface: #ffffff;
   --surface-subtle: #fbfcfd;
   --border-subtle: #e5e9ee;
-  --accent-hover: #25529f;
+  --accent-hover: #1e3a8a;
   --focus: #000081;
 }
 * {

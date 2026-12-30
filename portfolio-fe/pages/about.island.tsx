@@ -33,14 +33,6 @@ export default function About() {
             profile={publicContent.profiles.items[0]}
           />
           <SocialLinks />
-          <div className="profile-cta">
-            <a className="button button-primary" href="/portfolio/">
-              制作実績を見る
-            </a>
-            <a className="button button-outline" href="/contact/">
-              お問い合わせ
-            </a>
-          </div>
         </div>
       </div>
       <AboutProfile
