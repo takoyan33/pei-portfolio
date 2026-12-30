@@ -11,12 +11,6 @@
   width: min(200px, 100%);
   margin-top: 8px;
 }
-.profile-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
 @media (max-width: 767px) {
   .profile-introduction {
     grid-template-columns: 1fr;
