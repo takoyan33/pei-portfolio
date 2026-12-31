@@ -15,7 +15,7 @@
     "published": true,
     "content": {
       "format": "markdown",
-      "body": "## 使用技術\n\nVoid、React、TypeScript、Hono、Cloudflare Workers、D1\n問い合わせのボット対策にTurnstile、画面確認にMSW、テストにVitest、CI／自動デプロイにGitHub Actionsを使用しています。\n\n## 担当範囲\n\n画面とAPIの設計、実装、Cloudflareへの公開と運用。\n要件整理から画面・API・DB設計、実装、テスト、公開後の運用ドキュメント整備と脆弱性対応までを担当しました。\n\n## 設計判断\n\nVoidで静的ページを生成し、操作が必要な箇所にReactを使用。HonoのAPIからD1の公開データを取得する構成にしました。\n公開GatewayにはDB Bindingを持たせず、公開URLのない内部Worker経由でD1に接続することで権限を分離しました。問い合わせは保存完了後に成功を返し、再送時の二重保存を防いでいます。\n\n## 成果\n\n制作実績、プロフィール、Zennの記事、スキル27件、お問い合わせを公開しました。\n旧ポートフォリオと比べ、トップページのLCPはPCで30.8%、SPで58.9%改善しました。\n全16ページでもLCPはPCで5.3%、SPで7.8%速くなり、表示開始までの速さが向上しました。\nTTFBは全ページで約43〜44%短縮し、転送量も38.6%削減しました。\nセキュリティヘッダー、コントラスト、タップ領域など、安全性と使いやすさも改善しました。\nmainへのマージでCIからCloudflareへ自動デプロイできる運用にしました。\n\n### 旧ポートフォリオとの比較\n\n- 表示速度：本番実測でトップページのLCPがPCで30.8%、SPで58.9%速くなり、転送量も38.6%少なくなりました。\n- 構成と運用：Cloudflare WorkersとD1に一本化し、mainへのマージで自動デプロイできるため、外部DBや別ホスティングとの連携が不要になりました。\n- セキュリティ：公開GatewayにDB Bindingを持たせず内部Worker経由で接続する権限分離に加え、認証・監査ログ付きの管理API、Turnstile、セキュリティヘッダーを備えています。\n- アクセシビリティとUX：文字色のコントラスト改善、タップ領域44px化、現在ページを示すaria-current、ページ別title・OGPなど、全画面の使いやすさを整えました。\n\n![新ポートフォリオサイトのトップページ](/images/portfolio/new-portfolio.svg)\n\n## 公開サイト\n\n[新ポートフォリオサイト](https://pei-portflolio.harrier2070.workers.dev/)\n"
+      "body": "## 概要\r\n\r\n制作実績、プロフィール、技術記事を紹介するポートフォリオサイトです。\r\n\r\n背景として、前回のポートフォリオはアーキテクチャが分散していたため問題がありました。例えばRenderだとコールドスタートのため、表示が遅くなったり、ビルドがうまくいかない時がありました。そのため、利用技術を一新し、Cloudflareに最適なアーキテクチャに作り直しました。デザインは前回のデザインを踏襲し、ブラッシュアップしています。\r\n\r\nページは以下の通りです。\r\n\r\n- トップ\r\n- About（プロフィール・経歴・職歴・資格）\r\n- 制作実績一覧と詳細\r\n- スキル\r\n- ブログ（Zenn記事）\r\n- お問い合わせ\r\n\r\n![Zennの同期からVoidの静的生成、CloudflareのFE、Hono APIとD1への構成図](/images/portfolio/pei-architecture.svg)\r\n\r\n## 使用技術\r\n\r\n- Void\r\n- React\r\n- TypeScript\r\n- Hono\r\n- Cloudflare Workers\r\n- D1\r\n\r\n## 担当範囲\r\n\r\n画面とAPIの設計、実装、Cloudflareへの公開と運用。\r\n\r\n## 設計判断\r\n\r\nVoidで静的ページを生成し、操作が必要な箇所にReactを使用。HonoのAPIからD1の公開データを取得する構成にしました。\r\n\r\n## 成果\r\n\r\n制作実績、プロフィール、Zennの記事、スキル27件、お問い合わせを公開しました。\r\n旧ポートフォリオと比べ、トップページのLCPはPCで30.8%、SPで58.9%改善しました。\r\n全16ページでもLCPはPCで5.3%、SPで7.8%速くなり、表示開始までの速さが向上しました。\r\nTTFBは全ページで約43〜44%短縮し、転送量も38.6%削減しました。\r\nセキュリティヘッダー、コントラスト、タップ領域など、安全性と使いやすさも改善しました。\r\nmainへのマージでCIからCloudflareへ自動デプロイできる運用にしました。\r\n\r\n## 旧ポートフォリオとの比較\r\n\r\n- 表示速度：本番実測でトップページのLCPがPCで30.8%、SPで58.9%速くなり、転送量も38.6%少なくなりました。\r\n- 構成と運用：Cloudflare WorkersとD1に一本化し、mainへのマージで自動デプロイできるため、外部DBや別ホスティングとの連携が不要になりました。\r\n- セキュリティ：公開GatewayにDB Bindingを持たせず内部Worker経由で接続する権限分離に加え、管理APIの認証・セッション失効・監査ログ、Turnstile、セキュリティヘッダーを備えています。\r\n- アクセシビリティとUX：文字色のコントラスト改善、タップ領域44px化、現在ページを示すaria-current、ページ別title・OGPなど、全画面の使いやすさを整えました。\r\n\r\n## 画面イメージ\r\n\r\n![新ポートフォリオサイトのトップページ](/images/portfolio/new-portfolio.svg)\r\n\r\n![新ポートフォリオサイトの制作実績一覧ページ](/images/portfolio/pei-portfolio-works.png)\r\n\r\n![新ポートフォリオサイトのSkillページ](/images/portfolio/pei-portfolio-skill.png)\r\n\r\n## 公開サイト\r\n\r\n[公開サイトを見る](https://pei-portflolio.harrier2070.workers.dev/)\r\n"
     }
   },
   "8": {
@@ -112,18 +112,10 @@
   },
   "3": {
     "id": "3",
-    "title": "To You Design（ポートフォリオサイト）",
+    "title": "To You Design(ポートフォリオサイト)",
     "date": "2023-11-30",
     "summary": "Next.jsとRuby on Railsで制作した以前のポートフォリオサイトです。",
-    "tags": [
-      "React",
-      "Next.js",
-      "SCSS",
-      "Ruby on Rails",
-      "Neon",
-      "Vercel",
-      "Render"
-    ],
+    "tags": ["React", "Next.js", "Ruby"],
     "responsibilities": ["ポートフォリオの画面・API実装"],
     "thumbnail": {
       "src": "/images/portfolio/portfolio_top3.png",
@@ -134,7 +126,7 @@
     "published": true,
     "content": {
       "format": "markdown",
-      "body": "## 使用技術\n\nReact、Next.js、SCSS、Ruby on Rails、Neon、Vercel、Render\n\n## 担当範囲\n\nポートフォリオの画面・API実装\n\n## 設計判断\n\nNext.jsのApp RouterとRuby on RailsのAPIを使用。\n\n## 成果\n\n経歴、制作実績、ブログ、認証を実装。\n\n## 概要\n\n経歴や経験を振り返るために、Next.jsとRuby on Railsで制作したポートフォリオサイトです。\n\n![To You Designのトップ画面](/images/portfolio/portfolio_top3.png)\n\n![To You Designの概要画面](/images/portfolio/portfolio_about3-v2.svg)\n\n## 機能\n\n- 経歴・職歴の紹介\n- 制作実績とブログの表示\n- 認証機能\n\n![To You Designの機能画面](/images/portfolio/portfolio_function3-v2.svg)\n\n## 制作のポイント\n\n- 画面仕様とCSS設計を整理し、レスポンシブ表示を実装\n- App RouterとServer Componentを使用\n- Ruby on RailsのAPIとNeon、Renderを使用\n- Google AnalyticsとClarityを導入\n\n![To You Designの制作ポイント](/images/portfolio/portfolio_appeal3.png)\n\n## 制作期間・使用技術\n\n公開ページでは制作期間を1年と記載。React、Next.js、SCSS、Ruby on Rails、Neon、Vercel、Renderを使用。\n\n## リンク\n\n- [公開サイト](https://to-you-design.vercel.app/)\n- [フロントエンドのGitHub](https://github.com/takoyan33/nextjs-portfolio)\n- [バックエンドのGitHub](https://github.com/takoyan33/next-portfolio-backend-posgre)\n"
+      "body": "## 概要\r\n\r\n制作実績、プロフィール、技術記事を紹介するポートフォリオサイトです。企業の採用担当者などに、自分の経歴やこれまでの活動をアピールし、アウトプットするために制作しました。デザインは、青を基調としたシンプルでスタイリッシュな見た目を目指しました。自分についての経歴や経験を振り返るために、ポートフォリオサイトとして、FEがNext.jsとBEがRuby on Railsで制作しました。\r\n\r\n### About\r\n\r\n内容としては\r\n\r\n- 経歴、職歴紹介\r\n- ポートフォリオ紹介\r\n- ブログ表示\r\n- 認証機能（DBの値を変更）\r\n\r\nがあります。\r\n\r\n![About](/images/portfolio/portfolio_about3-v2.svg)\r\n\r\n## 使用技術\r\n\r\n- Next.js\r\n- React\r\n- TypeScript\r\n- Ruby on Rails\r\n- PostgreSQL（Neon）\r\n- Vercel\r\n- Render\r\n\r\n## 担当範囲\r\n\r\n画面とAPIの設計、実装、公開と運用。\r\n\r\n## 設計判断\r\n\r\nNext.jsのRoute HandlerをBFFとしてRails APIへプロキシし、データはNeonのPostgreSQLで管理する構成にしました。制作実績やスキルなどのコンテンツは管理画面から更新でき、公開ページに反映されます。Zennの記事も連携して表示しています。\r\n\r\n![Next.jsのBFFからRails API、NeonのPostgreSQLへの構成図](/images/portfolio/portfolio_architecture3.svg)\r\n\r\n## 意識した点\r\n\r\n1つ目は、CSS設計やデザインを意識し、画面仕様やデザインなどを整理し、レスポンシブで綺麗にコーディングしている点です。\r\n2つ目は、App Routerで実装し、読み込みを早めるため、Server Componentを利用しながら実装している点です。\r\n3つ目は、Ruby on RailsでバックエンドのAPIを作っており、コスト削減のため、AWSではなく、Neon + Renderの構成で構築している点です。\r\n4つ目は、サイト改善に役立てるため、Google アナリティクスやClarityを導入しており、ログも設定している点です。\r\n\r\n![ポートフォリオサイトのトップページ](/images/portfolio/portfolio_function3-v2.svg)\r\n\r\n![ポートフォリオサイトのアピールポイント](/images/portfolio/portfolio_appeal3.png)\r\n\r\n- [画面仕様書](https://github.com/takoyan33/nextjs-portfolio/tree/main/docs/frontend)\r\n- [画面遷移図、アーキテクチャ図](https://miro.com/app/board/uXjVHIkuQME=/?share_link_id=612941383020)\r\n- [ER図](https://github.com/takoyan33/next-portfolio-backend-posgre/blob/main/docs/er_diagram.md)\r\n- [テーブル定義書](https://github.com/takoyan33/next-portfolio-backend-posgre/blob/main/docs/table.md)\r\n- [API設計書](https://github.com/takoyan33/nextjs-portfolio/blob/main/docs/api.md)\r\n\r\n## 成果\r\n\r\n制作実績、プロフィール、スキル、資格、技術記事、お問い合わせを公開しました。\r\nトップページには3Dモデルを表示し、スキルはアコーディオンで経験年数とレベルを確認できる形にしました。\r\n書き込みAPIの認証必須化やログインのレート制限など、セキュリティ面の改善も行いました。\r\n実際に企業様からお問い合わせいただくことができました。\r\n\r\n## 公開サイト\r\n\r\n[公開サイトを見る](https://to-you-design.vercel.app/)\r\n"
     }
   },
   "4": {
