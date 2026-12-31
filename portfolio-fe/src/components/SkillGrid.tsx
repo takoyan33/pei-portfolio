@@ -65,6 +65,20 @@ export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
                             経験年数：{experience}
                           </span>
                         )}
+                        {(skill.workExperience || skill.personalExperience) && (
+                          <span className="skill-experience-labels">
+                            {skill.workExperience && (
+                              <span className="skill-experience-label skill-experience-label-work">
+                                実務経験有
+                              </span>
+                            )}
+                            {skill.personalExperience && (
+                              <span className="skill-experience-label skill-experience-label-personal">
+                                個人開発経験有
+                              </span>
+                            )}
+                          </span>
+                        )}
                       </span>
                       <span className="skill-expand-icon" aria-hidden="true">
                         {openSkill === skill.id ? "−" : "+"}

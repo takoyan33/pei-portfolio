@@ -4859,6 +4859,14 @@
           "icon": {
             "type": "string"
           },
+          "workExperience": {
+            "type": "boolean",
+            "description": "実務経験有"
+          },
+          "personalExperience": {
+            "type": "boolean",
+            "description": "個人開発経験有"
+          },
           "sortOrder": {
             "type": "integer"
           },
@@ -4873,6 +4881,8 @@
           "rating",
           "description",
           "icon",
+          "workExperience",
+          "personalExperience",
           "sortOrder",
           "published"
         ]
@@ -5274,6 +5284,14 @@
           "icon": {
             "type": "string"
           },
+          "workExperience": {
+            "type": "boolean",
+            "description": "実務経験有"
+          },
+          "personalExperience": {
+            "type": "boolean",
+            "description": "個人開発経験有"
+          },
           "sortOrder": {
             "type": "integer"
           },
@@ -5287,6 +5305,8 @@
           "rating",
           "description",
           "icon",
+          "workExperience",
+          "personalExperience",
           "sortOrder",
           "published"
         ]
@@ -5307,6 +5327,14 @@
           },
           "icon": {
             "type": "string"
+          },
+          "workExperience": {
+            "type": "boolean",
+            "description": "実務経験有"
+          },
+          "personalExperience": {
+            "type": "boolean",
+            "description": "個人開発経験有"
           },
           "sortOrder": {
             "type": "integer"

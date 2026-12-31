@@ -100,6 +100,8 @@ function skillSchema() {
     rating: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4)),
     description: v.pipe(v.string(), v.maxLength(2000)),
     icon: v.pipe(v.string(), v.regex(/^[a-z0-9/_-]+\.svg$/)),
+    workExperience: v.boolean(),
+    personalExperience: v.boolean(),
     sortOrder: v.pipe(v.number(), v.integer()),
     published: v.boolean(),
   });
@@ -185,6 +187,8 @@ const columnNames: Record<string, string> = {
   favoriteFoods: "favorite_foods",
   rating: "rating",
   icon: "icon",
+  workExperience: "work_experience",
+  personalExperience: "personal_experience",
   sortOrder: "sort_order",
   published: "published",
 };
@@ -263,6 +267,8 @@ function fromRow(resource: ContentResource, row: DbRow) {
     rating: row.rating,
     description: row.description,
     icon: row.icon,
+    workExperience: row.work_experience === 1,
+    personalExperience: row.personal_experience === 1,
     sortOrder: row.sort_order,
     published,
   };

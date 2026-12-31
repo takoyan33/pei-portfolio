@@ -112,6 +112,30 @@
   line-height: 1.35;
   white-space: nowrap;
 }
+/* 実務／個人開発の区分ラベル。白地に薄い枠で、実務は濃い青、個人開発は補助色。 */
+.skill-experience-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.skill-experience-label {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.65rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.skill-experience-label-work {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.skill-experience-label-personal {
+  color: var(--muted);
+}
 .home-content-section .section-heading {
   margin-bottom: 20px;
   gap: 16px;

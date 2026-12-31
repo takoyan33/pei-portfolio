@@ -52,6 +52,13 @@ export const skills = sqliteTable("skills", {
   rating: integer("rating").notNull(),
   description: text("description").notNull().default(""),
   icon: text("icon").notNull().default(""),
+  // 実務経験・個人開発経験の区分。FEでラベル表示する。
+  workExperience: integer("work_experience", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  personalExperience: integer("personal_experience", { mode: "boolean" })
+    .notNull()
+    .default(false),
   sortOrder: integer("sort_order").notNull().default(0),
   published: integer("published", { mode: "boolean" }).notNull().default(false),
 });

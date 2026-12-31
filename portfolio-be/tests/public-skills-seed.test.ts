@@ -20,6 +20,15 @@ describe("公開スキルの移行データ", () => {
       );
       db.exec(sql);
       db.exec(sql);
+      db.exec(
+        readFileSync(
+          new URL(
+            "../migrations/0028_add_skill_experience_labels.sql",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      );
       const client = {
         prepare: (statement: string) => ({
           bind: (...params: (string | number | null)[]) => ({
@@ -94,9 +103,10 @@ describe("公開スキルの移行データ", () => {
       apply("0016_update_cursor_claude_experience.sql");
       apply("0021_sync_skills_from_neon.sql");
       apply("0021_sync_skills_from_neon.sql");
+      apply("0028_add_skill_experience_labels.sql");
       const rows = db
         .prepare(
-          "SELECT id, category, name, rating, description, icon, sort_order FROM skills ORDER BY category, sort_order",
+          "SELECT id, category, name, rating, description, icon, work_experience, personal_experience, sort_order FROM skills ORDER BY category, sort_order",
         )
         .all() as {
         id: string;
@@ -105,6 +115,8 @@ describe("公開スキルの移行データ", () => {
         rating: number;
         description: string;
         icon: string;
+        work_experience: number;
+        personal_experience: number;
         sort_order: number;
       }[];
       expect(rows).toHaveLength(27);
@@ -155,6 +167,34 @@ describe("公開スキルの移行データ", () => {
       expect(
         rows.every((row) => row.description.startsWith("経験年数：")),
       ).toBe(true);
+      // 実務＋個人開発12件、実務のみ3件、個人開発のみ12件。
+      expect(
+        rows.filter(
+          (row) => row.work_experience === 1 && row.personal_experience === 1,
+        ),
+      ).toHaveLength(12);
+      expect(
+        rows.filter(
+          (row) => row.work_experience === 1 && row.personal_experience === 0,
+        ),
+      ).toHaveLength(3);
+      expect(
+        rows.filter(
+          (row) => row.work_experience === 0 && row.personal_experience === 1,
+        ),
+      ).toHaveLength(12);
+      expect(byName("HTML")).toMatchObject({
+        work_experience: 1,
+        personal_experience: 1,
+      });
+      expect(byName("Claude Code")).toMatchObject({
+        work_experience: 1,
+        personal_experience: 0,
+      });
+      expect(byName("Hono")).toMatchObject({
+        work_experience: 0,
+        personal_experience: 1,
+      });
     } finally {
       db.close();
     }

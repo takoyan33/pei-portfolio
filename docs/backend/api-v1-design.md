@@ -87,7 +87,7 @@ Gateway に D1 Binding を付けない。Gateway でOrigin、本文サイズ、C
 | 経歴・職歴 | `id`、`startDate`（YYYY-MM）、`endDate?`（YYYY-MM）、`title`、`description`（プレーンテキスト）、`published`。終了月は開始月以降 |
 | 資格 | 同じ `profile_entries` を使用。APIでは `name`、`acquiredAt`、`published` を公開し、管理画面では `title`・`startDate` に対応付ける |
 | プロフィール | `id`、`content`（Markdownまたはプレーンテキスト）、`hobbies: string[]`、`favoriteFoods: string[]`、`published`。資格は `licenses` から取得し、旧 `license` 自由入力の重複を避ける |
-| スキル | `id`、`category`（`front` / `back` / `infra` / `other`）、`name`、`rating`（0〜4整数）、`description`、`icon`（許可したサイト内画像パス）、`sortOrder`、`published`。旧 `rank: "A"` は採用しない |
+| スキル | `id`、`category`（`front` / `back` / `infra` / `other`）、`name`、`rating`（0〜4整数）、`description`、`icon`（許可したサイト内画像パス）、`workExperience`（実務経験有）、`personalExperience`（個人開発経験有）、`sortOrder`、`published`。旧 `rank: "A"` は採用しない |
 
 `profiles` は当面1件を公開する想定だが、ID付きの操作を維持する。複数公開時の選択規則を実装前に決める。URLに使う文字列IDは既存の制作実績 `id=6` のような数値文字列も許容する。公開GETで存在しないIDと非公開IDは同じ404を返す。
 
@@ -98,7 +98,7 @@ Gateway に D1 Binding を付けない。Gateway でOrigin、本文サイズ、C
 | テーブル | カラム案 | 制約・索引案 |
 | --- | --- | --- |
 | `profiles` | `id TEXT`, `content TEXT`, `hobbies TEXT`, `favorite_foods TEXT`, `published INTEGER` | `id` 主キー。配列は JSON として保存し、読取時に検証。公開行の索引を追加 |
-| `skills` | `id TEXT`, `category TEXT`, `name TEXT`, `rating INTEGER`, `description TEXT`, `icon TEXT`, `sort_order INTEGER`, `published INTEGER` | `id` 主キー。分類は4値、評価は0〜4、公開順は `(published, category, sort_order, id)` で索引 |
+| `skills` | `id TEXT`, `category TEXT`, `name TEXT`, `rating INTEGER`, `description TEXT`, `icon TEXT`, `work_experience INTEGER`, `personal_experience INTEGER`, `sort_order INTEGER`, `published INTEGER` | `id` 主キー。分類は4値、評価は0〜4、公開順は `(published, category, sort_order, id)` で索引 |
 | `admin_users` | `id TEXT`, `email TEXT`, `password_hash TEXT`, `disabled INTEGER`, `created_at INTEGER` | `id` 主キー、正規化したメールを一意にする。平文パスワードは保存しない |
 | `admin_sessions` | `token_hash TEXT`, `user_id TEXT`, `expires_at INTEGER`, `created_at INTEGER` | ダイジェストを主キーとし、管理者に外部キーで紐づける |
 | `admin_login_attempts` | `key_hash TEXT`, `attempts INTEGER`, `window_start INTEGER` | メール・接続元のハッシュをキーに試行制限を記録 |

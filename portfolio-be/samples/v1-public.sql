@@ -21,9 +21,9 @@ VALUES
    '["ボードゲーム"]', '["ラーメン"]', 1);
 
 INSERT OR IGNORE INTO skills
-  (id, category, name, rating, description, icon, sort_order, published)
+  (id, category, name, rating, description, icon, work_experience, personal_experience, sort_order, published)
 VALUES
-  ('sample-v1-front', 'front', 'サンプル：HTML', 2, '表示確認用の説明です。', 'front/html5.svg', 1, 1),
-  ('sample-v1-back', 'back', 'サンプル：Hono', 2, '表示確認用の説明です。', 'back/hono.svg', 1, 1),
-  ('sample-v1-infra', 'infra', 'サンプル：Cloudflare', 2, '表示確認用の説明です。', 'infra/cloudflare.svg', 1, 1),
-  ('sample-v1-other', 'other', 'サンプル：Figma', 2, '表示確認用の説明です。', 'other/figma.svg', 1, 1);
+  ('sample-v1-front', 'front', 'サンプル：HTML', 2, '表示確認用の説明です。', 'front/html5.svg', 1, 1, 1, 1),
+  ('sample-v1-back', 'back', 'サンプル：Hono', 2, '表示確認用の説明です。', 'back/hono.svg', 0, 1, 1, 1),
+  ('sample-v1-infra', 'infra', 'サンプル：Cloudflare', 2, '表示確認用の説明です。', 'infra/cloudflare.svg', 0, 1, 1, 1),
+  ('sample-v1-other', 'other', 'サンプル：Figma', 2, '表示確認用の説明です。', 'other/figma.svg', 1, 1, 1, 1);
