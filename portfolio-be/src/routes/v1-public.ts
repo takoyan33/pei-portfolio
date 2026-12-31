@@ -251,6 +251,8 @@ for (const [path, category] of [
     rating: skills.rating,
     description: skills.description,
     icon: skills.icon,
+    workExperience: skills.workExperience,
+    personalExperience: skills.personalExperience,
     sortOrder: skills.sortOrder,
   };
   const toItem = (row: {
@@ -259,6 +261,8 @@ for (const [path, category] of [
     rating: number;
     description: string;
     icon: string;
+    workExperience: boolean;
+    personalExperience: boolean;
     sortOrder: number;
   }) => ({ ...row, category, published: true });
   publicV1Routes.get(`/${path}`, async (c) => {

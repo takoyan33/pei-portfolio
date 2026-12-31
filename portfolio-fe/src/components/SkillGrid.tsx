@@ -75,6 +75,20 @@ export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
                       aria-hidden={openSkill !== skill.id}
                     >
                       <div className="skill-detail-clip">
+                        {(skill.workExperience || skill.personalExperience) && (
+                          <span className="skill-experience-labels">
+                            {skill.workExperience && (
+                              <span className="skill-experience-label skill-experience-label-work">
+                                実務経験有
+                              </span>
+                            )}
+                            {skill.personalExperience && (
+                              <span className="skill-experience-label skill-experience-label-personal">
+                                個人開発経験有
+                              </span>
+                            )}
+                          </span>
+                        )}
                         <p className="skill-detail">{detail}</p>
                       </div>
                     </div>

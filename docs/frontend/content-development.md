@@ -96,7 +96,7 @@ BEの `content/portfolio.json` が入力例です。本文は `content.format`�
 
 公開スキルは4分類（`front` / `back` / `infra` / `other`）で27件（Frontend 8・Backend 6・Infra 4・Other 9）です。2026-12-27に、Neon側（nextjs-portfolio、2026-12-25更新）の現行値を正として合わせ直しました（migration `0021_sync_skills_from_neon.sql`）。次回以降も、どちらを正とするか決めてから同期し、古い値で新しい値を上書きしないでください。
 
-スキルカードでは、`description` 先頭の「経験年数：◯年」行を分離し、閉じた状態でも名前・評価の下に経験年数を表示します。開いたときの説明文からはその行を除くため、経験年数を重複表示しません。経験年数の行がない場合は説明文だけを表示します。
+スキルカードでは、`description` 先頭の「経験年数：◯年」行を分離し、閉じた状態でも名前・評価の下に経験年数を表示します。カードを開いたときの詳細側に、区分に応じて「実務経験有」「個人開発経験有」ラベルと説明文を表示します（migration `0028`）。閉じた状態ではラベルを表示しません。開いたときの説明文からはその行を除くため、経験年数を重複表示しません。経験年数の行がない場合は説明文だけを表示します。
 
 更新するときは、次の4点を同じ変更で揃えます。
 
@@ -105,7 +105,7 @@ BEの `content/portfolio.json` が入力例です。本文は `content.format`�
 3. **アイコン**: `portfolio-fe/public/images/skill/{category}/` にSVGを置き、`icon` にはカテゴリからの相対パス（例: `front/voidzero.svg`、`other/openai.svg`、`other/atlassian.svg`）を設定します。全件のファイル実在を確認してください。
 4. **テスト**: `portfolio-be/tests/public-skills-seed.test.ts`（migration適用後の件数・並び順・主要値）と `portfolio-fe/tests/skill-grid.test.tsx`（経験年数表示）を更新し、FE・BEの `check` / `typecheck` / `test` を実行します。
 
-各スキルの項目は `id`（`front-1` など分類接頭辞付き）、`category`、`name`、`rating`（0〜4の整数）、`description`（1行目「経験年数：◯年」、2行目以降が説明文）、`icon`、`sortOrder`、`published` です。表示順は分類ごとの `sortOrder` です。MSWモック（`portfolio-fe/src/mocks/profile-contact.ts`）は架空データのため実スキルに合わせる必要はありませんが、経験年数表示の確認用に「経験年数：1年」の行を含めています。
+各スキルの項目は `id`（`front-1` など分類接頭辞付き）、`category`、`name`、`rating`（0〜4の整数）、`description`（1行目「経験年数：◯年」、2行目以降が説明文）、`icon`、`workExperience`（実務経験有ラベル）、`personalExperience`（個人開発経験有ラベル）、`sortOrder`、`published` です。表示順は分類ごとの `sortOrder` です。MSWモック（`portfolio-fe/src/mocks/profile-contact.ts`）は架空データのため実スキルに合わせる必要はありませんが、経験年数表示の確認用に「経験年数：1年」の行を含めています。
 
 本番反映後は、公開GET `GET /api/v1/skills` の件数・経験年数・説明文と、トップのスキルカード（閉じた状態の経験年数、開閉時の説明文）を確認します。FE のスキル表示はビルド時に公開 API から取得して焼き込むため、migration の本番適用がマージ＋自動デプロイより後になった場合は、API が新しくなっても表示は旧データのままです。その場合は migration 適用後に FE を再デプロイしてください（[デプロイ手順](../operations/deploy.md)第4章）。
 

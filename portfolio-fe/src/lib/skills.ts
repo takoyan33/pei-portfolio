@@ -18,6 +18,9 @@ const skillSchema = v.object({
   icon: v.pipe(v.string(), v.regex(/^[a-z0-9/_-]+\.svg$/)),
   rating: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4)),
   description: v.string(),
+  // migration未適用のAPI応答でも落ちないよう、欠けたらfalseとして扱う。
+  workExperience: v.optional(v.boolean(), false),
+  personalExperience: v.optional(v.boolean(), false),
   sortOrder: v.number(),
 });
 const skillsSchema = v.object({

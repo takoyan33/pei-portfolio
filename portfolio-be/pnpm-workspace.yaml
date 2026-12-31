@@ -3,5 +3,5 @@ onlyBuiltDependencies:
   - workerd
   - sharp
 overrides:
-  ws: 8.23.0
+  ws: 8.23.4
   hono: ^5.0.6

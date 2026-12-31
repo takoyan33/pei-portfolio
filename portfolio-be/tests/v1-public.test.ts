@@ -13,6 +13,7 @@ beforeEach(() => {
     "../migrations/0002_portfolios.sql",
     "../migrations/0003_profile.sql",
     "../migrations/0007_content_read.sql",
+    "../migrations/0028_add_skill_experience_labels.sql",
     "../samples/v1-public.sql",
   ]) {
     db.exec(readFileSync(new URL(file, import.meta.url), "utf8"));

@@ -32,6 +32,8 @@ export const profileContactHandlers = [
             icon,
             rating: 2,
             description: "経験年数：1年\n表示確認用の架空の説明です。",
+            workExperience: category === "front" || category === "other",
+            personalExperience: true,
             sortOrder: 1,
           }));
     return HttpResponse.json({ items, total: items.length });
@@ -84,6 +86,8 @@ export const profileContactHandlers = [
                 icon,
                 rating: 2,
                 description: "経験年数：1年\n表示確認用の架空の説明です。",
+                workExperience: category === "front" || category === "other",
+                personalExperience: true,
                 sortOrder: 1,
                 published: true,
               },

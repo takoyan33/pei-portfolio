@@ -67,6 +67,8 @@ erDiagram
     INTEGER rating "0-4"
     TEXT description
     TEXT icon
+    INTEGER work_experience "0/1"
+    INTEGER personal_experience "0/1"
     INTEGER sort_order
     INTEGER published
   }
@@ -168,6 +170,8 @@ erDiagram
 | rating | INTEGER | 不可 | — | CHECK `rating BETWEEN 0 AND 4`（実数もDBを通る。整数性はアプリ側） |
 | description | TEXT | 不可 | `''` | CHECK `length(description) <= 2000` |
 | icon | TEXT | 不可 | `''` | 形式制約なし。アプリ側 `^[a-z0-9/_-]+\.svg$` |
+| work_experience | INTEGER | 不可 | 0 | 実務経験有（migration `0028`）。FEで「実務経験有」ラベル表示 |
+| personal_experience | INTEGER | 不可 | 0 | 個人開発経験有（migration `0028`）。FEで「個人開発経験有」ラベル表示 |
 | sort_order | INTEGER | 不可 | 0 | 範囲・一意制約なし |
 | published | INTEGER | 不可 | 0 | CHECK 0/1 |
 
