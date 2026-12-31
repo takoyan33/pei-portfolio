@@ -16,15 +16,15 @@ export default function Home() {
       <section className="hero shell">
         <div className="eyebrow">阿部 舜平 / デザインと開発</div>
         <h1>
-          つくる、その先の
+          画面の向こう側まで、
           <br />
-          <span>使いやすさ</span>まで。
+          <span>設計する</span>。
         </h1>
         <div className="hero-bottom">
           <p>
-            画面から、その裏側の仕組みまで。
+            フロントエンドを中心に、API・インフラ・運用まで
             <br />
-            作品と、実装の背景にある設計判断をまとめています。
+            見据えた実装をしています。
           </p>
           <div className="hero-cta">
             <a className="button button-primary" href="#work">
