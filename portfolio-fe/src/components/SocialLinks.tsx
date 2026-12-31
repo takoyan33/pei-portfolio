@@ -1,5 +1,5 @@
 // SNS・外部プロフィールへのリンク一覧。トップとプロフィールで共用する。
-// アイコン画像があるものだけ画像を添え、Xは文字リンクにする。
+// アイコン画像があるものだけ画像を添える。
 import { site } from "../lib/site";
 
 export default function SocialLinks() {
@@ -17,7 +17,6 @@ export default function SocialLinks() {
           GitHub
         </a>
       )}
-      <a href={site.x}>X</a>
       <a href={site.qiita}>
         <img
           src="/images/qiita-logo.png"
