@@ -117,7 +117,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 3px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.skill-experience-labels + .skill-detail {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
 }
 .skill-experience-label {
   padding: 1px 5px;

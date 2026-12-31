@@ -65,6 +65,16 @@ export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
                             経験年数：{experience}
                           </span>
                         )}
+                      </span>
+                      <span className="skill-expand-icon" aria-hidden="true">
+                        {openSkill === skill.id ? "−" : "+"}
+                      </span>
+                    </button>
+                    <div
+                      className="skill-detail-panel"
+                      aria-hidden={openSkill !== skill.id}
+                    >
+                      <div className="skill-detail-clip">
                         {(skill.workExperience || skill.personalExperience) && (
                           <span className="skill-experience-labels">
                             {skill.workExperience && (
@@ -79,16 +89,6 @@ export default function SkillGrid({ skills }: { skills: PublicSkill[] }) {
                             )}
                           </span>
                         )}
-                      </span>
-                      <span className="skill-expand-icon" aria-hidden="true">
-                        {openSkill === skill.id ? "−" : "+"}
-                      </span>
-                    </button>
-                    <div
-                      className="skill-detail-panel"
-                      aria-hidden={openSkill !== skill.id}
-                    >
-                      <div className="skill-detail-clip">
                         <p className="skill-detail">{detail}</p>
                       </div>
                     </div>
